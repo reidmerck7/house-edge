@@ -103,32 +103,39 @@ function step(n,t){
   }
 }
 
-/* ---------- reel whir (0.5.0): a motor hum + ratchet + air, layered under the original spin sound ---------- */
-let W=null;
+/* ---------- reel whir (0.5.0): a soft, clicky ratchet with a little air, layered under the original spin sound.
+   Each click is a tiny woody tick (filtered noise + a short pitched tap) with slight random pitch and timing,
+   scheduled ahead on the audio clock. It speeds up as the reels get going, thins out as they stop,
+   and slows down into big, deliberate ticks on a near miss. ---------- */
+let W=null,whirTimer=null;
+function tickAt(t,o){const c=A.ctx,s=c.createBufferSource();s.buffer=A.noise;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.f*(0.92+Math.random()*.16);bp.Q.value=o.q;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+  s.connect(bp);bp.connect(g);g.connect(W.out);s.start(t,Math.random()*.9);s.stop(t+o.d+.02);
+  // the "tack": a short pitched tap that gives each click its body
+  const O=c.createOscillator(),og=c.createGain();O.type='triangle';O.frequency.setValueAtTime(o.p*(0.97+Math.random()*.06),t);O.frequency.exponentialRampToValueAtTime(o.p*.7,t+o.d*.8);
+  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(o.g*.45,t+.001);og.gain.exponentialRampToValueAtTime(.0001,t+o.d*.8);
+  O.connect(og);og.connect(W.out);O.start(t);O.stop(t+o.d+.02)}
+function whirSched(){if(!W||!A.ready)return;const c=A.ctx,ahead=c.currentTime+.1;
+  while(W.next<ahead){const t=W.next,age=t-W.t0,f=W.left/W.n;
+    if(ok()&&W.left>0){
+      if(W.tense)tickAt(t,{f:2600,q:3,g:.22,d:.045,p:1500});
+      else{const spin=Math.min(1,age/.35);tickAt(t,{f:3400+900*spin,q:2.2,g:(.085+.07*f)*(0.8+Math.random()*.4),d:.018,p:1900+500*spin})}}
+    const rate=W.tense?7.5:lerp2(9,26,Math.min(1,(t-W.t0)/.35))*(.6+.4*W.left/W.n);
+    W.next+=1/rate*(0.9+Math.random()*.2)}}
+const lerp2=(a,b,u)=>a+(b-a)*u;
 A.whir=function(n){if(!ok())return;A.whirStop(true);const c=A.ctx,t=now();
-  const out=c.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.12,t+.14);out.connect(A.sfx);
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(620,t+.25);lp.Q.value=2.2;lp.connect(out);
-  // ratchet: the strip clicking past the window, as amplitude flutter on the motor
-  const rat=c.createGain();rat.gain.value=.75;rat.connect(lp);
-  const lfo=c.createOscillator();lfo.type='square';lfo.frequency.setValueAtTime(9,t);lfo.frequency.linearRampToValueAtTime(21,t+.3);
-  const lg=c.createGain();lg.gain.value=.25;lfo.connect(lg);lg.connect(rat.gain);
-  const m1=c.createOscillator();m1.type='sawtooth';m1.frequency.setValueAtTime(38,t);m1.frequency.exponentialRampToValueAtTime(58,t+.3);m1.connect(rat);
-  const m2=c.createOscillator();m2.type='sawtooth';m2.frequency.setValueAtTime(76.6,t);m2.frequency.exponentialRampToValueAtTime(117,t+.3);m2.detune.value=9;m2.connect(rat);
-  // air past the glass
-  const ns=c.createBufferSource();ns.buffer=A.noise;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=.9;
-  const ng=c.createGain();ng.gain.value=.22;ns.connect(bp);bp.connect(ng);ng.connect(out);
-  // the whine that climbs on a near miss
-  const wh=c.createOscillator();wh.type='triangle';wh.frequency.setValueAtTime(330,t);const wg=c.createGain();wg.gain.value=.05;wh.connect(wg);wg.connect(out);
-  const nodes=[lfo,m1,m2,ns,wh];nodes.forEach(o=>o.start(t,o===ns?Math.random()*.5:0));
-  W={out,lp,wh,wg,ng,nodes,n:Math.max(1,n),left:Math.max(1,n),tense:false};
+  const out=c.createGain();out.gain.value=1;out.connect(A.sfx);out.connect(A.rev);
+  // a little air past the glass: soft, high and quiet
+  const ns=c.createBufferSource();ns.buffer=A.noise;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6500;bp.Q.value=.7;
+  const ng=c.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.018,t+.25);ns.connect(bp);bp.connect(ng);ng.connect(A.sfx);ns.start(t,Math.random()*.5);
+  W={out,ns,ng,n:Math.max(1,n),left:Math.max(1,n),tense:false,t0:t,next:t+.02};
+  clearInterval(whirTimer);whirTimer=setInterval(whirSched,25);whirSched();
 };
-A.whirDrop=function(){if(!W||!A.ready)return;W.left=Math.max(0,W.left-1);const t=now(),f=W.left/W.n;
-  W.out.gain.setTargetAtTime(ok()?.12*(.35+.65*f):0,t,.04);W.lp.frequency.setTargetAtTime(380+300*f,t,.05)};
-A.whirLevel=function(spinning,tense){if(!W||!A.ready)return;const t=now();
-  if(!ok()){W.out.gain.setTargetAtTime(0,t,.02);return}
-  if(tense&&!W.tense){W.tense=true;W.wh.frequency.setTargetAtTime(700,t,.5);W.wg.gain.setTargetAtTime(.1,t,.2);W.out.gain.setTargetAtTime(.14,t,.1);W.lp.frequency.setTargetAtTime(900,t,.3)}};
-A.whirStop=function(fast){if(!W||!A.ready)return;const w=W;W=null;const t=now(),d=fast?.02:.08;
-  w.out.gain.cancelScheduledValues(t);w.out.gain.setTargetAtTime(0,t,d);w.nodes.forEach(o=>{try{o.stop(t+d*6+.05)}catch(e){}})};
+A.whirDrop=function(){if(!W||!A.ready)return;W.left=Math.max(0,W.left-1);W.ng.gain.setTargetAtTime(ok()?.018*W.left/W.n:0,now(),.05)};
+A.whirLevel=function(spinning,tense){if(!W||!A.ready)return;if(!ok()){W.ng.gain.setTargetAtTime(0,now(),.02);return}if(tense&&!W.tense)W.tense=true};
+A.whirStop=function(fast){clearInterval(whirTimer);whirTimer=null;if(!W||!A.ready){W=null;return}const w=W;W=null;const t=now();
+  w.ng.gain.cancelScheduledValues(t);w.ng.gain.setTargetAtTime(0,t,fast?.02:.06);try{w.ns.stop(t+.4)}catch(e){}};
 A.sfxs.nudge=dir=>{const t=now();osc('square',dir<0?1250:980,t,.04,.05,null,{lp:3500});osc('sine',dir<0?520:420,t+.03,.1,.12,null,{glide:dir<0?700:300});noise(t,.03,.08,2500,7000)};
 A.sfxs.lock=()=>{const t=now();osc('square',420,t,.05,.06,null,{lp:1800});osc('square',640,t+.05,.06,.05,null,{lp:2200});noise(t,.02,.06,3000)};
 A.sfxs.whoosh=()=>{const t=now();noise(t,.35,.09,600,4000)};
