@@ -241,7 +241,7 @@ let seqN=0;
 function feed(k,val,p,col){
   const seq=++seqN;
   const land=()=>{if(!PB)return;if(k=='c'){if(seq<PB.seqC)return;PB.seqC=seq;PB.shownC=val}else{if(seq<PB.seqM)return;PB.seqM=seq;PB.shownM=val}
-    setPlates(PB.shownC,PB.shownM,k);const q=plateP(k);if(!G.lite)G.spark(q.x,q.y-10,5,col,160,.35,2)};
+    setPlates(PB.shownC,PB.shownM,k)};
   if(PB.ff>1||G.L.cs<30){land();return}
   const q=plateP(k);G.streak(p.x,p.y,q.x+(Math.random()-.5)*30,q.y,col,.17/Math.min(2,UI.speed),land);
 }
@@ -253,14 +253,14 @@ function play(e){
   const L=G.L,cs=L.cs;
   switch(e.t){
     case 'trig':{const s=G.cellState(e.c,e.r);s.pulse=Math.max(s.pulse,.7);s.revealed=true;if(e.cd){A.play('xform')}return e.depth?.05:.07}
-    case 'sym':{if(!e.n)return .02;const p=cellP(e.c,e.r),pos=e.n>0;const s=G.cellState(e.c,e.r);s.pulse=1;
+    case 'sym':{if(!e.n)return .02;const p=cellP(e.c,e.r),pos=e.n>0;G.cellPop(e.c,e.r,pos?'#ffd75e':'#ff6b86');
       G.pop(p.x,p.y-cs*.36,(pos?'+$':'-$')+fmt(Math.abs(e.n)),pos?'#ffe28a':'#ff6b86',28+Math.min(18,Math.log10(Math.abs(e.n)+1)*7),.85,{glow:18});
-      A.note('coin');PB.C=e.C;feed('c',e.C,p,pos?'#ffd75e':'#ff6b86');G.spark(p.x,p.y,5,'#ffd75e',130,.4,2);hit();return .16}
-    case 'coin':{const p=cellP(e.c,e.r);if(e.c!=null)G.cellState(e.c,e.r).pulse=1;G.pop(p.x,p.y-cs*.36,'+$'+fmt(e.n),'#ffe28a',34,1,{glow:22});A.note('coin');
-      PB.C=e.C;feed('c',e.C,p,'#ffd75e');G.spark(p.x,p.y,12,'#ffd75e',220,.5,3);if(!G.lite)G.ring(p.x,p.y,'#ffd75e',6,cs*.7,.35,3);hit();return .2}
-    case 'mult':{const p=srcP(e);if(e.rel!=null)fireRelic(e.rel);else G.cellState(e.c,e.r).pulse=1;
+      A.note('coin');PB.C=e.C;feed('c',e.C,p,pos?'#ffd75e':'#ff6b86');hit();return .16}
+    case 'coin':{const p=cellP(e.c,e.r);if(e.c!=null)G.cellPop(e.c,e.r,'#ffd75e');G.pop(p.x,p.y-cs*.36,'+$'+fmt(e.n),'#ffe28a',34,1,{glow:22});A.note('coin');
+      PB.C=e.C;feed('c',e.C,p,'#ffd75e');G.spark(p.x,p.y,5,'#ffd75e',160,.4,2);hit();return .2}
+    case 'mult':{const p=srcP(e);if(e.rel!=null)fireRelic(e.rel);else if(e.c!=null)G.cellPop(e.c,e.r,'#ff6ac0');
       G.pop(p.x,p.y-(e.rel!=null||p.free?0:cs*.3),`+${fmtM(e.n)} Mult`,'#ff7ac8',30,1,{glow:22});A.note('mult');PB.M=e.M;feed('m',e.M,p,'#ff6ac0');heatFrom(e.M);hit();return .2}
-    case 'xmult':{const p=srcP(e);if(e.rel!=null)fireRelic(e.rel);else G.cellState(e.c,e.r).pulse=1;
+    case 'xmult':{const p=srcP(e);if(e.rel!=null)fireRelic(e.rel);else if(e.c!=null)G.cellPop(e.c,e.r,'#c89bff');
       G.pop(p.x,p.y-(e.rel!=null||p.free?0:cs*.3),`×${fmtM(e.n)}${e.lab?' '+e.lab:''}`,'#d6b4ff',48,1.3,{glow:32});
       A.xmult(e.n);PB.M=e.M;feed('m',e.M,p,'#c89bff');heatFrom(e.M);G.hitstop=.08;G.bump(.35);G.punch(.035);G.flashScreen('#b17dff',.12);
       G.ring(p.x,p.y,'#c89bff',10,cs*1.5,.6,7);if(!G.lite)G.ring(p.x,p.y,'#ffffff',6,cs*.9,.4,3);G.celebrate({neon:'#b17dff',life:.7});hit();

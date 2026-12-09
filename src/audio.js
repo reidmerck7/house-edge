@@ -110,17 +110,18 @@ function step(n,t){
 let W=null,whirTimer=null;
 function tickAt(t,o){const c=A.ctx,s=c.createBufferSource();s.buffer=A.noise;
   const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=o.f*(0.92+Math.random()*.16);bp.Q.value=o.q;
-  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
-  s.connect(bp);bp.connect(g);g.connect(W.out);s.start(t,Math.random()*.9);s.stop(t+o.d+.02);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=o.lp||1800;lp.Q.value=.5;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+  s.connect(bp);bp.connect(lp);lp.connect(g);g.connect(W.out);s.start(t,Math.random()*.9);s.stop(t+o.d+.02);
   // the "tack": a short pitched tap that gives each click its body
-  const O=c.createOscillator(),og=c.createGain();O.type='triangle';O.frequency.setValueAtTime(o.p*(0.97+Math.random()*.06),t);O.frequency.exponentialRampToValueAtTime(o.p*.7,t+o.d*.8);
-  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(o.g*.45,t+.001);og.gain.exponentialRampToValueAtTime(.0001,t+o.d*.8);
+  const O=c.createOscillator(),og=c.createGain();O.type='sine';O.frequency.setValueAtTime(o.p*(0.97+Math.random()*.06),t);O.frequency.exponentialRampToValueAtTime(o.p*.7,t+o.d*.8);
+  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(o.g*.8,t+.003);og.gain.exponentialRampToValueAtTime(.0001,t+o.d*.8);
   O.connect(og);og.connect(W.out);O.start(t);O.stop(t+o.d+.02)}
 function whirSched(){if(!W||!A.ready)return;const c=A.ctx,ahead=c.currentTime+.1;
   while(W.next<ahead){const t=W.next,age=t-W.t0,f=W.left/W.n;
     if(ok()&&W.left>0){
-      if(W.tense)tickAt(t,{f:2600,q:3,g:.22,d:.045,p:1500});
-      else{const spin=Math.min(1,age/.35);tickAt(t,{f:3400+900*spin,q:2.2,g:(.085+.07*f)*(0.8+Math.random()*.4),d:.018,p:1900+500*spin})}}
+      if(W.tense)tickAt(t,{f:900,q:1.4,g:.3,d:.06,p:420,lp:1300});
+      else{const spin=Math.min(1,age/.35);tickAt(t,{f:1100+250*spin,q:1.2,g:(.11+.08*f)*(0.8+Math.random()*.4),d:.028,p:560+90*spin,lp:1700})}}
     const rate=W.tense?7.5:lerp2(9,26,Math.min(1,(t-W.t0)/.35))*(.6+.4*W.left/W.n);
     W.next+=1/rate*(0.9+Math.random()*.2)}}
 const lerp2=(a,b,u)=>a+(b-a)*u;

@@ -196,6 +196,8 @@ const burstCount=n=>Math.min(G.phone?Math.ceil(n*(G.lite?.35:.65)):n,Math.max(0,
 G.spark = (x,y,n,col,spd=220,life=.7,size=3) => {n=burstCount(n);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=spd*(.3+Math.random()*.7);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.3,t:0,life:life*(.6+Math.random()*.6),size:size*(.6+Math.random()*.8),col,type:'spark',g:420})}};
 G.fountain = (x,y,n,col,spd=520) => {n=burstCount(n);for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*1.1,v=spd*(.45+Math.random()*.55);G.parts.push({x:x+(Math.random()-.5)*30,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.9+Math.random()*.6,size:2+Math.random()*3,col,type:'spark',g:900})}};
 G.shards = (x,y,n,cols,size) => {n=burstCount(n);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=120+Math.random()*260;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,t:0,life:.8+Math.random()*.4,size:size*(.08+Math.random()*.14),col:cols[i%cols.length],type:'shard',rot:Math.random()*TAU,vr:(Math.random()-.5)*14,g:1000})}};
+// the paying icon pops: snap scale, a bright outline in the event colour, and a frame that punches outward
+G.cellPop = (c,r,col) => {const s=G.cellState(c,r),p=G.cellXY(c,r);s.pulse=1;s.hl=1;s.hlCol=col;if(G.parts.length<PCAP()+20)G.parts.push({x:p.x,y:p.y,s:G.L.cs,t:0,life:.32,col,type:'frame'})};
 G.ring = (x,y,col,r0,r1,life,w=4) => {if(G.parts.length<PCAP()+20)G.parts.push({x,y,t:0,life,col,type:'ring',r0,r1,w})};
 G.confetti = (n) => {if(G.rm)return;n=burstCount(n);if(G.lite)n=Math.floor(n/2);for(let i=0;i<n;i++)G.parts.push({x:Math.random()*G.W,y:-20-Math.random()*200,vx:(Math.random()-.5)*80,vy:120+Math.random()*200,t:0,life:2.2+Math.random()*1.4,size:6+Math.random()*6,col:`hsl(${Math.random()*360},95%,62%)`,type:'conf',rot:Math.random()*TAU,vr:(Math.random()-.5)*10,g:60})};
 // a bloom of sparks from a point: used for big wins (visual only, never a score)
@@ -469,7 +471,7 @@ function drawGrid(ctx){
         ctx.fillStyle='rgba(255,255,255,.018)';rr(ctx,p.x-L.cs/2+3,p.y-L.cs/2+3,L.cs-6,L.cs-6,L.cs*.12);ctx.fill();
         if(!s||cs.gone>=1){ctx.strokeStyle='rgba(159,244,255,.06)';ctx.lineWidth=1;ctx.stroke();continue}
         const hov=G.hover&&G.hover.c==c&&G.hover.r==r&&!G.reel;
-        const sc=1+cs.pulse*.18+(hov?.04:0);
+        const pp=Math.min(1,cs.pulse),sc=1+.3*pp*pp+(hov?.04:0);
         const jx=cs.shake?(Math.random()-.5)*cs.shake*8:0;
         const lx=cs.lunge?cs.lx*Math.sin(cs.lunge*Math.PI)*L.cs*.35:0, ly=cs.lunge?cs.ly*Math.sin(cs.lunge*Math.PI)*L.cs*.35:0;
         const hidden=HE.run&&HE.run.boss=='blackout'&&!cs.revealed;
@@ -557,6 +559,8 @@ function drawParts(ctx,screen){
     const u=Math.max(0,p.t)/p.life;if(p.t<0)continue;
     if(p.type=='spark'){ctx.globalCompositeOperation='lighter';ctx.fillStyle=p.col;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1-u*.5),0,TAU);ctx.fill()}
     else if(p.type=='shard'){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1-u;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.beginPath();ctx.moveTo(-p.size/2,-p.size*.3);ctx.lineTo(p.size/2,-p.size*.4);ctx.lineTo(p.size*.1,p.size*.4);ctx.closePath();ctx.fill();ctx.restore()}
+    else if(p.type=='frame'){ctx.globalCompositeOperation='lighter';const e=1-Math.pow(1-u,3),S=p.s*lerp(.96,1.22,e);ctx.strokeStyle=p.col;cham(ctx,p.x-S/2,p.y-S/2,S,S,S*.13);
+      ctx.globalAlpha=(1-u)*.35;ctx.lineWidth=9;ctx.stroke();ctx.globalAlpha=(1-u);ctx.lineWidth=2.5;ctx.stroke();ctx.globalAlpha=(1-u)*.9;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}
     else if(p.type=='ring'){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-u;ctx.strokeStyle=p.col;ctx.lineWidth=p.w*(1-u)+1;ctx.beginPath();ctx.arc(p.x,p.y,lerp(p.r0,p.r1,1-Math.pow(1-u,3)),0,TAU);ctx.stroke()}
     else if(p.type=='conf'){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.min(1,(1-u)*3);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);ctx.restore()}
     else if(p.type=='fly'){const e=1-Math.pow(1-u,2);const x=lerp(p.sx,p.tx,e),y=lerp(p.sy,p.ty,e)-Math.sin(u*Math.PI)*(p.arc??60);
@@ -567,8 +571,8 @@ function drawParts(ctx,screen){
       ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
       const tail=Math.max(0,e-.28),a=at(tail),b=at(e);const steps=6;
       ctx.strokeStyle=p.col;ctx.beginPath();ctx.moveTo(a.x,a.y);for(let i=1;i<=steps;i++){const q=at(lerp(tail,e,i/steps));ctx.lineTo(q.x,q.y)}
-      const sw=p.small?3:7;ctx.globalAlpha=.25;ctx.lineWidth=sw*2.4;ctx.stroke();ctx.globalAlpha=.9;ctx.lineWidth=sw*.6;ctx.stroke();
-      ctx.globalAlpha=1;ctx.drawImage(poolSprite('rgba(255,255,255,.95)'),b.x-sw*2,b.y-sw*2,sw*4,sw*4)}}
+      const sw=p.small?3:3.2;ctx.globalAlpha=.14;ctx.lineWidth=sw*2.2;ctx.stroke();ctx.globalAlpha=.55;ctx.lineWidth=sw*.5;ctx.stroke();
+      ctx.globalAlpha=.8;ctx.drawImage(poolSprite('rgba(255,255,255,.95)'),b.x-sw*1.5,b.y-sw*1.5,sw*3,sw*3)}}
   ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
 function drawStamps(ctx){
