@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>House Edge · The Brass Room — Encore</title><meta name="theme-color" content="#100d14">
+<title>House Edge · Night Shift</title><meta name="theme-color" content="#100d14">
 <style>
 :root{color-scheme:dark;--paper:#ffefd4;--muted:#c6b29d;--gold:#eca85e;--serif:Didot,"Bodoni MT",Georgia,serif;font:15px/1.4 system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;color:var(--paper);min-height:100vh;background:radial-gradient(ellipse at 50% 6%,#2c1b2b,#140e17 60%,#0c080f)}
+body{margin:0;color:var(--paper);min-height:100vh;background:radial-gradient(ellipse at 50% 6%,#261433,#0d0917 60%,#070610)}
 main{width:min(1320px,100%);margin:auto;padding:16px clamp(10px,2.6vw,34px) 24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .kicker,.label,.number{font-size:.64rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
@@ -13,12 +13,12 @@ h1 small{display:inline-block;margin-left:.25em;font:600 .37em/1 system-ui,sans-
 button{font:600 .78rem/1.15 system-ui,sans-serif;color:var(--paper);cursor:pointer;background:#201721;border:1px solid #614637;min-height:41px;padding:8px 12px;border-radius:4px;transition:background .15s,border-color .15s}
 button:hover,button:focus-visible{background:#422b40;border-color:#d6ac69}button:focus-visible{outline:2px solid #fff0ab;outline-offset:2px}
 button[aria-pressed=true]{border-color:#bc9057;background:#392633}button:disabled{cursor:default;opacity:.45}
-button.primary{background:linear-gradient(#f7d290,#bc803d);color:#24121a;border-color:#ffe0a2;min-width:138px;font-weight:850;text-transform:uppercase;letter-spacing:.11em}
+button.primary{background:linear-gradient(#fff3c4 0%,#e8c66a 45%,#a77d2a 100%);color:#24121a;border-color:#ffe0a2;min-width:138px;font-weight:850;text-transform:uppercase;letter-spacing:.11em}
 button.primary:hover:not(:disabled){background:#ffdb95}
 .stageGroup{margin:auto;width:min(100%,calc(min(74vh,780px)*var(--stage-ratio,1.5)))}
-.stage{width:100%;aspect-ratio:var(--aspect,1.5);position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;background:#121019;border:1px solid #6a4836;border-radius:9px;box-shadow:0 22px 58px #000b,0 0 40px #40233749}
+.stage{width:100%;aspect-ratio:var(--aspect,1.5);position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;background:#121019;border:1px solid #6a4836;border-radius:9px;box-shadow:0 22px 58px #000b,0 0 40px #5b24604d}
 .stage canvas,.stage .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}.stage #reels{transform-origin:0 0}
-.marquee{position:absolute;left:var(--mx,50%);top:var(--my,15%);transform:translate(-50%,-50%);font:500 clamp(12px,3.1cqw,41px)/1 var(--serif);color:#fff0c4;letter-spacing:.26em;white-space:nowrap;text-shadow:0 1px #573425,0 0 22px #f2ac486f;pointer-events:none}.marquee[hidden]{display:none}
+.marquee{position:absolute;left:var(--mx,50%);top:var(--my,15%);transform:translate(-50%,-50%);font:500 clamp(12px,3.1cqw,41px)/1 var(--serif);color:#fff1d2;font-weight:650;letter-spacing:.23em;white-space:nowrap;text-shadow:0 2px #2d1530,0 0 11px #ffb2706e,1px 0 #ff729664;pointer-events:none}.marquee[hidden]{display:none}.wordmark{width:36cqw;height:auto;display:block;filter:drop-shadow(0 2px 0 #3a2240) drop-shadow(0 0 4px #ffa63c5e)}
 .award{--reveal:0;--scale:1;position:absolute;z-index:2;left:var(--ax,50%);top:var(--ay,59%);transform:translate(-50%,-50%) scale(var(--scale));opacity:var(--reveal);pointer-events:none;text-align:center;white-space:nowrap;color:#fff3c7;width:69%;padding:2.3% 2.5% 3.4%;background:radial-gradient(ellipse closest-side,#140912ee,#190c18ac 61%,transparent 100%);text-shadow:0 .05em #673318,0 0 .25em #8f421d}
 .award[hidden]{display:none}.award strong{display:block;font:600 clamp(38px,10.8cqw,144px)/.95 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.066em;filter:drop-shadow(0 .09em .13em #0c0610) drop-shadow(0 0 .18em #ffae4579);color:#ffdc8e}
 .award-wings{display:flex;align-items:center;justify-content:center;gap:.65em;margin-bottom:.36em;font:850 clamp(8px,1.65cqw,23px)/1.24 system-ui,sans-serif;letter-spacing:.27em;text-transform:uppercase}
@@ -26,8 +26,12 @@ button.primary:hover:not(:disabled){background:#ffdb95}
 .award-wings i:last-child{transform:scaleX(-1)}
 .award[data-kind=clean],.award[data-kind=powder]{top:var(--small-y,78%);width:58%}.award[data-kind=clean] strong,.award[data-kind=powder] strong{font-size:clamp(28px,6.5cqw,88px)}
 .award[data-kind=cascade] strong{color:#bdfbf1;filter:drop-shadow(0 .09em .13em #0c0610) drop-shadow(0 0 .20em #55d4b979)}
-.controls{display:flex;align-items:center;gap:7px;margin-top:9px;min-height:41px}.controls .spacer{flex:1}
-.value{font:600 clamp(1.35rem,3vw,2.35rem)/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:#ffe0a3}
+.controls{display:flex;align-items:center;gap:7px;margin-top:9px;min-height:41px;flex-wrap:wrap}.controls .spacer{flex:1}
+.meter{min-width:105px;display:grid;gap:3px;justify-items:end;padding:5px 10px 5px 19px;position:relative;background:linear-gradient(180deg,#180f22,#0b0711);border:1px solid #705163;border-radius:3px;box-shadow:0 1px 0 #b3887a29 inset}
+.meter::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:3px;background:linear-gradient(180deg,#d78f7f,#663d58);border-radius:1px}
+.meter span{color:#c5a78b;font:700 .53rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.meter strong{color:#ffdb91;font:750 clamp(.87rem,2.2vw,1.25rem)/1.04 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-shadow:0 0 8px #f0a24d49}
+@media(max-width:420px){.meter{min-width:78px;padding:5px 5px 5px 13px}.meter::before{left:4px;width:2px}}
 .controls [hidden]{display:none}
 aside{margin:12px auto 0;width:min(100%,1040px);border-top:1px solid #5b3b32;padding:9px 0 0}
 .sceneHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.sceneHead p{margin:0}.sceneHead button{min-height:38px}
@@ -39,17 +43,17 @@ footer{padding-top:10px;margin:12px auto 0;width:min(100%,1040px);border-top:1px
 @media(max-height:520px) and (orientation:landscape){main{padding-top:5px}header{margin-bottom:4px}.stageGroup{width:min(100%,calc(63vh*var(--stage-ratio,1.5)))}h1{font-size:1.55rem}.modes button{min-height:35px}.controls{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head><body><main>
-<header><div><div class="kicker">House Edge &nbsp; / &nbsp; Graphics preview 03</div><h1>The Brass Room <small>Encore</small></h1></div>
+<header><div><div class="kicker">House Edge &nbsp; / &nbsp; Visual pass 04</div><h1>Night Shift <small>Graphics preview</small></h1></div>
 <div class="modes"><button id="sound" aria-pressed="false">Sound off</button><button id="motion" aria-pressed="false">Reduced motion</button><button id="lighting" aria-pressed="true">Live light</button></div></header>
 <div class="work"><div class="stageGroup">
 <div class="stage" id="stage">
 <img class="cover" id="cover" alt=""><canvas id="light" aria-hidden="true"></canvas><canvas id="reels" aria-hidden="true"></canvas><canvas id="curtain" aria-hidden="true"></canvas>
 <div class="award" id="award" aria-hidden="true" hidden><span class="award-wings"><i></i><span id="award-label"></span><i></i></span><strong id="award-total"></strong></div>
-<div id="marquee" class="marquee" aria-hidden="true">HOUSE EDGE</div><span class="sr" id="renderer">Loading cabinet</span>
+<div id="marquee" class="marquee" aria-hidden="true"><svg class="wordmark" viewBox="-1 0 261 36" aria-hidden="true" fill="#ffedbb" fill-rule="evenodd"><path transform="translate(0 1)" d="M0 0H7V14H19V0H22V34H19V17H7V34H0Z"/><path transform="translate(28 1)" d="M12.5 0C4 0 0 7 0 17S4 34 12.5 34 25 27 25 17 21 0 12.5 0ZM14 2C20 2 22 8 22 17S20 32 14 32 7 28 7 17 8 2 14 2Z"/><path transform="translate(59 1)" d="M0 0H7V24C7 29 9 32 13.5 32 18 32 20 29 20 24V0H23V23C23 31 19 34 12 34 4 34 0 30 0 23Z"/><path transform="translate(88 1)" d="M21 2V5C19 3 16 2 13 2 9 2 7 4 7 7 7 11 12 12 17 15 21 17 22 20 22 24 22 30 17 34 10 34 6 34 2 32 0 30V26C3 29 6 31 10 31 15 31 17 29 17 26 17 22 12 21 7 18 1 15 0 12 0 9 0 3 5 0 13 0 16 0 19 1 21 2Z"/><path transform="translate(116 1)" d="M0 0H19V3H7V15H17V18H7V31H19V34H0Z"/><path transform="translate(154 1)" d="M0 0H19V3H7V15H17V18H7V31H19V34H0Z"/><path transform="translate(179 1)" d="M0 0H8C18 0 24 6 24 17S18 34 8 34H0ZM7 2V32H9C17 32 21 26 21 17S17 2 9 2Z"/><path transform="translate(209 1)" d="M24 4V7C21 4 18 2 14 2 9 2 7 7 7 17 7 27 10 32 15 32 17 32 19 31 20 30V19H13V16H25V31C22 33 17 34 13 34 5 34 0 28 0 17S5 0 14 0C19 0 22 2 24 4Z"/><path transform="translate(240 1)" d="M0 0H19V3H7V15H17V18H7V31H19V34H0Z"/></svg></div><span class="sr" id="renderer">Loading cabinet</span>
 </div>
-<div class="controls"><button class="primary" id="spin" disabled>Spin reels</button><button id="nudge" disabled>Nudge reel 5 ↓</button><button id="replay">Reset</button><span class="spacer"></span><strong id="value" class="value" hidden></strong></div></div>
+<div class="controls"><button class="primary" id="spin" disabled>Spin reels</button><button id="nudge" disabled>Nudge reel 5 ↓</button><button id="replay">Reset</button><span class="spacer"></span><div class="meter" aria-hidden="true"><span>Payout</span><strong id="value">—</strong></div></div></div>
 <aside aria-label="Replayable scoring scenes"><div class="sceneHead"><p class="label">Replay a scene</p><button id="mix" aria-pressed="true">Mechanical layer on</button></div><div class="scenes" id="scenes"></div>
 <p class="hint" id="hint"></p><div id="receipt" class="receipt" role="status" aria-live="polite">Choose a scene and spin.</div>
 </aside></div>
-<footer><span>Art pilot · Classic 5 × 3 · no wagers or run progress</span><span>0.4.2 scoring rules unchanged.</span></footer>
+<footer><span>Night Shift · Classic 5 × 3 · no wagers or run progress</span><span>0.4.2 scoring rules unchanged.</span></footer>
 </main><script>/*__ENGINE__*/</script><script>/*__AUDIO__*/</script><script>/*__FIXTURES__*/</script><script>/*__LIGHTING__*/</script><script>/*__PROJECTION__*/</script><script>/*__STRIKES__*/</script><script>/*__CELEBRATION__*/</script><script>/*__ART_DATA__*/</script><script>/*__PLAYER__*/</script></body></html>

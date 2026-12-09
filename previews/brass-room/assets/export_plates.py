@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 root=Path(__file__).resolve().parent
 manifest=json.loads((root/'cabinet.json').read_text())
@@ -31,7 +31,30 @@ def rgba(a,p):
     return Image.fromarray(np.stack((np.zeros_like(aa)+255,np.clip(126+109*p,0,255).astype(np.uint8),
             np.clip(44+152*p,0,255).astype(np.uint8),aa),axis=2),'RGBA')
 
-pracs=rgba(light,.4+light*.58)
+# Retain a compact physical lamp pass, with tinted spill for sparse optical inserts.
+pracs=rgba(light*.73,.4+light*.58)
+for key,rgb in [('rose',(255,81,174)),('ice',(87,211,255))]:
+    halo=np.zeros((H,W),dtype=np.float32)
+    for u,v,kind in manifest.get('accentRails',[]):
+        if kind!=key:continue
+        dist=(x-u*W)**2+(y-v*H)**2
+        halo=np.maximum(halo,.31*np.exp(-dist/195)+.15*np.exp(-dist/690))
+    alpha=np.clip(halo*surface*255+.5,0,255).astype(np.uint8)
+    layer=Image.new('RGBA',(W,H),(*rgb,0));layer.putalpha(Image.fromarray(alpha))
+    pracs=Image.alpha_composite(pracs,layer)
+    # Rasterize the precise acrylic core independently of the baked dark seat.
+    # 3x coverage keeps the narrow strokes smooth without blurring them.
+    for pixelWidth, coreColor, opacity in [(4,rgb,208),(2,(255,179,225) if key=='rose' else (178,249,255),236)]:
+        mask=Image.new('L',(W*3,H*3));draw=ImageDraw.Draw(mask)
+        for rail in manifest.get('accentLines',[]):
+            if rail['hue']!=key:continue
+            path=[(u*W*3,v*H*3) for u,v in rail['uv']]
+            px=pixelWidth if key=='rose' else pixelWidth*.82
+            draw.line(path,fill=opacity,width=round(px*3),joint='curve')
+        mm=mask.resize((W,H),Image.Resampling.LANCZOS)
+        mm=Image.fromarray((np.asarray(mm,dtype=np.float32)*surface).astype(np.uint8))
+        overlay=Image.new('RGBA',(W,H),(*coreColor,0));overlay.putalpha(mm)
+        pracs=Image.alpha_composite(pracs,overlay)
 quad=np.array(manifest['openingQuad'])*[W,H]
 ds=[]
 for A,B in zip(quad,np.roll(quad,-1,axis=0)):

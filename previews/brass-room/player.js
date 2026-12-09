@@ -33,7 +33,7 @@ let clock=0, last=0,dimensionsDirty=true,size={w:1,h:1},W=1,BH=1,dpr=1,gpu=null,
 let scoring=null, payout=null, show=null, sparks=[], flashes=[], titleFx=null, floaters=[], patterns=[], cellFlash=new Map();
 let live=true,mix=true,sound=false,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sprite=null, audioPending=false, lastChime=-1, cueCursor=0, dirty=true;
-let visSeed=9273;
+let visSeed=9273,cabinetHeat=0,cabinetHeatTo=0;
 const rnd=()=>{visSeed=(Math.imul(visSeed,1664525)+1013904223)>>>0;return visSeed/4294967296};
 const iconSource=(s)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function sized(){
@@ -135,7 +135,7 @@ function buttons(){
 }
 function reset(to=scene){
  scene=to;R=null;board=[];phase='ready';oldNudge=null;scoring=null;payout=null;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];titleFx=null;cellFlash.clear();
- H.G.heat=0;stopSamples();$('value').hidden=true;sceneUI();buttons();$('receipt').textContent='Choose Spin reels to deal this scene.';forceDraw=true;
+ H.G.heat=0;cabinetHeat=0;cabinetHeatTo=0;stopSamples();$('value').textContent='—';sceneUI();buttons();$('receipt').textContent='Choose Spin reels to deal this scene.';forceDraw=true;
 }
 function spin(){
  audio();
@@ -172,9 +172,10 @@ function finish(skip=false){
    if(ev.t==='destroy')stats[ev.tmp?'returned':'broken']++;
  }
  board=F.keys(R);scoring=null;phase='done';
- if(skip){show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];titleFx=null;cellFlash.clear();forceDraw=true;stopSamples();}
+ cabinetHeatTo=0;
+ if(skip){cabinetHeat=0;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];titleFx=null;cellFlash.clear();forceDraw=true;stopSamples();}
  if(!payout)payout={start:clock-750,n:res.pay,d:0};
- $('value').hidden=false;$('value').textContent=dollar(res.pay);
+ $('value').textContent=dollar(res.pay);
  let detail=`${dollar(res.C)} Coins × ${Number(res.M.toFixed(2))} Mult = ${dollar(res.pay)}.`;
  if(stats.bombs)detail+=` ${stats.bombs} blasts · ${stats.broken} broken · ${stats.returned} back to the bag.`;
  if(stats.jackpots)detail+=' Jackpot Line scored.';
@@ -236,13 +237,14 @@ function event(e){
    if(e.k==='vee'||e.k==='check'||e.k==='corner')s.cascade=true;
    return sweep.gap;
   }
-  case 'mult':case 'xmult': A.note('mult');return reduced?12:75;
+  case 'mult':case 'xmult':
+   if(Number.isFinite(e.M))cabinetHeatTo=clamp(Math.log10(Math.max(1,e.M))/2.2);
+   A.note('mult');return reduced?12:75;
   case 'payout':{
    const kind=s.jackpots?'grand':s.cascade?'cascade':s.bombs?'powder':'clean';
    const tune=s.jackpots?FX.jackpot:s.bombs?FX.bomb:FX.ordinary;
    H.G.heat=s.jackpots?.73:s.bombs?.46:.16;
    payout={start:clock,n:e.pay,d:reduced?1:tune.roll};
-   $('value').hidden=false;
    award.dataset.kind=kind;award.dataset.total=dollar(e.pay);
    awardLabel.textContent={grand:'JACKPOT',cascade:'PATTERN CASCADE',powder:'POWDER CHAIN',clean:'PAID OUT'}[kind];
    awardTotal.textContent=reduced?dollar(e.pay):'$0';
@@ -288,12 +290,12 @@ function drawTile(k,x,y,w,h,highlight=0,color='#ffcc8a',blur=0){
  if(s<=0||y < -h||y>BH+h)return;
  const tint=map[k]||'#d9af95';
  ctx.save();
- const g=ctx.createRadialGradient(cx,cy+s*.07,0,cx,cy+s*.07,s*.59);
- g.addColorStop(0,rgba(highlight>.04?color:tint,.06+highlight*.27));
+ const g=ctx.createRadialGradient(cx,cy+s*.1,0,cx,cy+s*.1,s*.56);
+ g.addColorStop(0,rgba(highlight>.04?color:tint,.028+highlight*.23));
  g.addColorStop(.50,rgba(tint,.029+highlight*.11));g.addColorStop(1,rgba(tint,0));
  ctx.fillStyle=g;ctx.fillRect(cx-s*.72,cy-s*.68,s*1.44,s*1.36);
  const im=icons[k],pop=reduced?0:.084*highlight;
- const sz=s*(D.sprites?.[k]? .97 : .83)*(1+pop);
+ const sz=s*.955*(1+pop);
  if(im){
    if(blur>0){
      ctx.globalAlpha=.20;ctx.drawImage(im,cx-sz/2,cy-sz/2+blur,sz,sz);
@@ -329,13 +331,13 @@ function painted(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,BH);
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  const shadow=ctx.createLinearGradient(0,y,0,y+h);
- shadow.addColorStop(0,'#100b14');shadow.addColorStop(.16,'#252035');shadow.addColorStop(.55,'#241a31');shadow.addColorStop(.91,'#151020');shadow.addColorStop(1,'#0b080e');
+ shadow.addColorStop(0,'#090710');shadow.addColorStop(.16,'#1b112c');shadow.addColorStop(.53,'#210e2c');shadow.addColorStop(.92,'#0e0b1c');shadow.addColorStop(1,'#06070a');
  ctx.fillStyle=shadow;ctx.fillRect(x,y,w,h);
  for(let c=0;c<5;c++){
    const xx=x+c*cw;
    const shade=ctx.createLinearGradient(xx,y,xx+cw,y);shade.addColorStop(0,'#06030a9c');shade.addColorStop(.14,'#0e091b25');shade.addColorStop(.51,'#d0b3f112');shade.addColorStop(.78,'#35244117');shade.addColorStop(1,'#030107a7');
    ctx.fillStyle=shade;ctx.fillRect(xx,y,cw,h);
-   ctx.strokeStyle='#ba9c7d35';ctx.lineWidth=Math.max(.7,W*.0009);
+   ctx.strokeStyle='#8f70ba4e';ctx.lineWidth=Math.max(.7,W*.0009);
    if(c>0){ctx.beginPath();ctx.moveTo(xx,y);ctx.lineTo(xx,y+h);ctx.stroke();}
    ctx.save();ctx.beginPath();ctx.rect(xx+1,y,cw-2,h);ctx.clip();
    if(!board.length){
@@ -375,7 +377,7 @@ function painted(){
  ctx.fillStyle=glass;ctx.fillRect(x,y,w,h);
  if(!reduced&&live){
    const gy=y+h*.28, gt=ctx.createLinearGradient(x,gy,x+w*.43,gy+h*.24);
-   gt.addColorStop(0,'#efe4ff00');gt.addColorStop(.45,'#efe4ff13');gt.addColorStop(.49,'#fff7ff1b');gt.addColorStop(.53,'#efe4ff07');gt.addColorStop(1,'#d7c0ed00');
+   gt.addColorStop(0,'#efe4ff00');gt.addColorStop(.45,'#efe4ff07');gt.addColorStop(.49,'#e5caff0e');gt.addColorStop(.53,'#efe4ff04');gt.addColorStop(1,'#d7c0ed00');
    ctx.fillStyle=gt;ctx.fillRect(x,y,w,h);
  }
  ctx.restore();
@@ -418,6 +420,10 @@ function frame(now){
  if(!uploaded)return;
  const {w,h}=sized();
  let dynamic=phase==='rolling'||phase==='scoring'||phase==='nudging';
+ if(!reduced&&live&&Math.abs(cabinetHeat-cabinetHeatTo)>.008){
+   cabinetHeat+=(cabinetHeatTo-cabinetHeat)*(1-Math.exp(-dt*(cabinetHeatTo>cabinetHeat?.008:.0038)));
+   dynamic=true;
+ }else cabinetHeat=reduced||!live?0:cabinetHeatTo;
  A.tick(dt/1000);
  if(phase==='rolling'){
    let done=true;
@@ -492,7 +498,7 @@ function frame(now){
        if(sweep.major&&lamp.travel)chase=strikeX;
      }
    }
-   paintCabinet(w,h,{burst,blastX,blastY,chase,practical,strike,strikeX,strikeY,spillTone,strikeTone,time:live&&!reduced?clock/1000:-9});
+   paintCabinet(w,h,{burst,blastX,blastY,chase,practical,strike,strikeX,strikeY,spillTone,strikeTone,cabinetHeat,time:live&&!reduced?clock/1000:-9});
  }
 }
 requestAnimationFrame(frame);
