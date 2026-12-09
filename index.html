@@ -2134,6 +2134,12 @@ G.init = function(cv){
     G.layout();
   };
   addEventListener('resize',G.resize);
+  // phones report the new size late after a rotation (iOS especially), so re-measure a few times as it settles
+  const kick=()=>{G.resize();requestAnimationFrame(()=>G.resize());setTimeout(G.resize,200);setTimeout(G.resize,500);setTimeout(G.resize,1000)};
+  addEventListener('orientationchange',kick);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',kick);
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>G.resize());
+  const omq=window.matchMedia&&matchMedia('(orientation: portrait)');if(omq&&omq.addEventListener)omq.addEventListener('change',kick);
   if(window.ResizeObserver)new ResizeObserver(()=>G.layout()).observe(document.getElementById('machine-space'));
   G.resize();
 };
@@ -3237,7 +3243,7 @@ function checkAch(res){const got=HE.achCheck(R,M,res);for(const k of got){M.ach[
 
 /* ---------- modal plumbing ---------- */
 const modal=$('#modal'),mbox=modal.querySelector('.mbox');
-function openModal(html,onBind,room){closeSheets();relpop.hidden=true;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);if(HE.Readout)HE.Readout.fill(mbox);renderHUD()}
+function openModal(html,onBind,room){closeSheets();relpop.hidden=true;const mk=(room||'')+'|'+html.slice(0,90),keep=!modal.hidden&&mbox.dataset.k===mk?mbox.scrollTop:0;mbox.dataset.k=mk;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=keep;if(onBind)onBind(mbox);if(HE.Readout)HE.Readout.fill(mbox);renderHUD()}
 function closeModal(){modal.hidden=true;mbox.innerHTML='';setRoom('');renderHUD()}
 UI.openModal=openModal;UI.closeModal=closeModal;
 /* ---------- rooms as places (0.5.0, presentation only) ---------- */
@@ -3696,7 +3702,12 @@ const MT=HE.Meta={};const M=HE.meta;const T=$('#title');const fmt=HE.fmt;
 MT.STAKES=[{n:'Penny Slots',d:'The standard game.'},{n:'Nickel Slots',d:'Rent +15%.'},{n:'Dime Slots',d:'Rent +30%. One fewer Nudge per shift.'},
   {n:'Quarter Slots',d:'Rent +45%, one fewer Nudge, start with $5 less. A House Seal puts Junk on a marked reel on the first spin of each shift.'},{n:'Dollar Slots',d:'Rent +60%, one fewer Nudge, start with $5 less, shops +20%. The first spin of each shift has a House Seal.'},{n:'High Limit',d:'Rent +75%, one fewer Nudge, start with $5 less, shops +20%. Both opening spins of each shift have a House Seal.'}];
 const tok=()=>`<span class=tok>${M.tokens} 🍀</span>`;
-function screen(html,bind){T.hidden=false;$('#hud').hidden=true;T.innerHTML=html;if(bind)bind(T)}
+// re-rendering the same screen (picking a machine, stake, kit...) keeps the scroll position instead of jumping to the top
+function screen(html,bind){T.hidden=false;$('#hud').hidden=true;
+  const key=(html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[])[1]||html.slice(0,80),m0=T.querySelector('.mbox');
+  const keep=T.dataset.k===key?[T.scrollTop,m0?m0.scrollTop:0,scrollX,scrollY]:null;
+  T.innerHTML=html;T.dataset.k=key;if(bind)bind(T);
+  if(keep){T.scrollTop=keep[0];const m=T.querySelector('.mbox');if(m)m.scrollTop=keep[1];scrollTo(keep[2],keep[3])}}
 const click=()=>{A.init();A.play('click')};
 
 /* ---------- title ---------- */
@@ -4757,7 +4768,7 @@ function simLine(kind, k, s) {
     if (Math.abs(d) < Math.max(1, s.a * .01)) return `<div class=fit-sim>Not adding to your typical spin right now. Its value is in what it does outside the payout.</div>`;
     return `<div class=fit-sim>Worth about <b class=${d < 0 ? 'up' : 'dn'}>${$m(-d)}</b> per spin to you right now (${Math.round(-pct)}% of a typical $${fmt(s.a)} spin).</div>`;
   }
-  if (Math.abs(d) < Math.max(1, s.a * .01) && !s.up && !s.down) return `<div class=fit-sim>Won't change a typical spin's payout with your current Bag. Its value is elsewhere (see above).</div>`;
+  if (Math.abs(d) < Math.max(1, s.a * .04) && s.up + s.down <= 3) return `<div class=fit-sim>Won't change a typical spin's payout with your current Bag. Its value is elsewhere (see above).</div>`;
   const sw = kind === 'sym' ? '' : s.up && s.down ? ` Better on ${s.up} of ${s.n} test spins, worse on ${s.down}.` : s.up ? ` Helps on ${s.up} of ${s.n} test spins.` : ` Worse on ${s.down} of ${s.n} test spins.`;
   const sh = rent > 0 && R.spinsPer ? Math.round(Math.abs(d) * R.spinsPer / rent * 100) : 0;
   const share = kind === 'chip' ? ' Applies to the one spin you play it on.' : sh ? (d >= 0 ? ` Over a Shift that's about ${sh}% of the next rent.` : ` Over a Shift you'd lose about ${sh}% of the next rent.`) : '';

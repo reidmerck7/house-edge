@@ -366,7 +366,7 @@ function checkAch(res){const got=HE.achCheck(R,M,res);for(const k of got){M.ach[
 
 /* ---------- modal plumbing ---------- */
 const modal=$('#modal'),mbox=modal.querySelector('.mbox');
-function openModal(html,onBind,room){closeSheets();relpop.hidden=true;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);if(HE.Readout)HE.Readout.fill(mbox);renderHUD()}
+function openModal(html,onBind,room){closeSheets();relpop.hidden=true;const mk=(room||'')+'|'+html.slice(0,90),keep=!modal.hidden&&mbox.dataset.k===mk?mbox.scrollTop:0;mbox.dataset.k=mk;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=keep;if(onBind)onBind(mbox);if(HE.Readout)HE.Readout.fill(mbox);renderHUD()}
 function closeModal(){modal.hidden=true;mbox.innerHTML='';setRoom('');renderHUD()}
 UI.openModal=openModal;UI.closeModal=closeModal;
 /* ---------- rooms as places (0.5.0, presentation only) ---------- */

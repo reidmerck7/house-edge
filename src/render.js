@@ -35,6 +35,12 @@ G.init = function(cv){
     G.layout();
   };
   addEventListener('resize',G.resize);
+  // phones report the new size late after a rotation (iOS especially), so re-measure a few times as it settles
+  const kick=()=>{G.resize();requestAnimationFrame(()=>G.resize());setTimeout(G.resize,200);setTimeout(G.resize,500);setTimeout(G.resize,1000)};
+  addEventListener('orientationchange',kick);
+  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',kick);
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>G.resize());
+  const omq=window.matchMedia&&matchMedia('(orientation: portrait)');if(omq&&omq.addEventListener)omq.addEventListener('change',kick);
   if(window.ResizeObserver)new ResizeObserver(()=>G.layout()).observe(document.getElementById('machine-space'));
   G.resize();
 };

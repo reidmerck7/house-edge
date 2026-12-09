@@ -5,7 +5,12 @@ const MT=HE.Meta={};const M=HE.meta;const T=$('#title');const fmt=HE.fmt;
 MT.STAKES=[{n:'Penny Slots',d:'The standard game.'},{n:'Nickel Slots',d:'Rent +15%.'},{n:'Dime Slots',d:'Rent +30%. One fewer Nudge per shift.'},
   {n:'Quarter Slots',d:'Rent +45%, one fewer Nudge, start with $5 less. A House Seal puts Junk on a marked reel on the first spin of each shift.'},{n:'Dollar Slots',d:'Rent +60%, one fewer Nudge, start with $5 less, shops +20%. The first spin of each shift has a House Seal.'},{n:'High Limit',d:'Rent +75%, one fewer Nudge, start with $5 less, shops +20%. Both opening spins of each shift have a House Seal.'}];
 const tok=()=>`<span class=tok>${M.tokens} 🍀</span>`;
-function screen(html,bind){T.hidden=false;$('#hud').hidden=true;T.innerHTML=html;if(bind)bind(T)}
+// re-rendering the same screen (picking a machine, stake, kit...) keeps the scroll position instead of jumping to the top
+function screen(html,bind){T.hidden=false;$('#hud').hidden=true;
+  const key=(html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[])[1]||html.slice(0,80),m0=T.querySelector('.mbox');
+  const keep=T.dataset.k===key?[T.scrollTop,m0?m0.scrollTop:0,scrollX,scrollY]:null;
+  T.innerHTML=html;T.dataset.k=key;if(bind)bind(T);
+  if(keep){T.scrollTop=keep[0];const m=T.querySelector('.mbox');if(m)m.scrollTop=keep[1];scrollTo(keep[2],keep[3])}}
 const click=()=>{A.init();A.play('click')};
 
 /* ---------- title ---------- */

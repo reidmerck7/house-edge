@@ -135,7 +135,7 @@ function simLine(kind, k, s) {
     if (Math.abs(d) < Math.max(1, s.a * .01)) return `<div class=fit-sim>Not adding to your typical spin right now. Its value is in what it does outside the payout.</div>`;
     return `<div class=fit-sim>Worth about <b class=${d < 0 ? 'up' : 'dn'}>${$m(-d)}</b> per spin to you right now (${Math.round(-pct)}% of a typical $${fmt(s.a)} spin).</div>`;
   }
-  if (Math.abs(d) < Math.max(1, s.a * .01) && !s.up && !s.down) return `<div class=fit-sim>Won't change a typical spin's payout with your current Bag. Its value is elsewhere (see above).</div>`;
+  if (Math.abs(d) < Math.max(1, s.a * .04) && s.up + s.down <= 3) return `<div class=fit-sim>Won't change a typical spin's payout with your current Bag. Its value is elsewhere (see above).</div>`;
   const sw = kind === 'sym' ? '' : s.up && s.down ? ` Better on ${s.up} of ${s.n} test spins, worse on ${s.down}.` : s.up ? ` Helps on ${s.up} of ${s.n} test spins.` : ` Worse on ${s.down} of ${s.n} test spins.`;
   const sh = rent > 0 && R.spinsPer ? Math.round(Math.abs(d) * R.spinsPer / rent * 100) : 0;
   const share = kind === 'chip' ? ' Applies to the one spin you play it on.' : sh ? (d >= 0 ? ` Over a Shift that's about ${sh}% of the next rent.` : ` Over a Shift you'd lose about ${sh}% of the next rent.`) : '';
