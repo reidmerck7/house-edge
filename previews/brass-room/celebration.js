@@ -5,7 +5,7 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>1-(1-clamp(x))**3;
 const tau=2*Math.PI;
 const pal={
-  grand:['#ffe7a7','#fca145','#ff6743','#8ff0e2','#fff7e5'],
+  grand:['#ffe7a7','#fca145','#ff67b8','#90f4fc','#fff7e5'],
   cascade:['#a8fbf0','#3ad9cc','#daabff','#ffcf81','#e7fffc'],
   powder:['#ffe19d','#ff9a50','#ff6961','#ffd187','#fff1d1'],
   clean:['#ffe3a1','#e3a95f','#ffc57a','#f2c283','#fff7db'],
@@ -13,12 +13,12 @@ const pal={
 function make(kind,at,seed=1,compact=false,reduced=false){
  if(!Object.hasOwn(pal,kind))throw Error('Unknown cue');
  const big=kind==='grand', med=kind==='cascade'||kind==='powder';
- const duration=big?2400:med?1510:820;
+ const duration=big?2620:med?1660:875;
  const count=reduced?0:big?(compact?62:112):med?(compact?28:50):10;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const bits=Array.from({length:count},(_,i)=>{
   const side=i%2?1:-1;
-  return {side,at:rand()*(big?.69:.37),x:rand(),y:rand(),size:.55+rand()*.8,turn:rand()*tau,spin:(4+rand()*10)*side,tint:i%pal[kind].length,coin:big&&i%3===0};
+  return {side,at:big?(i%4===0?.44:0)+rand()*(i%4===0?.37:.20):rand()*.34,x:rand(),y:rand(),size:.55+rand()*.8,turn:rand()*tau,spin:(4+rand()*10)*side,tint:i%pal[kind].length,coin:big&&i%3===0};
  });
  return {kind,at,big,med,duration:reduced?1050:duration,bits,reduced};
 }
@@ -26,7 +26,9 @@ function signal(s,now){
  if(!s||s.reduced)return 0;
  const age=(now-s.at)/1000;
  if(age<0||age>=s.duration/1000)return 0;
- return ease(age/.12)*Math.exp(-age/(s.big?.72:.37))*(s.big?1:s.med?.63:.28);
+ const first=ease(age/.10)*Math.exp(-age/(s.big?.62:.36));
+ const second=s.big&&age>.46?.42*ease((age-.46)/.12)*Math.exp(-(age-.46)/.52):0;
+ return clamp(first+second)*(s.big?1:s.med?.63:.25);
 }
 function star(ctx,x,y,r,angle){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
@@ -45,12 +47,32 @@ function coin(ctx,r,c){
  ctx.lineWidth=Math.max(.7,r*.12);ctx.strokeStyle='#fff0bf';ctx.stroke();
  ctx.beginPath();ctx.moveTo(-r*.5,r*.44);ctx.lineTo(r*.48,-r*.52);ctx.strokeStyle='#8c451c';ctx.stroke();
 }
+function crown(ctx,cx,cy,rx,ry,a,kind){
+ if(a<.01)return;
+ // Stepped fan, shaped like the cabinet rather than a full-screen strobe.
+ ctx.save();ctx.translate(cx,cy);ctx.lineCap='square';
+ for(const sg of [-1,1])for(let n=0;n<6;n++){
+  const inset=1-n*.12, p=rx*inset;
+  const ht=ry*(.18+n*.09);
+  ctx.globalAlpha=a*(1-n*.115);ctx.strokeStyle=n<2?'#ffedbd':kind==='grand'?'#ff81be':'#77eee4';
+  ctx.lineWidth=Math.max(.7,rx*.008*(1-n*.1));
+  ctx.beginPath();ctx.moveTo(sg*p,ht);ctx.lineTo(sg*p*.85,ht);ctx.lineTo(sg*p*.68,ht*.63);ctx.lineTo(sg*p*.52,ht*.63);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sg*p,-ht);ctx.lineTo(sg*p*.85,-ht);ctx.lineTo(sg*p*.68,-ht*.63);ctx.lineTo(sg*p*.52,-ht*.63);ctx.stroke();
+ }
+ ctx.restore();
+}
 function draw(ctx,s,now,q,w,h){
  if(!s||s.reduced)return;
  const t=(now-s.at)/1000, span=s.duration/1000;
  if(t<0||t>=span)return;
  const colors=pal[s.kind], x=q.x,y=q.y,b=q.w,k=Math.min(w,h);
+ const crownT=clamp(t/(s.big?.57:.47)), crownA=ease(t/.14)*(1-clamp((t-.80)/(span-.80)));
+ const bigLook=s.big||s.kind==='cascade';
  ctx.save();
+ if(bigLook){
+  ctx.globalCompositeOperation='screen';
+  crown(ctx,x+b*.5,y+q.h*.565,b*(.38+.11*ease(crownT)),q.h*.54,crownA*(s.big?.88:.57),s.kind);
+ }
  if(s.big||s.med){
   const scene=ease(t/.25)*(1-clamp((t-.57)/(span-.57)))**.8;
   // Opening-night follow spots originate at the apron, not over the matched icons.
@@ -64,10 +86,10 @@ function draw(ctx,s,now,q,w,h){
   }
   if(s.big){
    const envelope=ease(t/.22)*(1-clamp((t-.45)/1.55));
-   const cx=x+b*.5,cy=y+q.h*.49;
+   const cx=x+b*.5,cy=y+q.h*.54;
    for(let j=0;j<13;j++){
     const a=-Math.PI/2+(j-6)*.14;
-    beam(ctx,cx,cy,a,b*(.42+.15*Math.sin(j*1.13)),k*.018,colors[j%4],envelope*.32);
+    beam(ctx,cx,cy,a,b*(.43+.12*Math.sin(j*1.13)),k*.021,colors[j%4],envelope*.40);
    }
   }
  }
@@ -77,7 +99,7 @@ function draw(ctx,s,now,q,w,h){
    const u=a/(.67+bit.y*.69+(s.big?.47:0));if(u>=1)continue;
    const start=x+b*(bit.side<0?.065:.935);
    const px=start-bit.side*(.22+bit.x*.69)*b*u+Math.sin(bit.turn+a*4)*b*.026*u;
-   const py=y+q.h*(.88-.18*bit.y)-(1.0+bit.y*1.46)*q.h*u+(1.35+bit.x*.67)*q.h*u*u;
+   const py=y+q.h*(.88-.19*bit.y)-(1.16+bit.y*1.47)*q.h*u+(1.47+bit.x*.71)*q.h*u*u;
    const r=k*.014*bit.size*(s.big?1:.72);
    ctx.globalAlpha=Math.min(1,(1-u)*3.5)*Math.min(1,u*15)*.92;
    ctx.save();ctx.translate(px,py);ctx.rotate(bit.turn+a*bit.spin*.39);

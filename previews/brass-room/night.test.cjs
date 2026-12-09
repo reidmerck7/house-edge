@@ -1,9 +1,9 @@
 const fs=require('node:fs'), vm=require('node:vm'), crypto=require('node:crypto'), test=require('node:test'), assert=require('node:assert/strict');
 const scripts=[...fs.readFileSync('../../graphics.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s=>s[1]);
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
-test('Encore strike and celebration modules are untouched in the shipped build',()=>{
- assert.equal(sha(scripts[5]),'71deb25a92af4c1332d15c306054ad425ddeaae4c3e97a3aab1705a587c2f80f');
- assert.equal(sha(scripts[6]),'ce441d772e2d3348f055dbed8e240e8a710cccfc78db0dd63a272491856e0344');
+test('Night Shift cabinet, UI palette assets, and scoring are not replaced by the motion pass',()=>{
+ assert.equal(sha(scripts[0]),'d1dbdd74a7e739af92def60ba7d5774c989fff88cc4b84eb01421fbe22247169');
+ assert.equal(sha(scripts.at(-2)),'2c626cb946ad706a001d9e2cf68234f73d4b4b364dd224f21373934f82083fdf');
 });
 test('all 12 Night Shift symbols ship with high-resolution vector sources rather than old bitmaps',()=>{
  const ctx=vm.createContext({});

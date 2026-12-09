@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const H=globalThis.HE,A=H.Audio,F=globalThis.BrassFixtures,D=globalThis.BrassArt;
 const stage=$('stage'),cn=$('reels'),ctx=cn.getContext('2d'),bg=$('light'),cover=$('cover');
-const rect=D.rect,mq=D.marquee,S=globalThis.BrassStrike,FXStage=globalThis.BrassCurtain;
+const rect=D.rect,mq=D.marquee,S=globalThis.BrassStrike,FXStage=globalThis.BrassCurtain,M=globalThis.NightMotion;
 const curtain=$('curtain'),fx=curtain.getContext('2d'),award=$('award'),awardLabel=$('award-label'),awardTotal=$('award-total');
 const plane=D.quad?BrassProjection.make(rect,D.quad):null;
 const project=(x,y)=>plane?plane.pos(x/W,y/BH):{x:x/W,y:y/BH};
@@ -15,8 +15,7 @@ stage.style.setProperty('--mx',100*mTitle.x+'%');stage.style.setProperty('--my',
 $('marquee').hidden=!!D.hasTitle;
 const map={coin:'#e5aa53',cherry:'#df6263',lemon:'#eec65e',strawberry:'#e56968',star:'#ffda85',moon:'#b5c9f7',bomb:'#e39655',dynamite:'#f4916b',gear:'#86c7c2',wrench:'#b1bab7',geode:'#c6a8ee',piggy:'#efa0b4'};
 const FX=Object.freeze({
-  reel:{first:680,stagger:106,settle:142,ring:0},
-  nudge:{shift:180,ring:0},
+  nudge:{shift:298},
   ordinary:{particles:8,roll:360,chase:0,level:.16},
   bomb:{particles:22,roll:480,chase:.58,level:.72},
   jackpot:{particles:40,roll:710,chase:1.32,level:.58},
@@ -28,9 +27,9 @@ const out3=t=>1-(1-t)**3;
 const fade=(t,d)=>clamp(1-t/d);
 const dollar=n=>'$'+Math.round(n).toLocaleString('en-US');
 const images={}, icons={}, samples=new Set();
-let scene='ordinary', phase='ready', R, board=[], oldNudge=null, spinStart=0,nudgeStart=0,stopMask=0;
+let scene='ordinary', phase='ready', R, board=[], launchBoard=null, oldNudge=null, spinStart=0,nudgeStart=0,stopMask=0;
 let clock=0, last=0,dimensionsDirty=true,size={w:1,h:1},W=1,BH=1,dpr=1,gpu=null,fall=null,uploaded=false, forceDraw=true, fallbackLabel='2D light fallback';
-let scoring=null, payout=null, show=null, sparks=[], flashes=[], titleFx=null, floaters=[], patterns=[], cellFlash=new Map();
+let scoring=null, payout=null, show=null, sparks=[], flashes=[], titleFx=null, floaters=[], patterns=[], gestures=[], cellFlash=new Map();
 let live=true,mix=true,sound=false,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sprite=null, audioPending=false, lastChime=-1, cueCursor=0, dirty=true;
 let visSeed=9273,cabinetHeat=0,cabinetHeatTo=0;
@@ -134,7 +133,7 @@ function buttons(){
  $('nudge').hidden=scene!=='nudge';
 }
 function reset(to=scene){
- scene=to;R=null;board=[];phase='ready';oldNudge=null;scoring=null;payout=null;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];titleFx=null;cellFlash.clear();
+ scene=to;R=null;board=[];launchBoard=null;phase='ready';oldNudge=null;scoring=null;payout=null;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];gestures=[];titleFx=null;cellFlash.clear();
  H.G.heat=0;cabinetHeat=0;cabinetHeatTo=0;stopSamples();$('value').textContent='—';sceneUI();buttons();$('receipt').textContent='Choose Spin reels to deal this scene.';forceDraw=true;
 }
 function spin(){
@@ -142,7 +141,8 @@ function spin(){
  if(phase==='decide'){score();return;}
  if(phase==='scoring'){if(payout){payout.d=0;}finish(true);return;}
  if(phase==='ready'||phase==='done'){
-   reset();
+   const previous=board.length?board.map(col=>col.slice()):null;
+   reset();launchBoard=previous;
    R=F.prepare(scene);board=F.keys(R);phase='rolling';spinStart=clock;stopMask=0;
    visSeed=(F.specs[scene].seed^0xabe1)>>>0;
    cue('relay','spin');$('receipt').textContent='Reels are turning.';buttons();
@@ -152,7 +152,7 @@ function nudge(){
  if(!R||phase!=='decide'||scene!=='nudge'||!R.nudges)return;
  audio();oldNudge=board[4].slice();
  if(H.nudge(R,4,1)){
-   board=F.keys(R);phase='nudging';nudgeStart=clock;cue('latch','nudge');buttons();
+   board=F.keys(R);phase='nudging';nudgeStart=clock;gesture('nudge',4,1);cue('latch','nudge');buttons();
    $('receipt').textContent='Reel five nudged. The Coin now completes a Jackpot Line on the board.';
  }
 }
@@ -173,7 +173,7 @@ function finish(skip=false){
  }
  board=F.keys(R);scoring=null;phase='done';
  cabinetHeatTo=0;
- if(skip){cabinetHeat=0;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];titleFx=null;cellFlash.clear();forceDraw=true;stopSamples();}
+ if(skip){cabinetHeat=0;show=null;award.hidden=true;sparks=[];flashes=[];floaters=[];patterns=[];gestures=[];titleFx=null;cellFlash.clear();forceDraw=true;stopSamples();}
  if(!payout)payout={start:clock-750,n:res.pay,d:0};
  $('value').textContent=dollar(res.pay);
  let detail=`${dollar(res.C)} Coins × ${Number(res.M.toFixed(2))} Mult = ${dollar(res.pay)}.`;
@@ -183,7 +183,9 @@ function finish(skip=false){
 }
 function floatAt(text,c,r,col){
  if(reduced||floaters.length>15)return;
- const p=center(c,r);floaters.push({text,x:p.x,y:p.y,col,t:clock});
+ const prior=floaters.findIndex(f=>f.c===c&&f.r===r&&clock-f.t<225);
+ if(prior>=0)floaters.splice(prior,1);
+ floaters.push({text,c,r,col,t:clock});
 }
 function scatter(p,count,color,range=1){
  if(reduced)return;
@@ -192,14 +194,19 @@ function scatter(p,count,color,range=1){
    sparks.push({x:p.x,y:p.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,t:clock,l:360+rnd()*450,w:1+rnd()*3,c:color,angle});
  }
 }
+function gesture(kind,c,r){
+ if(reduced)return;
+ if(gestures.length>=28)gestures.shift();
+ gestures.push(M.make(kind,clock,c,r,(rnd()*4294967296)>>>0));
+}
 function event(e){
  const s=scoring, P=place(), has=Number.isInteger(e.c)&&Number.isInteger(e.r);
  const p=has?center(e.c,e.r):{x:W*.5,y:BH*.63};
  const hit=(color,ms)=>{if(has)cellFlash.set(e.c*3+e.r,{t:clock,color,ms})};
  switch(e.t){
   case 'trig':
-   if((R.board[e.c]?.[e.r]?.k==='bomb'||R.board[e.c]?.[e.r]?.k==='dynamite')&&e.depth===0){
-     hit('#ffad60',290);floatAt('FUSE',e.c,e.r,'#ffd2a0');return reduced?20:120;
+   if((board[e.c]?.[e.r]==='bomb'||board[e.c]?.[e.r]==='dynamite')&&e.depth===0){
+     hit('#ffad60',290);gesture('fuse',e.c,e.r);return reduced?16:86;
    }
    return 10;
   case 'sym': case 'coin':
@@ -208,17 +215,17 @@ function event(e){
      if((clock-lastChime)>45&&s.chimes<12){A.note('coin');s.chimes++;lastChime=clock;}
      if(e.t==='coin'||s.chimes%2===0) floatAt((e.n>0?'+':'−')+dollar(Math.abs(e.n)),e.c??2,e.r??1,'#ffdb96');
    }
-   return reduced?10:36;
+   return reduced?10:Math.max(17,37/(1+s.i/38));
   case 'boom':{
    s.bombs++;const tune=FX.bomb;
    flashes.push({x:p.x,y:p.y,t:clock,l:485,col:'#f48b3b',r:Math.max(P.cw,P.rh)*1.73,level:tune.level});
-   hit('#ffe3a8',390);scatter(p,tune.particles,'#ffbb67',1.6);cue('blast','boom');
+   hit('#ffe3a8',390);gesture('boom',e.c,e.r);scatter(p,12,'#ffbb67',1.7);cue('blast','boom');
    titleFx={text:s.bombs===1?'POWDER IGNITES':'CHAIN REACTION',kind:'bomb',t:clock,l:880};
-   return reduced?35:166;
+   return reduced?35:s.bombs===1?208:158;
   }
   case 'destroy':
    if(has&&board[e.c]){
-     if(!reduced)scatter(p,e.tmp?4:7,e.tmp?'#c4a7ee':'#eda261',.68);
+     gesture(e.tmp?'return':'shatter',e.c,e.r);
      board[e.c][e.r]=null;
      if(s.bombs&&s.broken+s.returned<4)floatAt(e.tmp?'BACK TO BAG':'BROKEN',e.c,e.r,e.tmp?'#bdcaf1':'#ffbd87');
    }
@@ -227,10 +234,10 @@ function event(e){
    if(has&&board[e.c])board[e.c][e.r]=null;
    return reduced?8:28;
   case 'xform':
-   if(has&&board[e.c])board[e.c][e.r]=e.k;
+   if(has&&board[e.c]){board[e.c][e.r]=e.k;gesture('morph',e.c,e.r);}
    return 24;
   case 'pat':{
-   const sweep=S.make(e,clock,reduced);
+   const sweep=S.make({...e,tint:H.TAGCOL[e.tag]},clock,reduced);
    patterns.push(sweep);
    sweep.label=e.n.toUpperCase();
    if(e.k==='line5'||e.k==='full')s.jackpots++;
@@ -239,12 +246,13 @@ function event(e){
   }
   case 'mult':case 'xmult':
    if(Number.isFinite(e.M))cabinetHeatTo=clamp(Math.log10(Math.max(1,e.M))/2.2);
-   A.note('mult');return reduced?12:75;
+   if(e.t==='xmult'&&has&&e.n>1){gesture('mult',e.c,e.r);floatAt('×'+Number(e.n.toFixed(2)),e.c,e.r,'#fbc6ff');}
+   A.note('mult');return reduced?12:e.t==='xmult'?118:65;
   case 'payout':{
    const kind=s.jackpots?'grand':s.cascade?'cascade':s.bombs?'powder':'clean';
-   const tune=s.jackpots?FX.jackpot:s.bombs?FX.bomb:FX.ordinary;
+   const tune=FX.ordinary;
    H.G.heat=s.jackpots?.73:s.bombs?.46:.16;
-   payout={start:clock,n:e.pay,d:reduced?1:tune.roll};
+   payout={start:clock,n:e.pay,d:reduced?1:M.roll(kind)};
    award.dataset.kind=kind;award.dataset.total=dollar(e.pay);
    awardLabel.textContent={grand:'JACKPOT',cascade:'PATTERN CASCADE',powder:'POWDER CHAIN',clean:'PAID OUT'}[kind];
    awardTotal.textContent=reduced?dollar(e.pay):'$0';
@@ -253,7 +261,7 @@ function event(e){
    titleFx=null;
    if(!reduced&&kind==='grand'){A.fanfare();} else if(!reduced&&kind==='cascade'){A.pattern();}
    cue('coin',null);
-   if(!s.jackpots&&!s.bombs)scatter({x:W*.51,y:BH*.80},tune.particles,'#ffd182',.5);
+   if(kind==='clean')scatter({x:W*.51,y:BH*.80},tune.particles,'#ffd182',.5);
    return payout.d+70;
   }
  }
@@ -267,7 +275,7 @@ for(const [k,s] of Object.entries(F.specs)){
 }
 $('spin').onclick=spin;$('nudge').onclick=nudge;$('replay').onclick=()=>reset();
 $('motion').setAttribute('aria-pressed',reduced);$('motion').onclick=()=>{
- reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced);if(reduced){sparks=[];flashes=[];floaters=[];for(const p of patterns){p.reduced=true;p.at=clock;p.pre=0;p.move=0;p.hold=190;p.decay=180;p.end=clock+370;}if(show){show.reduced=true;award.style.setProperty('--scale','1');awardTotal.textContent=award.dataset.total||awardTotal.textContent;}}forceDraw=true;
+ reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced);if(reduced){sparks=[];flashes=[];floaters=[];gestures=[];for(const p of patterns){p.reduced=true;p.at=clock;p.pre=0;p.move=0;p.hold=190;p.decay=180;p.end=clock+370;}if(payout)payout.d=0;if(show){show.reduced=true;award.style.setProperty('--scale','1');awardTotal.textContent=award.dataset.total||awardTotal.textContent;}}forceDraw=true;
 };
 $('lighting').onclick=()=>{live=!live;$('lighting').setAttribute('aria-pressed',live);$('lighting').textContent=live?'Live light':'Light passes muted';forceDraw=true;};
 $('mix').hidden=!D.audio;
@@ -312,19 +320,8 @@ function drawTile(k,x,y,w,h,highlight=0,color='#ffcc8a',blur=0){
  ctx.restore();
 }
 const atlas=Object.keys(map);
-function spinMotion(c){
- if(reduced){const done=clock-spinStart>=130;return {offset:0,drive:0,done};}
- const p=clamp((clock-spinStart-83)/(FX.reel.first+c*FX.reel.stagger));
- let remain=1;
- if(p>0&&p<.16){remain=1-.16*(p/.16)**2;}
- else if(p>=.16&&p<.59){remain=.84-(p-.16)*1.47;}
- else if(p>=.59){remain=.2079*((1-p)/.41)**2.15;}
- const age=clock-spinStart, landed=p>=1, settle=clamp((age-83-FX.reel.first-c*FX.reel.stagger)/FX.reel.settle);
- let offset=(12+c*2)*Math.max(0,remain);
- if(p===0)offset=(12+c*2)-Math.sin(clamp(age/83)*Math.PI)*.075;
- if(landed)offset=-Math.sin(settle*Math.PI*2)*.12*(1-settle)**2;
- return {offset,drive:(!landed&&p>=.11 ? Math.min(1,p*7,(1-p)*5):0),done:landed,finished:landed&&settle>=1};
-}
+const idle=(c,r)=>['star','moon','coin','cherry','gear'][(c+r*2)%5];
+function spinMotion(c){return M.reel(clock-spinStart,c,reduced);}
 function painted(){
  const b=place(),{x,y,w,h,cw,rh}=b;
  const paintStrikes=patterns.map(s=>[s,S.sample(s,clock)]);
@@ -341,17 +338,18 @@ function painted(){
    if(c>0){ctx.beginPath();ctx.moveTo(xx,y);ctx.lineTo(xx,y+h);ctx.stroke();}
    ctx.save();ctx.beginPath();ctx.rect(xx+1,y,cw-2,h);ctx.clip();
    if(!board.length){
-     for(let r=0;r<3;r++){drawTile(['star','moon','coin','cherry','gear'][(c+r*2)%5],xx,y+r*rh,cw,rh,.03);}
+     for(let r=0;r<3;r++){drawTile(idle(c,r),xx,y+r*rh,cw,rh,.03);}
    }else if(phase==='rolling'){
      const m=spinMotion(c);const whole=Math.floor(m.offset), f=m.offset-whole;
      for(let i=-1;i<=3;i++){
        const v=i+whole;
-       const key=v>=0&&v<3?board[c][v]:atlas[(Math.abs(v*7+c*13+i*11+F.specs[scene].seed))%atlas.length];
-       drawTile(key,xx,y+(i-f)*rh,cw,rh,0,'#ffcc8a',m.drive*Math.min(10,rh*.12));
+       const fromStart=v-(10+3*c);
+       const key=v>=0&&v<3?board[c][v]:fromStart>=0&&fromStart<3?(launchBoard?launchBoard[c][fromStart]:idle(c,fromStart)):M.stopKey(atlas,v,c,F.specs[scene].seed);
+       drawTile(key,xx,y+(i-f)*rh,cw,rh,m.brake*.19,'#ffd69f',m.drive*Math.min(12,rh*.13));
      }
    }else if(phase==='nudging'&&c===4){
-     const p=reduced?1:out3(clamp((clock-nudgeStart)/FX.nudge.shift));
-     drawTile(board[c][0],xx,y+(p-1)*rh,cw,rh,.5);
+     const p=M.step(clock-nudgeStart,reduced);
+     drawTile(board[c][0],xx,y+(p-1)*rh,cw,rh,reduced?0:.26,'#8ff3ff');
      for(let r=0;r<3;r++)drawTile(oldNudge[r],xx,y+(r+p)*rh,cw,rh,.12);
    }else{
      for(let r=0;r<3;r++){
@@ -383,7 +381,9 @@ function painted(){
  ctx.restore();
  ctx.strokeStyle='#f6ba713d';ctx.lineWidth=Math.max(1,W*.0016);ctx.strokeRect(x-.5,y-.5,w+1,h+1);
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
- for(const strike of patterns)S.draw(ctx,strike,clock,center,Math.min(cw,rh));
+ for(const cue of gestures)M.paint(ctx,cue,clock,center(cue.c,cue.r),Math.min(cw,rh),b);
+ const crowd=1/(1+Math.max(0,patterns.length-1)*.36);
+ for(let i=0;i<patterns.length;i++)S.draw(ctx,patterns[i],clock,center,Math.min(cw,rh),i===patterns.length-1?1:crowd);
  ctx.restore();
  if(!reduced&&live)for(const fl of flashes){
    const age=clock-fl.t, t=clamp(age/fl.l),rad=fl.r*out3(t)*.9+1;
@@ -401,8 +401,9 @@ function painted(){
    const a=fade(clock-f.t,560);
    ctx.font=`750 ${clamp(W*.020,9,27)}px system-ui`;
    ctx.lineWidth=Math.max(2,W*.003);ctx.strokeStyle=rgba('#180d13',a*.85);ctx.fillStyle=rgba(f.col,a);
-   const yy=f.y-rh*.36-(1-a)*rh*.14;
-   ctx.strokeText(f.text,f.x,yy);ctx.fillText(f.text,f.x,yy);
+   const p=center(f.c,f.r), yy=p.y-rh*.36-(1-a)*rh*.14;
+   const enter=clamp((clock-f.t)/160), scale=1+.18*Math.sin(enter*Math.PI);
+   ctx.save();ctx.translate(p.x,yy);ctx.scale(scale,scale);ctx.strokeText(f.text,0,0);ctx.fillText(f.text,0,0);ctx.restore();
  }
  if(titleFx){
    const age=clock-titleFx.t, alpha=clamp(age/105)*fade(Math.max(0,age-titleFx.l*.66),titleFx.l*.34);
@@ -429,7 +430,7 @@ function frame(now){
    let done=true;
    for(let c=0;c<5;c++){
      const m=spinMotion(c);
-     if(m.done&&!(stopMask&(1<<c))){stopMask|=1<<c;if(!reduced||c===4)cue('reel','stop');}
+     if(m.done&&!(stopMask&(1<<c))){stopMask|=1<<c;gesture('stop',c,2);if(!reduced||c===4)cue('reel','stop');}
      if(!(reduced?m.done:m.finished))done=false;
    }
    if(done){phase='decide';buttons();$('receipt').textContent=scene==='nudge'?'The top row is one Coin short. Nudge reel five or pay the current board.':'Reels locked. Press Pay out to score this board.';}
@@ -440,10 +441,10 @@ function frame(now){
  }
  if(payout){
    const p=payout.d?clamp((clock-payout.start)/payout.d):1;
-   if(p<1){const format=dollar(payout.n*out3(p));$('value').textContent=format;if(!reduced)awardTotal.textContent=format;dynamic=true;}
+   if(p<1){const format=dollar(payout.n*M.count(p));$('value').textContent=format;if(!reduced)awardTotal.textContent=format;dynamic=true;}
    else{$('value').textContent=dollar(payout.n);awardTotal.textContent=dollar(payout.n);payout=null;}
  }
- flashes=flashes.filter(o=>clock-o.t<o.l);sparks=sparks.filter(o=>clock-o.t<o.l);
+ flashes=flashes.filter(o=>clock-o.t<o.l);sparks=sparks.filter(o=>clock-o.t<o.l);gestures=gestures.filter(o=>clock-o.at<o.life);
  for(const strike of patterns){
    const f=S.sample(strike,clock);
    for(let i=0;i<f.visits.length;i++){
@@ -468,16 +469,23 @@ function frame(now){
  if(show){
    const age=clock-show.at;
    const opacity=show.reduced?1:clamp(age/145)*clamp((show.duration-age)/420);
-   const scale=show.reduced?1:1-.25*(1-out3(clamp(age/350)))+Math.sin(clamp(age/520)*Math.PI*2)*.07*(1-clamp(age/520));
+   const t=clamp(age/(show.big?284:216));
+   const scale=show.reduced?1:1-.37*(1-out3(t))+.19*Math.sin(t*Math.PI)*(1-t*.36);
    award.style.setProperty('--reveal',opacity.toFixed(3));award.style.setProperty('--scale',scale.toFixed(3));
  }
- dynamic=dynamic||sparks.length||patterns.length||flashes.length||cellFlash.size||floaters.length||titleFx||show;
+ dynamic=dynamic||sparks.length||patterns.length||flashes.length||cellFlash.size||gestures.length||floaters.length||titleFx||show;
  const redraw=forceDraw||dynamic||dirty;
  if(redraw){painted();fx.setTransform(dpr,0,0,dpr,0,0);fx.clearRect(0,0,W,BH);FXStage.draw(fx,show,clock,screenOpening(),W,BH);forceDraw=false;dirty=!!dynamic;}
  if(redraw){
    let burst=0,blastX=.5,blastY=.57,chase=-1,practical=live?.83:0,spillTone=[.16,.061,.013],strikeTone=[.21,.087,.028];
    if(live&&!reduced){
-     if(phase==='rolling')practical=.6+.20*Math.sin((clock-spinStart)/116);
+     if(phase==='rolling')practical=.66+.065*Math.sin((clock-spinStart)/140);
+     const tap=gestures.findLast(g=>g.kind==='stop'||g.kind==='nudge');
+     if(tap){
+       const p=center(tap.c,tap.r), a=project(p.x,p.y);
+       const power=fade(clock-tap.at,tap.life);
+       if(tap.kind==='stop'){chase=a.x;practical+=.12*power;}else{burst=.35*power;blastX=a.x;blastY=a.y;spillTone=[.019,.092,.145];}
+     }
      for(const fl of flashes){const k=fade(clock-fl.t,fl.l)*fl.level;if(k>burst){burst=k;const pos=project(fl.x,fl.y);blastX=pos.x;blastY=pos.y;}}
      if(show){
        const reveal=FXStage.signal(show,clock);

@@ -5,8 +5,8 @@ const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const mix=(a,b,t)=>a+(b-a)*t;
 const color=(rgb,a)=>`rgba(${rgb.join(',')},${clamp(a)})`;
 const metals={
- small:{c:[214,145,74],halo:[137,67,32],hot:[255,235,195],pre:125,move:295,hold:130,decay:355,gap:525,strength:.54},
- major:{c:[242,174,92],halo:[175,80,30],hot:[255,244,205],pre:177,move:550,hold:220,decay:560,gap:950,strength:.93},
+ small:{c:[214,145,74],halo:[137,67,32],hot:[255,235,195],pre:68,move:220,hold:110,decay:365,gap:382,strength:.54},
+ major:{c:[242,174,92],halo:[175,80,30],hot:[255,244,205],pre:145,move:408,hold:225,decay:620,gap:872,strength:.93},
 };
 const motifs={
  vee:{c:[95,252,227],halo:[46,194,173],foil:[221,154,255],hot:[231,255,246]},
@@ -26,11 +26,16 @@ function make(event, at, reduced=false){
  for(let i=1;i<cells.length;i++)distances.push(distances[i-1]+Math.hypot(cells[i][0]-cells[i-1][0],cells[i][1]-cells[i-1][1]));
  const span=distances.at(-1)||1;
  const stops=distances.map(d=>d/span);
- const hero=major||event.k==='vee';
- const tempo=hero&&!major?{pre:150,move:480,hold:180,decay:570,gap:860}:base;
- const tempoColor={...tempo,foil:[255,177,113],...motifs[event.k]};
+ const hero=major||event.k==='vee'||event.k==='check';
+ const distributed=event.k==='check'||event.k==='full';
+ const tempo=hero&&!major?{pre:105,move:365,hold:205,decay:595,gap:755}:base;
+ const tagColor=/^#[0-9a-f]{6}$/i.test(event.tint||'')?event.tint.slice(1).match(/../g).map(h=>parseInt(h,16)):null;
+ const tag=event.tag==='Tool'?[113,244,239]:tagColor;
+ const selected=motifs[event.k]||{};
+ const tint=major?selected.c:tag?(selected.c?selected.c.map((v,i)=>Math.round(v*.58+tag[i]*.42)):tag):selected.c;
+ const tempoColor={...tempo,foil:[255,145,218],...selected,...(tint?{c:tint}:{})};
  const data=reduced?{...tempoColor,pre:0,move:0,hold:350,decay:300,gap:380}:tempoColor;
- return{cells,stops,...data,at,end:at+data.pre+data.move+data.hold+data.decay,shot:new Set(),major,hero,reduced,key:event.k};
+ return{cells,stops,...data,at,end:at+data.pre+data.move+data.hold+data.decay,shot:new Set(),major,hero,distributed,reduced,key:event.k};
 }
 function sample(s,now){
  const age=now-s.at, arrived=age-s.pre, done=s.pre+s.move;
@@ -38,8 +43,9 @@ function sample(s,now){
  const charge=s.pre>0&&age>=0&&arrived<0?Math.sin(clamp(age/s.pre)*Math.PI/2):0;
  const after=age-done-s.hold, a=age<0?0:after<=0?1:clamp(1-after/s.decay)**1.8;
  const visits=s.stops.map(p=>arrived-s.move*p);
+ const recall=arrived-s.move-55;
  const hot=visits.map(t=>t<0?0:Math.exp(-t/(s.major?285:205))*a);
- return{age,arrived,progress,charge,a,visits,hot};
+ return{age,arrived,progress,charge,a,visits,hot,recall};
 }
 function point(points,stops,progress){
  if(points.length<2)return points[0];
@@ -79,11 +85,11 @@ function bloom(ctx,p,r,rgb,a){
  g.addColorStop(0,color(rgb,a));g.addColorStop(.31,color(rgb,a*.46));g.addColorStop(1,color(rgb,0));
  ctx.fillStyle=g;ctx.fillRect(p.x-r,p.y-r,r*2,r*2);
 }
-function draw(ctx,s,now,toPoint,scale){
+function draw(ctx,s,now,toPoint,scale,crowd=1){
  const f=sample(s,now);
  if(f.age<0||f.a<=0||!s.cells.length)return;
  const pp=s.cells.map(([c,r])=>toPoint(c,r));
- const px=Math.max(1,scale),k=s.major?1:.73, life=f.a;
+ const px=Math.max(1,scale),k=s.major?1:s.hero?.91:.73, life=f.a*crowd;
  ctx.save();
  ctx.lineJoin='round';ctx.lineCap='round';
  if(f.charge>0){
@@ -98,22 +104,31 @@ function draw(ctx,s,now,toPoint,scale){
  }
  if(f.arrived>=0){
    let hi=f.progress;
-   if(hi>=.00001){
-     // Soft light in the glass, colored body, paired copper rails, tight filament.
-     for(const [width,rgb,alpha] of [[.26,s.halo,.11],[.16,s.halo,.18],[.093,s.c,.23],[.049,s.c,.68],[.018,s.hot,.76]]){
+   if(hi>=.00001&&!s.distributed){
+     // 0.3.0 rule of thumb: a real hot body plus a tight white core over dark glass.
+     ctx.globalCompositeOperation=s.reduced?'source-over':'screen';
+     const rim=s.reduced?[[.028,s.hot,.48]]:[[.33,s.halo,.12],[.19,s.c,.22],[.084,s.c,.77],[.023,s.hot,.92]];
+     for(const [width,rgb,alpha] of rim){
        if(!route(ctx,pp,s.stops,0,hi))continue;
-       ctx.lineWidth=Math.max(.65,px*width*k);ctx.strokeStyle=color(rgb,life*alpha*(s.reduced?.64:1));ctx.stroke();
+       ctx.lineWidth=Math.max(.65,px*width*k);ctx.strokeStyle=color(rgb,life*alpha);ctx.stroke();
      }
      if(!s.reduced){
-       const wobble=s.hero?1.25:.77;
-       ctx.globalCompositeOperation='screen';
+       const wobble=s.hero?1.28:.62;
        for(const sign of [-1,1]){
          const tint=sign>0?s.foil:s.c;
          braid(ctx,pp,s.stops,hi,px*wobble,f.age,sign,1);
-         ctx.lineWidth=Math.max(.7,px*.060*k);ctx.strokeStyle=color(tint,life*.26);ctx.stroke();
-         ctx.lineWidth=Math.max(.65,px*.017*k);ctx.strokeStyle=color(tint,life*.85);ctx.stroke();
+         ctx.lineWidth=Math.max(.7,px*.054*k);ctx.strokeStyle=color(tint,life*.22);ctx.stroke();
+         ctx.lineWidth=Math.max(.65,px*.013*k);ctx.strokeStyle=color(tint,life*.81);ctx.stroke();
        }
-       ctx.globalCompositeOperation='source-over';
+       // One quick return pulse completes the circuit, not an extra pattern or payout.
+       if(s.hero&&f.recall>=0&&f.recall<=240){
+         const t=f.recall/240, pointAt=1-t, a=(1-t)**.90;
+         for(const [width,col,light] of [[.19,s.foil,.58],[.043,s.hot,.86]]){
+           if(!route(ctx,pp,s.stops,Math.max(0,pointAt-.025),Math.min(1,pointAt+.20)))continue;
+           ctx.lineWidth=Math.max(1,px*width*k);ctx.strokeStyle=color(col,life*a*light);ctx.stroke();
+         }
+         bloomCross(ctx,point(pp,s.stops,pointAt),px*(.22+.22*a)*k,life*a,s.hot);
+       }
        // A bright head and a separate burn-off trail (not two copies of a line).
        if(hi<1){
          const head=point(pp,s.stops,hi);
@@ -129,14 +144,23 @@ function draw(ctx,s,now,toPoint,scale){
    }
    for(let i=0;i<pp.length;i++){
      const q=f.visits[i];if(q<0)continue;
-     const p=pp[i], hit=f.hot[i],plate=f.a*(s.reduced?.46:.63);
+     const p=pp[i], hit=f.hot[i]*crowd,plate=life*(s.reduced?.46:.63);
+     if(s.distributed&&!s.reduced){
+       const age=clamp(q/320), r=px*(.31+.13*(1-(1-age)**2));
+       ctx.strokeStyle=color(s.c,(.31+hit*.64)*life);
+       ctx.lineWidth=Math.max(.7,px*.014);
+       ctx.beginPath();ctx.moveTo(p.x-r,p.y-r*.54);ctx.lineTo(p.x-r*.63,p.y-r);ctx.lineTo(p.x+r*.63,p.y-r);ctx.lineTo(p.x+r,p.y-r*.54);
+       ctx.moveTo(p.x-r,p.y+r*.54);ctx.lineTo(p.x-r*.63,p.y+r);ctx.lineTo(p.x+r*.63,p.y+r);ctx.lineTo(p.x+r,p.y+r*.54);ctx.stroke();
+     }
      if(!s.reduced){
        bloom(ctx,p,px*(s.major?.64:.46),s.halo,hit*.55);
        bloom(ctx,p,px*(s.major?.35:.22),s.c,hit*.35);
        const t=clamp(q/(s.major?310:215));
        if(t<1){
          ctx.lineWidth=px*.015+1;ctx.strokeStyle=color(s.c,(1-t)**2*life*.77);
-         ring(ctx,p.x,p.y,px*(.085+.30*(1-(1-t)**2))*k);ctx.stroke();
+         const d=px*(.085+.34*(1-(1-t)**2))*k;
+         // Decisive little four-sided cracks, cut in the cabinet's Deco geometry.
+         ctx.beginPath();ctx.moveTo(p.x-d,p.y);ctx.lineTo(p.x,p.y-d*.75);ctx.lineTo(p.x+d,p.y);ctx.lineTo(p.x,p.y+d*.75);ctx.closePath();ctx.stroke();
        }
      }
      if(s.reduced){
@@ -159,7 +183,7 @@ function draw(ctx,s,now,toPoint,scale){
 }
 function lamp(s,now,toPoint){
  const f=sample(s,now);
- const p=point(s.cells.map(([c,r])=>toPoint(c,r)),s.stops,f.progress);
+ const p=point(s.cells.map(([c,r])=>toPoint(c,r)),s.stops,s.hero&&f.recall>=0&&f.recall<240&&!s.distributed?1-f.recall/240:f.progress);
  if(!p||f.age<0||!f.a||s.reduced)return null;
  const strongest=Math.max(f.charge*.6,...f.hot);
  return {p,level:strongest*s.strength,travel:f.arrived>=0&&f.progress<1,progress:f.progress};

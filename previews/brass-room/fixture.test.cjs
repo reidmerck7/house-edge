@@ -40,7 +40,7 @@ const target=process.env.HE_PREVIEW_HTML||'../../graphics.html';
 if(fs.existsSync(target))test('all standalone HTML script blocks parse',()=>{
  const html=fs.readFileSync(target,'utf8');
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
- assert.equal(scripts.length,9);
+ assert.equal(scripts.length,10);
  assert.equal(scripts[0][1],eng,'Presentation-only build must use the exact balanced engine');
  scripts.forEach((s,i)=>new vm.Script(s[1],{filename:'preview block '+i}));
 });
