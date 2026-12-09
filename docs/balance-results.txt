@@ -1,0 +1,34 @@
+control|build|open|248/500|S9|S2:10 S3:30 S4:12 S5:8 S6:35 S7:39 S8:53 S9:65|36%
+control|build|harvest|57/500|S9|S2:19 S3:31 S4:18 S5:29 S6:41 S7:41 S8:90 S9:174|31%
+control|build|eclipse|378/500|S9|S3:1 S4:2 S5:9 S6:14 S7:8 S8:41 S9:47|37%
+control|build|demolition|38/500|S8|S3:9 S4:11 S5:30 S6:96 S7:98 S8:121 S9:97|38%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+rent85|build|open|295/500|S9|S2:10 S3:30 S4:12 S5:4 S6:19 S7:17 S8:31 S9:82|36%
+rent85|build|harvest|168/500|S9|S2:19 S3:31 S4:18 S5:23 S6:25 S7:13 S8:54 S9:149|31%
+rent85|build|eclipse|398/500|S8|S3:1 S4:2 S5:8 S6:13 S7:6 S8:37 S9:35|37%
+rent85|build|demolition|104/500|S9|S3:9 S4:11 S5:20 S6:73 S7:54 S8:94 S9:135|38%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+star3|build|open|248/500|S9|S2:10 S3:30 S4:12 S5:8 S6:35 S7:39 S8:53 S9:65|36%
+star3|build|harvest|57/500|S9|S2:19 S3:31 S4:18 S5:29 S6:41 S7:41 S8:90 S9:174|31%
+star3|build|eclipse|336/500|S9|S4:3 S5:10 S6:10 S7:16 S8:37 S9:88|36%
+star3|build|demolition|38/500|S8|S3:9 S4:11 S5:30 S6:96 S7:98 S8:121 S9:97|38%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+combo3|build|open|296/500|S9|S2:10 S3:30 S4:12 S5:4 S6:19 S7:17 S8:31 S9:81|36%
+combo3|build|harvest|168/500|S9|S2:19 S3:31 S4:18 S5:23 S6:25 S7:13 S8:54 S9:149|31%
+combo3|build|eclipse|388/500|S8|S4:3 S5:9 S6:11 S7:7 S8:41 S9:41|36%
+combo3|build|demolition|104/500|S9|S3:9 S4:11 S5:20 S6:73 S7:54 S8:94 S9:135|38%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+combo4|build|open|295/500|S9|S2:10 S3:30 S4:12 S5:4 S6:19 S7:17 S8:31 S9:82|36%
+combo4|build|harvest|168/500|S9|S2:19 S3:31 S4:18 S5:23 S6:25 S7:13 S8:54 S9:149|31%
+combo4|build|eclipse|388/500|S9|S4:3 S5:8 S6:15 S7:5 S8:40 S9:41|36%
+combo4|build|demolition|104/500|S9|S3:9 S4:11 S5:20 S6:73 S7:54 S8:94 S9:135|38%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+actual build|skip|eclipse|0/500|S3|S2:174 S3:326|31%
+actual build|build|eclipse|388/500|S8|S4:3 S5:9 S6:11 S7:7 S8:41 S9:41|36%
+actual build|skip|harvest|0/500|S2|S1:1 S2:495 S3:4|24%
+actual build|build|harvest|168/500|S9|S2:19 S3:31 S4:18 S5:23 S6:25 S7:13 S8:54 S9:149|31%
+actual build|skip|open|0/500|S2|S2:496 S3:4|23%
+actual build|build|open|296/500|S9|S2:10 S3:30 S4:12 S5:4 S6:19 S7:17 S8:31 S9:81|36%
+open commits {"Food":233,"Coin":238,"Beast":15,"Cosmic":6,"Gem":5,"Chaos":3}
+candidate Tool kit|skip|demolition|5/500|S3|S2:48 S3:200 S4:116 S5:55 S6:41 S7:15 S8:9 S9:11|27%
+candidate Tool kit|build|demolition|152/500|S9|S3:8 S4:3 S5:7 S6:40 S7:38 S8:110 S9:142|41%
