@@ -366,6 +366,10 @@
       const [c,r]=candidate.gap, point=G.cellXY(c,r), S=L.cs-Math.max(10,L.cs*.22);
       ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(127,240,255,.9)';
       rect(ctx,point.x-S/2,point.y-S/2,S,S,Math.max(4,S*.12));ctx.stroke();
+      ctx.setLineDash([]);
+      if(L.cs>=40){const fs=Math.max(9,Math.min(12,L.cs*.1));ctx.font='800 '+fs+'px Outfit,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        const t='1 AWAY',w=ctx.measureText(t).width+10;ctx.fillStyle='rgba(3,18,24,.92)';rect(ctx,point.x-w/2,point.y-fs*.8,w,fs*1.6,3);ctx.fill();
+        ctx.fillStyle='#9ff4ff';ctx.fillText(t,point.x,point.y+.5)}
     }
     ctx.restore();
   }
@@ -380,7 +384,7 @@
       if(sig!==stamp||!cached){stamp=sig;cached=analyze(R)}
       drawMatches(cached);
       const m=cached.matches.length,n=cached.near.length;
-      const status=m+' match'+(m===1?'':'es')+(n?' · '+n+' near':'');
+      const status=m+' match'+(m===1?'':'es')+(n?' · '+n+' near':'')+(m||n?' · scoring effects can still change them':'');
       if(mini.textContent!==status)mini.textContent=status;
     }else if(mini.textContent){mini.textContent='';}
     const disabled=!!(U.busy||G.reel||!R);
