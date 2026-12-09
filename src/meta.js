@@ -13,7 +13,7 @@ MT.title=function(){
   UI.exitRun&&UI.exitRun();
   const saved=HE.loadRun();
   screen(`<div class="home-menu">
-    <div class=logo>House Edge <span class=game-version>0.4.2</span></div><div class=tagline>Rig the machine · Beat the house</div>
+    <div class=logo>House Edge <span class=game-version>0.5.0</span></div><div class=tagline>Rig the machine · Beat the house</div>
     <div class=tmenu>
       ${saved?`<button class="btn go big" id=cont>Continue Run · ${HE.MACH[saved.mk].e} Casino ${['I','II','III'][Math.floor(saved.shift/3)]||'∞'} · $${fmt(saved.money)}</button>`:''}
       <button class="btn ${saved?'':'go'} big" id=nr>New Run</button>

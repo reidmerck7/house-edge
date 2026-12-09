@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>House Edge 0.4.2 · Balanced Preview</title>
+<title>House Edge 0.5.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -355,6 +355,125 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
 #rig-action {margin-top:3px}
 .rig-label {color:var(--gold2);font-size:11px;font-weight:700;margin-top:5px}
 @media (max-width:550px) {.rig-form {grid-template-columns:1fr;gap:8px;margin:12px auto}.rig-field {padding:8px}.rig-option .em {font-size:22px}}
+
+/* ================= House Edge 0.5.0 · Night Shift restyle =================
+   Machined dark steel, a warm metal lip, rose practicals and cyan pips. Same Deco type. */
+:root{--rose:#ff3e8a;--rose2:#ff8cc0;--line:rgba(190,200,255,.13);--steel:linear-gradient(180deg,rgba(30,31,45,.95),rgba(12,12,18,.97));--bg:#07050a}
+html,body{background:var(--bg)}
+.deco{background:var(--steel);border:1px solid var(--line);border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(210,220,255,.07),0 0 0 1px rgba(0,0,0,.6),0 0 0 2px rgba(232,198,106,.16),0 18px 44px rgba(0,0,0,.6)}
+.deco::before,.deco::after{width:34px;height:2px;border:0;transform:none;background:var(--rose);box-shadow:0 0 10px var(--rose),0 0 2px #fff;top:-1px;left:calc(50% - 17px);border-radius:2px}
+.deco::after{top:auto;bottom:-1px}
+.lbl{color:#9a93ab}
+/* buttons: steel keys; the gold key is the lever */
+.btn{color:var(--gold2);background:linear-gradient(180deg,#2a2c3d,#15161f);border:1px solid rgba(232,198,106,.55);box-shadow:inset 0 1px 0 rgba(220,230,255,.12),0 3px 0 #000}
+.btn:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(220,230,255,.18),0 0 16px rgba(255,62,138,.35),0 3px 0 #000;border-color:var(--gold2)}
+.btn.go{position:relative;overflow:hidden;color:#1b0d05;background:linear-gradient(180deg,#fff6d0,#f1cf6e 42%,#b8862a);border-color:#fff3c4;box-shadow:inset 0 1px 0 #fff,0 0 22px rgba(255,200,90,.35),0 4px 0 #3a2508}
+.btn.go::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:sheen 3.2s ease-in-out infinite}
+@keyframes sheen{0%,70%{left:-60%}100%{left:130%}}
+.btn.pink{background:linear-gradient(180deg,#ff6fae,#c3195f);border-color:#ffb3d4}
+/* top strip */
+#topbar{padding:6px 8px;min-width:min(820px,96vw)}
+#topbar>div+div{border-left:1px solid var(--line)}
+#money{font-size:31px;color:#fff1c2;text-shadow:0 0 16px rgba(255,200,90,.5)}
+#money.bump{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.18);color:#fff;text-shadow:0 0 26px #ffd75e,0 0 50px rgba(255,62,138,.5)}}
+#rent{font-size:25px}
+#pips i{width:14px;height:5px;border-radius:1px;background:rgba(39,227,255,.13)}
+#pips i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#rentbar{position:relative;height:5px;width:min(220px,86%);margin:5px auto 3px;background:rgba(255,255,255,.07);border-radius:1px;overflow:hidden}
+#rentbar i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(var(--f,0));background:linear-gradient(90deg,var(--rose),#ffd75e);box-shadow:0 0 10px var(--rose);transition:transform .6s cubic-bezier(.2,1,.3,1)}
+#rentbar.done i{background:linear-gradient(90deg,#2fd977,#b8ffcf);box-shadow:0 0 10px #57e389}
+#rentnote{color:#a59bb4}
+/* relic rack */
+#relicbar{top:84px;padding:6px 10px;gap:7px;background:linear-gradient(180deg,rgba(20,20,30,.7),rgba(8,8,12,.7));border:1px solid var(--line);border-radius:3px;box-shadow:0 -1px 0 rgba(255,62,138,.4) inset}
+.rslot{border:1px dashed rgba(190,200,255,.18);border-radius:3px;background:rgba(5,5,8,.6)}
+.relic{border-radius:3px;background:radial-gradient(circle at 50% 30%,#2b2d40,#0e0e15);border:1px solid color-mix(in srgb,var(--rc) 70%,transparent);
+  box-shadow:inset 0 3px 0 var(--rc),0 0 12px color-mix(in srgb,var(--rc) 35%,transparent),0 3px 0 #000}
+.relic.fire{animation:fire .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fire{35%{transform:translateY(-6px) scale(1.28);box-shadow:inset 0 3px 0 #fff,0 0 34px var(--rc),0 0 60px var(--rc)}}
+/* side rails */
+.side{width:212px;padding:14px 12px;transition:opacity .35s}
+body.scoring #hud .side{opacity:.42}
+.side h4{color:var(--gold2);font-size:14px;letter-spacing:.18em}
+.prow{display:grid;grid-template-columns:31px 1fr auto;gap:8px;padding:4px 6px;border-radius:2px;font-size:12.5px}
+.prow .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{width:29px;height:17px;display:block}
+.pg rect{fill:rgba(190,200,255,.09)}.pg rect.on{fill:var(--gold)}
+#pt-full .pg rect.on,#pt-check .pg rect.on{fill:var(--purple)}
+.prow .pv{color:var(--rose2)}
+.prow.flash{animation:pflash .8s}
+.prow.flash .pg rect.on{fill:#fff}
+@keyframes pflash{0%{background:rgba(255,62,138,.7);box-shadow:0 0 18px rgba(255,62,138,.7)}100%{background:transparent}}
+.actbox{border:1px solid var(--line);border-radius:3px;background:rgba(0,0,0,.25)}
+.actbox.ready{border-color:var(--cyan);box-shadow:0 0 16px rgba(39,227,255,.45),inset 0 0 12px rgba(39,227,255,.15)}
+.ring::before{background:#11121a}
+.fort{background:radial-gradient(circle,#2b2d40,#0e0e15);border-color:rgba(232,198,106,.35)}
+.counts b{color:var(--cyan);text-shadow:0 0 12px rgba(39,227,255,.55)}
+/* LED meter in the console */
+#scorebar{gap:10px}
+.plate{min-width:136px;padding:3px 14px 5px;border-radius:2px;background:#040306!important;transition:box-shadow .2s}
+.plate .lbl{font-size:9px;letter-spacing:.28em}
+.plate b{font-size:31px;line-height:1.02;font-variant-numeric:tabular-nums}
+#pc{border:1px solid rgba(255,215,94,.75);box-shadow:inset 0 0 18px rgba(255,190,60,.12),0 0 14px rgba(255,215,94,.22)}#pc b{color:#ffe28a;text-shadow:0 0 10px rgba(255,200,60,.8)}
+#pm{border:1px solid rgba(255,62,138,.8);box-shadow:inset 0 0 18px rgba(255,62,138,.14),0 0 14px rgba(255,62,138,.25)}#pm b{color:#ffb3d4;text-shadow:0 0 10px rgba(255,62,138,.9)}
+#scorebar.live #pc{box-shadow:inset 0 0 22px rgba(255,190,60,.22),0 0 26px rgba(255,215,94,.45)}
+#scorebar.live #pm{box-shadow:inset 0 0 22px rgba(255,62,138,.25),0 0 26px rgba(255,62,138,.5)}
+.plate.pop{animation:ppop .24s cubic-bezier(.2,1.8,.4,1)}
+@keyframes ppop{40%{transform:scale(1.16);filter:brightness(1.6)}}
+.times{color:var(--rose);text-shadow:0 0 10px var(--rose);font-size:28px}
+#combo{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;--cc:#ffd75e}
+#combo.on{opacity:1}
+#combo b{display:block;font:400 28px/1 var(--fd);color:var(--cc);text-shadow:0 0 12px var(--cc)}
+#combo span{font:800 9px var(--fu);letter-spacing:.3em;color:#9a93ab;text-transform:uppercase}
+#combo.kick b{animation:kick .22s cubic-bezier(.2,2,.4,1)}
+@keyframes kick{40%{transform:scale(1.45)}}
+#spinbtn{min-width:240px;font-size:21px;letter-spacing:.2em}
+#spinbtn.pulse{animation:glow 1s infinite}
+@keyframes glow{50%{box-shadow:inset 0 1px 0 #fff,0 0 38px rgba(255,215,94,.95),0 0 70px rgba(255,62,138,.4),0 4px 0 #3a2508}}
+/* the payout */
+#bigpay{padding:30px 80px;background:radial-gradient(closest-side,rgba(6,3,8,.9),rgba(6,3,8,.6) 65%,transparent)}
+#bigpay .tier{font-size:44px;letter-spacing:.16em;text-shadow:0 0 24px currentColor,0 3px 0 #000;min-height:1em}
+#bigpay .num{font-size:86px;color:#fff6cf;-webkit-text-stroke:2px #2a1405;text-shadow:0 0 26px #ffd75e,0 5px 0 #6b4a10,0 0 90px rgba(255,62,138,.55);font-variant-numeric:tabular-nums}
+#bigpay.show{animation:payin .42s cubic-bezier(.2,1.9,.45,1)}
+@keyframes payin{0%{transform:translate(-50%,-50%) scale(.2);opacity:0;filter:brightness(3)}60%{filter:brightness(1.6)}}
+#bigpay.out{animation:payout .26s ease-in forwards}
+@keyframes payout{to{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+#bigpay.t0 .num{font-size:58px}#bigpay.t0 .tier{display:none}
+#bigpay.t1 .num{font-size:70px}
+#bigpay.t3 .num,#bigpay.t4 .num,#bigpay.t5 .num{font-size:104px}
+#bigpay.t4 .tier,#bigpay.t5 .tier{color:#ff6ad0;animation:hue 1s linear infinite}
+#bigpay.t4 .num,#bigpay.t5 .num{animation:throb .5s ease-in-out infinite alternate}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes throb{to{text-shadow:0 0 40px #fff,0 5px 0 #6b4a10,0 0 120px rgba(255,62,138,.9)}}
+#bigpay.zero .num{font-size:46px;color:#a59bb4;text-shadow:none;-webkit-text-stroke:0}
+#mev{border-radius:3px;font-size:17px;padding:6px 18px;background:linear-gradient(180deg,rgba(24,24,36,.96),rgba(8,8,12,.96))}
+.toast{background:var(--steel)}
+/* drafts, shop, rooms: one card style */
+#modal{background:radial-gradient(circle,rgba(10,6,14,.62),rgba(3,2,5,.9));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mbox h2{color:#fff0c4;text-shadow:0 0 20px rgba(255,62,138,.4),0 0 2px #ffd75e}
+.card{border-radius:3px;background:linear-gradient(180deg,#22233a,#0c0c13);border:1px solid color-mix(in srgb,var(--rc,#e8c66a) 55%,transparent);
+  box-shadow:inset 0 3px 0 var(--rc,#e8c66a),0 0 18px color-mix(in srgb,var(--rc) 25%,transparent),0 8px 0 #000}
+.card:hover{transform:translateY(-7px);box-shadow:inset 0 3px 0 var(--rc,#e8c66a),0 0 34px color-mix(in srgb,var(--rc) 60%,transparent),0 14px 0 #000}
+.card .em{filter:drop-shadow(0 8px 10px rgba(0,0,0,.7)) drop-shadow(0 0 12px color-mix(in srgb,var(--rc) 40%,transparent))}
+.sect{color:var(--gold2)}
+.sect::before,.sect::after{background:linear-gradient(90deg,transparent,rgba(255,62,138,.6),transparent)}
+.bsym{border-radius:3px;background:radial-gradient(circle at 50% 35%,#2b2d40,#0e0e15);border:1px solid var(--rc)}
+.route-cards button,.rig-field{background:linear-gradient(180deg,#22233a,#0c0c13);border-color:rgba(232,198,106,.4);border-radius:3px}
+#tip{background:linear-gradient(180deg,rgba(24,24,36,.98),rgba(8,8,12,.98))}
+.logo{text-shadow:0 0 18px #ff7ab0,0 0 60px rgba(255,62,138,.55),0 6px 0 #4a1030}
+@media (max-width:950px), (pointer:coarse) and (max-height:550px){
+  #relicbar{top:auto;background:none;border:0;box-shadow:none;padding:2px 2px 10px}
+  #topbar,#spinbtn{min-width:0}
+  #topbar{padding:6px 3px}
+  #combo{left:auto;right:-4px;top:-12px;transform:none}#combo b{font-size:18px}#combo span{display:none}
+  .plate{min-width:0}.plate b{font-size:23px}
+  #bigpay .num,#bigpay.t1 .num,#bigpay.t3 .num,#bigpay.t4 .num,#bigpay.t5 .num{font-size:46px}#bigpay.t0 .num{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn.go::after,#bigpay.t4 .num,#bigpay.t5 .num,#bigpay .tier{animation:none!important}
+  #bigpay.show{animation:none}
+}
 </style>
 </head>
 <body>
@@ -363,7 +482,7 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
   <div id="topbar" class="deco">
     <div><span class="lbl">Savings</span><b id="money">$0</b></div>
     <div><span class="lbl" id="casinolbl">Casino I</span><div id="casino">Shift 1</div><div id="pips"></div><div id="rule-status" hidden><span id="rule-copy"></span><button class="btn sm" id="audit-move" hidden>Move cap</button></div></div>
-    <div><span class="lbl">Rent due</span><b id="rent">$0</b><div id="rentnote"></div></div>
+    <div><span class="lbl">Rent due</span><b id="rent">$0</b><div id="rentbar" aria-hidden="true"><i></i></div><div id="rentnote"></div></div>
   </div>
   <div id="relicbar"></div>
   <div id="machine-space" aria-hidden="true"></div>
@@ -381,7 +500,7 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
     <div id="rig-hub" hidden><div class="lbl rig-name"></div><div class="rig-note"></div><button class="btn sm" type="button" id="rig-action" hidden>Rig</button></div>
     <div class="sidebtns"><button class="btn sm" id="bagbtn">Bag (B)</button><button class="btn sm" id="speedbtn">Speed 1×</button><button class="btn sm" id="sndbtn">Sound</button><button class="btn sm" id="quitbtn">Menu</button></div>
   </div>
-  <div id="scorebar"><div class="plate" id="pc"><span class="lbl">Coins</span><b id="cval">0</b></div><span class="times">×</span><div class="plate" id="pm"><span class="lbl">Mult</span><b id="mval">1</b></div></div>
+  <div id="scorebar"><div class="plate" id="pc"><span class="lbl">Coins</span><b id="cval">0</b></div><span class="times">×</span><div class="plate" id="pm"><span class="lbl">Mult</span><b id="mval">1</b></div><div id="combo" aria-live="off"><b>0</b><span>hits</span></div></div>
   <button id="spinbtn" class="btn go big">Spin</button>
   <div id="mev" class="deco" hidden></div>
 </div>
