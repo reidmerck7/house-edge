@@ -141,4 +141,22 @@ A.sfxs.nudge=dir=>{const t=now();osc('square',dir<0?1250:980,t,.04,.05,null,{lp:
 A.sfxs.lock=()=>{const t=now();osc('square',420,t,.05,.06,null,{lp:1800});osc('square',640,t+.05,.06,.05,null,{lp:2200});noise(t,.02,.06,3000)};
 A.sfxs.whoosh=()=>{const t=now();noise(t,.35,.09,600,4000)};
 A.tick=dt=>{A.beat*=Math.exp(-dt*7);while(BQ.length&&A.ready&&BQ[0].t<=A.ctx.currentTime){BQ.shift();A.beat=1}};
+/* ---------- room entrances (0.5.0) ---------- */
+const buzz=(t,d,g)=>{osc('sawtooth',120,t,d,g,null,{lp:700,a:.006});osc('square',240,t,d,g*.35,null,{lp:1100,a:.006})};
+const bell=(t,f,g)=>{osc('sine',f,t,1.4,g,null,{rev:1});osc('sine',f*2.76,t,.5,g*.35,null,{rev:1});osc('sine',f*5.4,t,.18,g*.15)};
+A.sfxs.roomshop=()=>{const t=now();[0,.08,.2,.27,.4].forEach((s,i)=>buzz(t+s,.05+.02*(i%2),.05));
+  for(let i=0;i<16;i++)noise(t+.55+i*.036,.03,.07*(1-i/20),900,2600);noise(t+.55,.6,.04,300,1400);
+  osc('triangle',90,t+1.12,.12,.12,null,{glide:60});bell(t+1.15,1568,.06);bell(t+1.3,2093,.045)};
+A.sfxs.roomalley=()=>{const t=now();noise(t,1.5,.035,3500,9000);osc('sine',55,t,1.6,.09,null,{a:.3});
+  [.15,.24,.5,.58,.62].forEach(s=>buzz(t+s,.06,.045));osc('sine',1300,t+.9,.12,.05,null,{glide:600,rev:1});osc('sine',1100,t+1.25,.1,.035,null,{glide:500,rev:1})};
+A.sfxs.roomvault=()=>{const t=now();for(let i=0;i<14;i++)noise(t+.05+i*.045,.02,.06,1400,3200);
+  [.1,.38,.66].forEach(s=>{osc('square',95,t+s,.16,.14,null,{lp:520,glide:60});noise(t+s,.08,.2,150,1100)});
+  osc('sawtooth',72,t+.8,.55,.08,null,{lp:380,glide:44,a:.05});noise(t+.85,.55,.06,4000,11000);
+  [0,7,12,16].forEach((s,i)=>osc('triangle',mtof(62+s),t+.95+i*.04,1,.035,null,{rev:1}))};
+A.sfxs.roomchapel=()=>{const t=now();[0,4,7,12,16,19].forEach((s,i)=>{osc('sine',mtof(55+s),t+.05+i*.06,1.8,.05,null,{a:.45,rev:1});osc('triangle',mtof(67+s),t+.15+i*.06,1.4,.018,null,{a:.5,lp:2600,det:7,rev:1})});
+  bell(t+.95,1318,.05);noise(t+.2,1.1,.012,6000,12000)};
+A.sfxs.roomcrossroads=()=>{const t=now();osc('sine',44,t,1.6,.14,null,{a:.4});
+  for(let i=0;i<5;i++){noise(t+.12+i*.15,.14,.09,500,2400);osc('sine',320+i*40,t+.12+i*.15,.1,.02,null,{glide:900})}
+  osc('sine',60,t+.35,.18,.45,null,{glide:40});osc('sine',58,t+.57,.18,.35,null,{glide:38});
+  osc('sawtooth',mtof(38),t+.9,.7,.05,null,{lp:600,a:.1,rev:1});osc('sawtooth',mtof(39),t+.9,.7,.05,null,{lp:600,a:.1,rev:1})};
 })();

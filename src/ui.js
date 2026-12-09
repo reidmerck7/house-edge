@@ -364,9 +364,31 @@ function checkAch(res){const got=HE.achCheck(R,M,res);for(const k of got){M.ach[
 
 /* ---------- modal plumbing ---------- */
 const modal=$('#modal'),mbox=modal.querySelector('.mbox');
-function openModal(html,onBind){closeSheets();relpop.hidden=true;mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);renderHUD()}
-function closeModal(){modal.hidden=true;mbox.innerHTML='';renderHUD()}
+function openModal(html,onBind,room){closeSheets();relpop.hidden=true;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);renderHUD()}
+function closeModal(){modal.hidden=true;mbox.innerHTML='';setRoom('');renderHUD()}
 UI.openModal=openModal;UI.closeModal=closeModal;
+/* ---------- rooms as places (0.5.0, presentation only) ---------- */
+const rscene=$('#roomscene'),rfx=$('#roomfx');
+const SCENE={
+  shop:()=>`<div class=sc-awn></div><div class="sc-bulbs">${'<i></i>'.repeat(9)}</div><div class=sc-floor></div>`,
+  alley:()=>`<div class=sc-brick></div><div class=sc-rain></div><div class=sc-lamp></div><div class=sc-fog></div><div class=sc-puddle></div>`,
+  vault:()=>`<div class=sc-plate></div><div class=sc-ring><i></i></div><div class=sc-vglow></div>`,
+  chapel:()=>`<div class=sc-rays></div><div class=sc-arch></div><div class=sc-motes>${'<i></i>'.repeat(14)}</div>`,
+  crossroads:()=>`<div class=sc-smoke></div><div class=sc-road></div><div class=sc-candles>${'<i><b></b></i>'.repeat(7)}</div>`};
+function setRoom(k){k=k||'';if((modal.dataset.room||'')==k){mbox.classList.remove('enter');return}
+  if(k)modal.dataset.room=k;else delete modal.dataset.room;rscene.innerHTML=k&&SCENE[k]?SCENE[k]():'';mbox.classList.toggle('enter',!!k);mbox.classList.toggle('deco',!k)}
+const RFX={
+  shop:{t:1350,h:()=>`<div class=fx-shutter><div class=fx-open>OPEN</div><div class=fx-handle></div></div>`},
+  alley:{t:1400,h:()=>`<div class=fx-rain></div><div class=fx-neon><span>🌙</span><b>BACK ALLEY</b></div><div class=fx-fog></div>`},
+  vault:{t:1450,h:()=>`<div class=fx-vlight></div><div class=fx-vdoor><div class=fx-bolts></div><div class=fx-wheel><i></i><i></i><i></i></div></div>`},
+  chapel:{t:1500,h:()=>`<div class=fx-rays></div><div class=fx-arch></div><div class=fx-bloom></div>`},
+  crossroads:{t:1500,h:()=>`<svg class=fx-sigil viewBox="0 0 200 200"><circle cx=100 cy=100 r=78 /><path d="M34 166L166 34M34 34L166 166" /></svg><div class=fx-cands>${[0,1,2,3,4].map(i=>`<i style="--a:${-90+i*72}deg;--d:${.1+i*.14}s"><b></b></i>`).join('')}</div><div class=fx-red></div>`}};
+function roomEntrance(k,then){
+  if(G.rm||!RFX[k]){then();return}
+  rfx.className='rfx-'+k;rfx.innerHTML=RFX[k].h();rfx.hidden=false;A.play('room'+k);
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(tm);then();rfx.classList.add('out');setTimeout(()=>{rfx.hidden=true;rfx.innerHTML='';rfx.className=''},420)};
+  const tm=setTimeout(fin,RFX[k].t);rfx.onclick=fin}
+UI.roomEntrance=roomEntrance;
 const symCard=(k,extra='',cls='')=>{const d=HE.SYM[k];seen('sym',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n}</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=tags>${d.tags.join(' · ')}${d.wild?' · WILD':''} · ${d.v>=0?'+':''}${d.v} coins</div><div class=desc>${d.d}</div>`};
 const relCard=(k,extra='',cls='')=>{const d=HE.REL[k];seen('rel',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n} relic</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div>`};
 UI.symCard=symCard;UI.relCard=relCard;
@@ -522,20 +544,20 @@ function openDoors(){
    ${route?'<p class=sub>On the <b class=gold>'+route.n+'</b> route through the boss. '+route.d+'</p>':''}
    ${bossBrief(boss,'HIGH ROLLER SHIFT NEXT')|| (HE.soloRules(R)?bossBrief(HE.bossAt(R,R.shift+1),'BOSS IN ONE SHIFT'):'')}
    <div class=cards>${D.map(k=>`<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':k=='crossroads'?'#ff3a5a':'#b17dff'}" data-door="${k}"><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=desc>${DOORS[k].d}</div></div>`).join('')}</div>`,b=>{
-    b.querySelectorAll('[data-door]').forEach(el=>el.onclick=()=>{A.play('open');HE.enterDoor(R,el.dataset.door);saveRun();openRoom()});
+    b.querySelectorAll('[data-door]').forEach(el=>el.onclick=()=>{const k=el.dataset.door;A.play('open');HE.enterDoor(R,k);saveRun();roomEntrance(k,openRoom)});
   });
 }
 function openRoom(){({shop:openShop,event:openEvent,vault:openVault,chapel:openChapel,crossroads:openCrossroads})[R.phase]?.()}
 const pactCard=(k,extra='')=>{const d=HE.PACT[k];return `<div class="card pactcard" ${extra}><div class=rar style="color:#ff6b86">Pact</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div><div class=cost>The price: ${d.cost}</div></div>`};
-UI.pactCard=pactCard;
+UI.pactCard=pactCard;UI.openDoors=openDoors;UI.openRoom=openRoom;
 function openCrossroads(){
   const L=R.pactOffer||[];A.play('boss');G.flashScreen('#ff2a40',.25);
-  openModal(`<div style="font-size:70px">🕯️</div><h2 style="color:#ff8fa6">The Crossroads</h2><p class=evtext>A stranger in a red suit taps a contract. "Sign one. It's free. Today."</p>
+  openModal(`<div class="rsign xr">The Crossroads</div><div class=stranger><i>🕯️</i><span>🕴️</span><i>🕯️</i></div><p class="evtext host">A stranger in a red suit taps a contract. "Sign one. It's free. Today."</p>
    <div class=cards>${L.map(k=>pactCard(k,`data-pk="${k}"`)).join('')}</div>
    <p class=sub>Pacts take their own slots (${R.pacts.length}/${HE.pslots(R)} used), can't be sold, and last the whole run. The Chapel can break one.</p>
    <div class=row><button class=btn id=xl data-def>Walk away</button></div>`,b=>{
     b.querySelectorAll('[data-pk]').forEach(el=>el.onclick=()=>{if(HE.takePact(R,el.dataset.pk)){A.fanfare();G.flashScreen('#ff2a40',.5);G.bump(.6);toast(`😈 You signed ${HE.PACT[el.dataset.pk].e} ${HE.PACT[el.dataset.pk].n}.`,'#ff6b86');leave()}else A.play('error')});
-    b.querySelector('#xl').onclick=leave});
+    b.querySelector('#xl').onclick=leave},'crossroads');
 }
 function leave(){if(HE.VS&&HE.VS.active&&!HE.VS.shiftReady(R)){HE.VS.waitBoss(leave);return}HE.leaveRoom(R);(R.shiftNews||[]).forEach((t,i)=>setTimeout(()=>toast(t,'#ffd75e'),300+i*500));closeModal();syncDisp();G.layout();renderHUD();saveRun();if(R.boss)bossIntro()}
 function bossIntro(){A.play('boss');G.flashScreen('#ff2a40',.3);
@@ -546,41 +568,42 @@ function openShop(){
   const S=R.shop, tk=(kind,i)=>R.taken[HE.takenKey(R,kind,i)], own=k=>R.vs&&R.relics.some(r=>r.k==k);
   const pr=(p,kind,i,k)=>tk(kind,i)?`<div class="price no">TAKEN by ${HE.VS&&HE.VS.rname||'rival'}</div>`:kind=='rels'&&own(k)&&!S[kind][i].sold?`<div class="price no">OWNED</div>`:`<div class="price ${R.money<p?'no':''}">${$m(p)}</div>`;
   const cl=(it,kind,i)=>it.sold||tk(kind,i)?'sold':'';
-  openModal(`<h2>The Shop</h2><p class=sub>Savings <b class=gold>${$m(R.money)}</b> · Next rent ${$m(HE.rent(R))}, earned during the Shift</p>
-   <div class="cards shop">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${pr(it.p,'chips',i)}</div>`).join('')}</div>
-   <div class="cards shop">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+(it.focus?'<div class=rig-label>Focus · 20% off</div>':'')+pr(it.p,'syms',i)+'</div>').join('')}</div>
-   <div class=row><button class=btn id=rmv ${R.money<HE.removePrice(R)?'disabled':''}>✂️ Remove a symbol · ${$m(HE.removePrice(R))}</button><button class=btn id=rrl ${R.money<HE.rerollPrice(R)?'disabled':''}>🔄 Reroll shop · ${$m(HE.rerollPrice(R))}</button><button class="btn go" id=lv data-def>Leave the Shop ▸</button></div>
-   ${R.relics.length?`<div class=row style="margin-top:12px"><span class=lbl style="display:inline">Sell</span>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}" data-tip="rel:${rel.k}:${i}">${HE.REL[rel.k].e} ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`:''}`,b=>{
+  openModal(`<div class="rsign shop">The Shop<small>open all night</small></div><div class=till><span>Savings</span><b>${$m(R.money)}</b><span>Next rent</span><b class=dim>${$m(HE.rent(R))}</b><em>earned during the Shift</em></div>
+   <div class="cards shop shelf">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${pr(it.p,'chips',i)}</div>`).join('')}</div>
+   <div class="cards shop shelf">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+(it.focus?'<div class=rig-label>Focus · 20% off</div>':'')+pr(it.p,'syms',i)+'</div>').join('')}</div>
+   <div class=row><button class=btn id=rmv ${R.money<HE.removePrice(R)?'disabled':''}>✂️ Cut a symbol · ${$m(HE.removePrice(R))}</button><button class=btn id=rrl ${R.money<HE.rerollPrice(R)?'disabled':''}>🔄 Restock · ${$m(HE.rerollPrice(R))}</button><button class="btn go" id=lv data-def>Step outside ▸</button></div>
+   ${R.relics.length?`<div class=row style="margin-top:12px"><span class=lbl style="display:inline">Pawn counter</span>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}" data-tip="rel:${rel.k}:${i}">${HE.REL[rel.k].e} ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`:''}`,b=>{
     b.querySelectorAll('[data-buy]').forEach(el=>el.onclick=()=>{const [kind,i]=el.dataset.buy.split(':');const key=HE.takenKey(R,kind,+i);const r=HE.buy(R,kind,+i);
       if(r===true){A.play('buy');G.dropCoins(4,G.L.cx,G.L.plateY);if(HE.VS&&HE.VS.active)HE.VS.onBuy(key);openShop()}else if(r=='taken'){A.play('error');toast('Your rival already grabbed that one.','#ff6b86')}else if(r=='owned'){A.play('error');toast('You already own that relic.','#ff6b86')}else if(r=='full'){A.play('error');toast(kind=='rels'?'Relic bar is full. Sell one below.':kind=='chips'?'Chip slots are full. Play one first.':'Fortune slots are full.','#ff6b86')}else{A.play('error');el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:220})}});
     b.querySelector('#rrl').onclick=()=>{if(HE.buy(R,'reroll')){A.play('dice');openShop()}else A.play('error')};
-    b.querySelector('#rmv').onclick=()=>{if(R.money<HE.removePrice(R)){A.play('error');return}bagPicker('Remove which symbol?',u=>{if(HE.removeSym(R,u)){A.play('destroy');G.bump(.2)}openShop()},openShop,s=>!HE.SYM[s.k].noRemove)};
+    b.querySelector('#rmv').onclick=()=>{if(R.money<HE.removePrice(R)){A.play('error');return}bagPicker('Cut which symbol?',u=>{if(HE.removeSym(R,u)){A.play('destroy');G.bump(.2)}openShop()},openShop,s=>!HE.SYM[s.k].noRemove,'Back to the counter','','shop')};
     b.querySelectorAll('[data-sell]').forEach(el=>el.onclick=()=>{HE.sellRelic(R,+el.dataset.sell);A.play('buy');openShop()});
     b.querySelector('#lv').onclick=leave;
-  });
+  },'shop');
 }
 UI.openShop=openShop;
 
 /* ---------- event / vault / chapel ---------- */
 function openEvent(){
   const E=HE.EVENTS[R.event];const o=HE.eventOpts(R);
-  openModal(`<div style="font-size:80px">${E.e}</div><h2>${E.n}</h2><p class=evtext>${E.d}</p><div class=opts>${o.map((x,i)=>`<button class=btn data-o="${i}" ${x.ok===false?'disabled':''}>${x.t}</button>`).join('')}</div>`,b=>{
+  openModal(`<div class="rsign alley"><span>${E.e}</span></div><h2>${E.n}</h2><p class="evtext host">${E.d}</p><div class=opts>${o.map((x,i)=>`<button class=btn data-o="${i}" ${x.ok===false?'disabled':''}>${x.t}</button>`).join('')}</div>`,b=>{
     b.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{const msg=HE.eventChoose(R,+el.dataset.o);A.play('open');renderHUD();
-      openModal(`<div style="font-size:80px">${E.e}</div><h2>${E.n}</h2><p class=evtext>${msg}</p><button class="btn go big" id=ct data-def>Continue</button>`,b2=>b2.querySelector('#ct').onclick=leave)});
-  });
+      openModal(`<div class="rsign alley"><span>${E.e}</span></div><h2>${E.n}</h2><p class="evtext host">${msg}</p><button class="btn go big" id=ct data-def>Back to the floor ▸</button>`,b2=>b2.querySelector('#ct').onclick=leave,'alley')});
+  },'alley');
 }
 function openVault(){
   const k=R.vaultRel;
-  openModal(`<h2>The Vault</h2><p class=sub>Take the relic, and the House raises next shift's rent to ${$m(HE.rentAt({...R,rentMul:{...R.rentMul,[R.shift]:1.5}},R.shift))}.</p>
-   <div class=cards>${k?relCard(k)+'</div>':'<p>The vault is empty.</p>'}</div><div id=vmsg></div><div class=row><button class="btn go" id=vt ${k?'':'disabled'}>Take it</button><button class=btn id=vl data-def>Walk away</button></div>`,b=>{
+  openModal(`<div class="rsign vault">The Vault</div><p class="evtext host">One deposit box, already unlocked. What's inside is yours to take. The House will notice.</p>
+   <div class="cards pedestal">${k?relCard(k)+'</div>':'<p>The vault is empty.</p>'}</div><div class=stencil>⚠ Take it and next shift's rent becomes ${$m(HE.rentAt({...R,rentMul:{...R.rentMul,[R.shift]:1.5}},R.shift))}</div><div id=vmsg></div><div class=row><button class="btn go" id=vt ${k?'':'disabled'}>Take it</button><button class=btn id=vl data-def>Shut the vault</button></div>`,b=>{
     b.querySelector('#vt').onclick=()=>{const r=HE.vaultTake(R);if(r=='full'){b.querySelector('#vmsg').innerHTML=`<p style="color:var(--red)">Relic bar full. Sell one:</p><div class=row>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}">${HE.REL[rel.k].e} Sell ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`;
       b.querySelectorAll('[data-sell]').forEach(s=>s.onclick=()=>{HE.sellRelic(R,+s.dataset.sell);A.play('buy');openVault()});return}A.play('buy');leave()};
     b.querySelector('#vl').onclick=leave;
-  });
+  },'vault');
 }
 function openChapel(){
   const pacts=R.pacts.length&&R.chapelLeft==2?`<div class=sect style="color:#ff8fa6">Or break a Pact (uses up your visit)</div><div class=row>${R.pacts.map((k,i)=>`<button class="btn sm pink" data-bp="${i}" data-tip="pact:${k}">${HE.PACT[k].e} Break ${HE.PACT[k].n}</button>`).join('')}</div>`:'';
-  bagPicker(`The Chapel · remove up to ${R.chapelLeft} more`,u=>{HE.removeSym(R,u,true);R.chapelLeft--;A.play('destroy');if(R.chapelLeft>0)openChapel();else leave()},leave,s=>!HE.SYM[s.k].noRemove,'Done',pacts);
+  bagPicker(`The Chapel · remove up to ${R.chapelLeft} more`,u=>{HE.removeSym(R,u,true);R.chapelLeft--;A.play('destroy');if(R.chapelLeft>0)openChapel();else leave()},leave,s=>!HE.SYM[s.k].noRemove,'Leave in peace',pacts,'chapel',
+    `<div class="rsign chapel">The Chapel</div><p class="evtext host">Lay down what weighs on your bag. The light takes up to <b>${R.chapelLeft}</b> more, free of charge.</p>`);
   mbox.querySelectorAll('[data-bp]').forEach(el=>el.onclick=()=>{const k=R.pacts[+el.dataset.bp];if(HE.breakPact(R,+el.dataset.bp)){A.fanfare();G.flashScreen('#fff',.5);toast(`🕊️ ${HE.PACT[k].n} is broken.`,'#7dffb2');leave()}});
 }
 
@@ -591,9 +614,9 @@ function bagHTML(filter,clickable){
 }
 function tagSummary(){const cnt={};R.bag.forEach(s=>HE.SYM[s.k].tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span style="color:${HE.TAGCOL[t]};font-weight:700;margin:0 6px">${t} ${n}</span>`).join('')}
 function openBag(){if(!R)return;openModal(`<h2>Your Bag</h2><p class=sub>${R.bag.length} symbols. Every spin deals ${R.cols*R.rows} of them at random.</p><div>${tagSummary()}</div>${bagHTML()}<button class="btn go" id=cb data-def>Close</button>`,b=>b.querySelector('#cb').onclick=closeModal)}
-function bagPicker(title,onPick,onCancel,filter,cancelLabel='Cancel',extra=''){
-  openModal(`<h2 style="font-size:28px">${title}</h2><p class=sub>Click a symbol.</p>${bagHTML(filter,true)}${extra}<button class=btn id=cx data-def>${cancelLabel}</button>`,b=>{
-    b.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>onPick(+el.dataset.u));b.querySelector('#cx').onclick=onCancel||closeModal});
+function bagPicker(title,onPick,onCancel,filter,cancelLabel='Cancel',extra='',room,head){
+  openModal(`${head||`<h2 style="font-size:28px">${title}</h2><p class=sub>Click a symbol.</p>`}${bagHTML(filter,true)}${extra}<button class=btn id=cx data-def>${cancelLabel}</button>`,b=>{
+    b.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>onPick(+el.dataset.u));b.querySelector('#cx').onclick=onCancel||closeModal},room);
 }
 
 /* ---------- active + fortunes ---------- */
