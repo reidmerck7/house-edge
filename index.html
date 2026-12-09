@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>House Edge 0.3.0</title>
+<title>House Edge 0.4.0 · Rig the House</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -323,7 +323,38 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
 .logo{text-transform:uppercase}
 .game-version{display:block;margin-top:.65em;font:700 clamp(12px,2vw,18px)/1.2 var(--fu);letter-spacing:.2em;color:var(--gold2);text-shadow:none}
 .home-menu{text-align:center;padding:30px}
+.route-notice{max-width:650px;margin:8px auto 12px;padding:9px 12px;text-align:left;background:#201123;border:1px solid #674f37;border-radius:5px;font-size:clamp(12px,2.7vw,14px)}
+.route-notice b{color:var(--gold2)}
+.route-notice p{margin:4px 0 0;color:var(--dim)}
+.route-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px auto;max-width:740px}
+.route-cards button{font:inherit;color:var(--ink);background:linear-gradient(180deg,#321638,#140a16);border:1px solid var(--gold3);border-radius:5px;min-height:96px;padding:10px;cursor:pointer;text-align:left}
+.route-cards button:hover,.route-cards button:focus-visible{border-color:var(--gold2);outline:2px solid var(--gold2);outline-offset:1px}
+.route-cards strong,.route-cards small{display:block}.route-cards strong{font-family:var(--fd);font-weight:400;color:var(--gold2)}
+.route-cards small{margin-top:4px;color:var(--dim);font-size:12px}
+#rule-status{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;color:#ffb1be;font:700 11px/1.1 var(--fu)}
+#audit-move{min-height:30px;padding:4px 6px;border-color:#ff8fa6;color:#ffc5ce;letter-spacing:0;font-size:11px}
+@media(max-width:540px){.route-cards{grid-template-columns:1fr}.route-cards button{min-height:54px}.route-cards small{display:inline}.route-cards small+small::before{content:' · '}}
+@media(pointer:coarse){#audit-move{min-height:32px}}
 
+
+
+/* House Edge · Rigging Bench */
+.rig-form {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px auto;max-width:600px;text-align:left}
+.rig-field {display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid #60472b;background:#170b19}
+.rig-field select {background:#25122a;color:var(--gold2);border:1px solid var(--gold3);border-radius:3px;font:inherit;padding:9px}
+.rig-field small,.rig-note {color:var(--dim)}
+.rig-fieldset {border:0;margin:0 auto 12px;padding:0;min-width:0}
+.rig-fieldset legend {margin:0 auto 8px;text-align:center}
+.rig-option {display:flex;flex-direction:column;align-items:center;gap:6px;text-wrap:pretty}
+.rig-option input {accent-color:var(--gold);width:17px;height:17px}
+.rig-option:focus-within,.rig-option:has(input:checked) {border-color:var(--gold);box-shadow:0 0 15px #e8c66a4a}
+.rig-option .em {font-size:30px}
+.rig-targets {margin:12px auto}
+#rig-hub {padding:8px 0;margin-top:8px;text-align:center;border-block:1px solid #60472b}
+#rig-hub .rig-note {font-size:11px;line-height:1.3;margin:4px auto}
+#rig-action {margin-top:3px}
+.rig-label {color:var(--gold2);font-size:11px;font-weight:700;margin-top:5px}
+@media (max-width:550px) {.rig-form {grid-template-columns:1fr;gap:8px;margin:12px auto}.rig-field {padding:8px}.rig-option .em {font-size:22px}}
 </style>
 </head>
 <body>
@@ -331,7 +362,7 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
 <div id="hud" hidden>
   <div id="topbar" class="deco">
     <div><span class="lbl">Savings</span><b id="money">$0</b></div>
-    <div><span class="lbl" id="casinolbl">Casino I</span><div id="casino">Shift 1</div><div id="pips"></div></div>
+    <div><span class="lbl" id="casinolbl">Casino I</span><div id="casino">Shift 1</div><div id="pips"></div><div id="rule-status" hidden><span id="rule-copy"></span><button class="btn sm" id="audit-move" hidden>Move cap</button></div></div>
     <div><span class="lbl">Rent due</span><b id="rent">$0</b><div id="rentnote"></div></div>
   </div>
   <div id="relicbar"></div>
@@ -347,6 +378,7 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
     <h4>FORTUNES</h4><div class="forts" id="forts"></div>
     <h4>CHIPS</h4><div class="forts" id="chips"></div><div id="chipon"></div>
     <div class="counts"><div><b id="nudges">0</b><span class="lbl">Nudges</span></div><div><b id="holds">0</b><span class="lbl">Holds</span></div><div><b id="bagn">0</b><span class="lbl">Bag</span></div></div>
+    <div id="rig-hub" hidden><div class="lbl rig-name"></div><div class="rig-note"></div><button class="btn sm" type="button" id="rig-action" hidden>Rig</button></div>
     <div class="sidebtns"><button class="btn sm" id="bagbtn">Bag (B)</button><button class="btn sm" id="speedbtn">Speed 1×</button><button class="btn sm" id="sndbtn">Sound</button><button class="btn sm" id="quitbtn">Menu</button></div>
   </div>
   <div id="scorebar"><div class="plate" id="pc"><span class="lbl">Coins</span><b id="cval">0</b></div><span class="times">×</span><div class="plate" id="pm"><span class="lbl">Mult</span><b id="mval">1</b></div></div>
@@ -361,7 +393,7 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
 <div id="title"></div>
 <dialog id="rotate-tip" class="deco" aria-labelledby="rotate-heading" aria-describedby="rotate-copy">
   <h2 id="rotate-heading">Turn your phone sideways</h2>
-  <p id="rotate-copy">House Edge 0.3.0 plays best in landscape. You’ll have more room for the reels and controls.</p>
+  <p id="rotate-copy">House Edge plays best in landscape. You’ll have more room for the reels and controls.</p>
   <button class="btn go" id="keep-portrait" autofocus>Play in portrait</button>
 </dialog>
 <script>
@@ -424,8 +456,8 @@ S('amulet','Evil Eye','🧿',['Gem','Lucky'],2,1,'+3 coins for each adjacent <b>
 S('crown','Crown','👑',['Gem'],10,3,'×2 Mult. Adjacent <b>Gems</b> <b>retrigger</b>.',x=>{x.xmult(2);x.adjT('Gem').forEach(a=>x.retrig(a.c,a.r))});
 
 // TOOL — the Demolition archetype: destroy for payouts, refill with spawners
-S('bomb','Bomb','💣',['Tool'],0,1,'<b>Blasts</b> adjacent symbols off the board for this spin and gains 3× their value. Junk and Cursed are blown away for good. Chain reacts!',x=>{x.explode(x.c,x.r,x.adj(),3)},{boom:1});
-S('dynamite','Dynamite','🧨',['Tool'],0,2,'<b>Blasts</b> every symbol in its row off the board for this spin and gains 4× their value. Junk and Cursed are blown away for good.',x=>{x.explode(x.c,x.r,x.row(),4)},{boom:1});
+S('bomb','Bomb','💣',['Tool'],0,1,'<b>Blasts</b> adjacent symbols off the board for this spin and gains 3× their value. Junk and Cursed except Debt are blown away for good. Chain reacts!',x=>{x.explode(x.c,x.r,x.adj(),3)},{boom:1});
+S('dynamite','Dynamite','🧨',['Tool'],0,2,'<b>Blasts</b> every symbol in its row off the board for this spin and gains 4× their value. Junk and Cursed except Debt are blown away for good.',x=>{x.explode(x.c,x.r,x.row(),4)},{boom:1});
 S('pickaxe','Pickaxe','⛏️',['Tool'],1,0,'<b>Destroys</b> an adjacent Geode. +1 Mult for each Geode it breaks.',x=>{const t=pickOf(x,x.adj().filter(a=>a.s.k=='geode'));if(t){x.destroy(t.c,t.r);x.mult(1)}});
 S('hammer','Hammer','🔨',['Tool'],1,1,'+1 coin for every symbol <b>destroyed</b> this run.',x=>x.addC(x.R.stats.destroyed));
 S('magnet','Magnet','🧲',['Tool'],1,0,'+2 coins for each <b>Coin</b> on the board.',x=>x.addC(2*x.count('Coin')));
@@ -511,7 +543,7 @@ Rl('emptyroom','Empty Room','🕳️',0,'+1 Mult for each empty slot on the boar
 Rl('rabbitfoot','Rabbit\'s Foot','🐾',0,'<b>Lucky</b> symbols score +2 coins.',{coin:(x,s)=>x.has(s,'Lucky')?2:0});
 // Uncommon
 Rl('permit','Demolition Permit','📜',1,'<b>Destroyed</b> symbols pay out 2× their value.',{die:(x,s,c,r)=>x.bonusC(c,r,2*Math.max(0,x.val(s)))});
-Rl('fireworks','Fireworks','🎆',1,'+1 Mult for each symbol <b>destroyed</b> this spin.',{score:x=>x.mult(x.spinDestroyed())});
+Rl('fireworks','Fireworks','🎆',1,'+1 Mult for each symbol <b>removed from the board</b> this spin by a scoring effect, including temporary blasts.',{score:x=>x.mult(x.spinDestroyed())});
 Rl('greenhouse','Greenhouse','🏡',1,'All <b>Grow</b> effects are doubled.',{growx:2});
 Rl('apex','Apex Predator','🦁',1,'Every time a symbol is <b>eaten</b>, gain +0.5 Mult permanently.',{score:(x,rel)=>x.mult(rel.s||0),eat:(R,rel)=>{rel.s=(rel.s||0)+.5},show:rel=>'+'+(rel.s||0)});
 Rl('minimalist','Minimalist','🪷',1,'×2 Mult while your Bag has 20 or fewer symbols.',{score:x=>{if(x.R.bag.length<=20)x.xmult(2)}});
@@ -524,7 +556,7 @@ Rl('hotstreak','Hot Streak','🔥',1,'+1 Mult for each spin in a row that hit a 
 Rl('interest','Compound Interest','📈',1,'End of Shift: +10% of your money (up to half the next rent).',{interest:.1});
 Rl('wildclub','Wild Card Club','♣️',1,'<b>Wild</b> symbols give +2 Mult.',{score:x=>x.mult(2*x.all().filter(a=>x.isWild(a.s)).length)});
 Rl('tunnel','Tunnel Vision','👁️',1,'Patterns of the most common tag in your Bag give double Mult.',{tunnel:1});
-Rl('copycat','Copycat','🐒',1,'Copies the effect of the relic to its right.',{copy:1});
+Rl('copycat','Copycat','🐒',1,'Copies the final scoring ability of the active relic to its right. Does not copy passives or on-trigger effects. It reads, but cannot advance, the target’s counter.',{copy:1});
 Rl('bell','Jackpot Bell','🔔',1,'Jackpot Lines also give ×3 Mult.',{bell:1});
 Rl('spender','Big Spender','🛍️',1,'+0.3 Mult for each thing you\'ve bought this run.',{score:x=>x.mult(Math.round(x.R.stats.bought*3)/10)});
 Rl('collector','Collector','🧩',1,'+1 Mult for every 3 different symbol types in your Bag.',{score:x=>x.mult(Math.floor(new Set(x.R.bag.map(s=>s.k)).size/3))});
@@ -647,19 +679,26 @@ const nice = n => {if(n<10)return Math.max(1,Math.round(n));const p=Math.pow(10,
 HE.nice = nice;
 
 /* ---------- run setup ---------- */
+HE.KITS = {
+  open:{n:'Open Draft',tag:null,d:'The original mixed bag. Find your direction from early offers.'},
+  harvest:{n:'Orchard Ledger',tag:'Food',d:'Grow Strawberries and keep the garden intact, or feed the Mouse and pivot into a carry.',bag:['cherry','cherry','strawberry','strawberry','lemon','seed','cheese','mouse','coin','cash','geode']},
+  eclipse:{n:'Eclipse Circuit',tag:'Cosmic',d:'Build a strong row around Moon, or find a Sun and play for the Eclipse.',bag:['moon','star','star','owl','cherry','lemon','coin','coin','cash','die','geode']},
+  demolition:{n:'Wrecking Crew',tag:'Tool',d:'Feed Bomb a Piggy or Geode. Build for repeatable blasts or grow Hammer with permanent losses.',bag:['bomb','hammer','geode','piggy','can','cherry','cherry','lemon','coin','coin','cash']}
+};
 HE.newSym = (R,k) => ({u:R.uid++, k, g:0, cnt:0, e:null});
 HE.newRun = function(meta, mk, stake, seed){
   const M = HE.MACH[mk]; meta = meta||{};
   const unl = HE.unlockedPool(meta);
   const R = {v:2, seed, rs:seed|0, mk, stake:stake|0, cols:M.cols, rows:M.rows,
     money: HE.T.startMoney + (M.money||0) - (stake>=3?5:0), shift:0, spin:0, spinsPer:HE.T.spins,
+    kit:!meta.vs&&!meta.daily&&mk=='classic'&&Object.hasOwn(HE.KITS,meta.kit)?meta.kit:'open', daily:!!meta.daily,
     bag:[], relics:[], slots:HE.T.slots+(M.slots||0), active:{k:'respin', ch:0}, forts:[], fslots:HE.T.fslots,
     nudges:0, holds:0, held:[], board:null, rest:[], patLv:{}, rerolls:1, uid:1, rentMul:{},
     stats:{earned:0,destroyed:0,eaten:0,spins:0,bought:0,best:0,bestM:1,jackpots:0,pats:0,shiftsCleared:0,bosses:0,removes:0,maxRetrig:0},
     phase:'idle', boss:null, expanded:0, pendC:0, unl, bosses:[], disabled:-1, log:[],
     earn:0, credit:0, bailCasino:-1, pickRoll:0, vs:meta.vs?1:0, taken:{}, outbox:[], nudgeDebt:0,
     pacts:[], pslots:2, chips:[], cslots:2, chipOn:null, mev:null, extraSlots:0};
-  for(const k of M.bag) R.bag.push(HE.newSym(R,k));
+  for(const k of (HE.KITS[R.kit].bag||M.bag)) R.bag.push(HE.newSym(R,k));
   for(const k of (M.relics||[])) R.relics.push({k});
   if(M.freeRelic){const k=HE.randRelic(R,1);if(k)R.relics.push({k})}
   if(meta.favor){const k=HE.randRelic(R,pickW(R,[0,60,35,5]));if(k&&!R.relics.some(r=>r.k==k))R.relics.push({k});R.favorUsed=1}
@@ -675,13 +714,70 @@ HE.unlockedPool = meta => {
 HE.isBossShift = s => s%3==2;
 // older saves predate the expansion fields
 HE.fixRun = R => {const d={pacts:[],pslots:2,chips:[],cslots:2,chipOn:null,mev:null,extraSlots:0};for(const k in d)if(R[k]==null)R[k]=d[k];
-  for(const k of ['events','pacts'])if(R.stats[k]==null)R.stats[k]=0;return R};
+  for(const k of ['events','pacts','temporaryBlasts','largestShiftShare'])if(R.stats[k]==null)R.stats[k]=0;
+  if(!Array.isArray(R.shiftLedger))R.shiftLedger=[];return R};
 HE.pact = (R,k) => !!(R.pacts&&R.pacts.includes(k));
 HE.pslots = R => R.pslots||2;
 HE.cslots = R => (R.cslots||2) + HE.relSum(R,'cslots');
 HE.fslots = R => R.fslots + HE.relSum(R,'fslots');
 HE.evRate = R => {if(!HE.MEV)return 0;return Math.min(.8,.12*HE.relDefs(R).reduce((a,d)=>a*(d.evRate||1),1))};
-HE.rentAt = (R,shift) => nice(HE.T.rentBase*Math.pow(HE.T.rentGrow,shift)*(shift==0?.6:1)*(1+.15*R.stake)*(R.rentMul[shift]||1)*(HE.pact(R,'blood')?1.5:1)*(HE.pact(R,'borrowed')?1.5:1));
+const soloRent=[130,330,680,1400,2900,6100,13000,28000,60000];
+HE.rentAt = (R,shift) => nice((!R.vs&&!R.daily&&shift>=0&&shift<soloRent.length?soloRent[shift]:HE.T.rentBase*Math.pow(HE.T.rentGrow,shift)*(shift==0?.6:1))*(1+.15*R.stake)*(R.rentMul[shift]||1)*(HE.pact(R,'blood')?1.5:1)*(HE.pact(R,'borrowed')?1.5:1));
+// Route commitments affect the Collector, not the shop's price scale.
+    HE.ROUTE=Object.freeze({
+      brass:Object.freeze({n:'Brass Hall',e:'🚪',d:'No surcharge or restrictions.',rent:1,nudge:0,hold:0}),
+      tunnel:Object.freeze({n:'Service Tunnels',e:'🗝️',d:'12% less rent. One fewer Hold each shift.',rent:.88,nudge:0,hold:-1}),
+      velvet:Object.freeze({n:'Velvet Rope',e:'🍸',d:'15% more rent. One extra Nudge and Hold each shift.',rent:1.15,nudge:1,hold:1})
+    });
+    HE.soloRules=R=>!!R&&!R.vs&&!R.daily;
+    HE.routeFor=(R,shift)=>HE.soloRules(R)?HE.ROUTE[R.routes?.[shift]]||null:null;
+    HE.routePending=R=>HE.soloRules(R)&&R.phase==='doors'&&R.shift%3===1&&R.shift+1<HE.T.shifts&&!HE.routeFor(R,R.shift);
+    HE.chooseRoute=(R,k)=>{
+      if(!HE.routePending(R)||!Object.prototype.hasOwnProperty.call(HE.ROUTE,k))return false;
+      if(!R.routes)R.routes={};
+      R.routes[R.shift]=R.routes[R.shift+1]=k;
+      return true;
+    };
+    const baseRentAt=HE.rentAt;
+    HE.rentAt=(R,shift,route=HE.routeFor(R,shift))=>{const value=baseRentAt(R,shift);return route&&route.rent!==1?nice(value*route.rent):value};
+    HE.bossAt=(R,shift)=>HE.isBossShift(shift)?R.bosses[Math.floor(shift/3)]||null:null;
+    HE.bossRule=(R,k)=>k==='auditor'&&HE.soloRules(R)?
+      'One announced reel has a cap on positive symbol Coins each spin. Pattern Mult still counts.':HE.BOSS[k]?.d;
+    HE.BOSS_TIPS={
+      auditor:['Spend one Nudge to move the cap a reel right, once per spin.','Keep your big Coin earners on the other reels. Use the capped reel to finish Patterns.'],
+      magician:['Spread power across several relics so losing one matters less.','Draft symbol combos that earn even when an important relic is disabled.'],
+      rigged:['Nudge the middle reel to replace a Debt tile before payout.','Use Re-Spin on the middle reel to replace the whole column when enough symbols are in the Bag.'],
+      blackout:['Hold a reel you saw score to keep a known set of tiles for the next spin.','Trim your Bag toward one tag before the fight so unseen Patterns are more reliable.'],
+      taxman:['Bank Coins from growth, bonuses or retriggers instead of relying on Patterns.','Bring relics or symbols that add their own Mult; the penalty only cuts Pattern Mult.'],
+      croupier:['Hold a reel that reliably helps complete a Pattern.','Keep a Nudge for a missing match, or draft a Wild to build Patterns across different tags.'],
+      slowclock:['Shop for instant scoring before the shift rather than slow countdowns.','Save a charged Active or a Windfall fortune for this shorter shift.'],
+      house:['Use relics whose order does not matter; the lineup shuffles every spin.','Spread Coins between multiple earners and use non-Pattern Mult to protect the payout.']
+    };
+    HE.bossTips=(R,k)=>k==='auditor'&&!HE.soloRules(R)?
+      ['Spread Coins across several symbols so the best one hurts less to lose.','Build Pattern Mult and earn Coins from relics that settle after the audit.']:HE.BOSS_TIPS[k]||[];
+    const soloAuditor=R=>HE.soloRules(R)&&R.boss==='auditor';
+    const seedCol=(R,offset)=>(Math.abs(R.seed|0)+offset)%R.cols;
+    HE.auditCol=R=>soloAuditor(R)?((R.phase==='decide'||R.phase==='scoring')&&R.auditStamp===R.shift+':'+R.spin?
+      R.auditReel:seedCol(R,R.shift*3+R.spin*2+1)):-1;
+    HE.auditLimit=R=>6+6*Math.floor(R.shift/3);
+    HE.canMoveAudit=R=>soloAuditor(R)&&R.phase==='decide'&&R.nudges>0&&R.cols>1&&!(R.auditStamp===R.shift+':'+R.spin&&R.auditMoved);
+    HE.moveAudit=R=>{
+      if(!HE.canMoveAudit(R))return false;
+      R.auditReel=(HE.auditCol(R)+1)%R.cols;
+      R.auditStamp=R.shift+':'+R.spin;
+      R.auditMoved=true;
+      R.nudges--;
+      return true;
+    };
+    // A House Seal is one temporary Junk tile, never added permanently to the Bag.
+    HE.SYM.houseseal={...HE.SYM.can,k:'houseseal',n:'House Seal',e:'🔒',d:'A zero-Coin Junk tile. Nudge it off the bottom or use Re-Spin. It cannot carry over on a held reel.'};
+    HE.stakeSealCol=R=>{
+      if(!HE.soloRules(R)||R.stake<3||R.spin>=(R.stake>=5?2:1))return -1;
+      const m=Math.floor(R.cols/2);let c=seedCol(R,R.shift+R.spin);
+      if(R.boss==='rigged'&&c===m&&R.cols>1)c=(c+1)%R.cols;
+      return c;
+    };
+    HE.stakeRule=R=>{const c=HE.stakeSealCol(R);return c>=0&&R.phase==='decide'&&R.board?.[c]?.at(-1)?.k!=='houseseal'?-1:c};
 HE.rent = R => HE.rentAt(R,R.shift);
 HE.relDefs = R => R.relics.map(r=>HE.REL[r.k]);
 HE.relSum = (R,prop) => HE.relDefs(R).reduce((a,d)=>a+(d[prop]||0),0);
@@ -697,13 +793,76 @@ HE.startShift = function(R){
   R.spinsPer = (R.boss=='slowclock'?5:HE.T.spins) - (HE.pact(R,'sloth')?1:0) + (HE.pact(R,'borrowed')?2:0);
   R.nudges = Math.max(0,HE.T.nudges + HE.relSum(R,'nudges') - (R.stake>=2?1:0)) + (HE.pact(R,'sloth')?3:0);
   R.holds = HE.T.holds + HE.relSum(R,'holds') + (HE.pact(R,'sloth')?2:0);
+  const route=HE.routeFor(R,R.shift);
+  if(route){R.nudges=Math.max(0,R.nudges+route.nudge);R.holds=Math.max(0,R.holds+route.hold)}
   R.shiftNews=[];
   if(HE.relHas(R,'freeFort')&&R.forts.length<HE.fslots(R)){const L=Object.keys(HE.FORT).filter(k=>!HE.FORT[k].vs||R.vs);const k=pick(R,L);R.forts.push(k);R.shiftNews.push('🥠 Cookie Jar: '+HE.FORT[k].e+' '+HE.FORT[k].n)}
   if(HE.relHas(R,'freeChip')&&HE.CHIP&&R.chips.length<HE.cslots(R)){const k=pick(R,Object.keys(HE.CHIP));R.chips.push(k);R.shiftNews.push('🥞 Chip Stack: '+HE.CHIP[k].e+' '+HE.CHIP[k].n)}
   if(HE.pact(R,'serpent')){const L=R.bag.filter(s=>!s.e&&!HE.SYM[s.k].noRemove);const s=pick(R,L);if(s){s.e='cursed';R.shiftNews.push('🐍 The Serpent curses your '+HE.SYM[s.k].e+' '+HE.SYM[s.k].n)}}
   if(HE.pact(R,'midnight')){R.bag.push(HE.newSym(R,'skull'));R.shiftNews.push('🕛 A 💀 Skull joins your Bag')}
   if(R.nudgeDebt){const n=Math.min(R.nudges,R.nudgeDebt);R.nudges-=n;R.nudgeDebt-=n}
-  R.held=[]; R.board=null; R.phase='idle'; R.firstSpin=1; R.earn=0;
+  R.held=[]; R.board=null; R.phase='idle'; R.firstSpin=1; R.earn=0; R.shiftBest=0;
+};
+
+
+/* Buildcraft: solo-only workshop, one installed reel rig and one drafting focus. */
+HE.rigcraftOn = R => !!R && !R.vs && !R.daily;
+HE.RIGS = {
+  guide:{name:'Guide',icon:'🧭',desc:'Peek at the next incoming symbol when you inspect a nudge on this reel.'},
+  brake:{name:'Brake',icon:'⚓',desc:'Spend a Hold to pin one chosen symbol on this reel and redraw the other cells.'},
+  fuse:{name:'Fuse',icon:'🧨',desc:'Once per shift, arm a Bomb, Dynamite, or Volcano on this reel to score before normal symbols.'}
+};
+HE.rigFocuses = R => HE.TAGS.filter(tag => R.unl.sym.some(k=>HE.SYM[k].tags.includes(tag) && HE.SYM[k].r<2));
+HE.rigSet = (R,focus,kind,c) => {
+  if(!HE.rigcraftOn(R)||R.phase!=='doors'||R.shift<1||R.rigcraft||
+     !HE.rigFocuses(R).includes(focus)||!Object.hasOwn(HE.RIGS,kind)||!Number.isInteger(c)||c<0||c>=R.cols)return false;
+  R.rigcraft={focus,kind,c,pin:null,armed:null,firedShift:-1,offerShift:-1,offerSpin:-1,offer:null,shopBought:-1};
+  return true;
+};
+HE.rigGuide = (R,c) => HE.rigcraftOn(R)&&R.boss!=='blackout'&&R.rigcraft?.kind==='guide'&&R.rigcraft.c===c;
+HE.rigTargetOptions = R => {
+  if(!HE.rigcraftOn(R)||!R.rigcraft||!R.board)return [];
+  const q=R.rigcraft, col=R.board[q.c]||[];
+  const symbols=col.map((s,r)=>({s,r})).filter(b=>b.s&&!b.s.dead&&!b.s.temp&&R.bag.some(s=>s.u===b.s.u));
+  if(q.kind==='brake'&&R.phase==='idle'&&R.holds>0&&!R.held.includes(q.c))return symbols;
+  if(q.kind==='fuse'&&R.phase==='decide'&&q.firedShift!==R.shift&&R.boss!=='blackout')return symbols.filter(b=>HE.SYM[b.s.k].boom);
+  return [];
+};
+HE.rigTarget = (R,r) => {
+  const q=R.rigcraft, match=HE.rigTargetOptions(R).find(b=>b.r===r);
+  if(!match)return false;
+  const target={r,u:match.s.u};
+  if(q.kind==='brake'&&!q.pin){R.holds--;q.pin=target;}
+  else if(q.kind==='fuse')q.armed=target;
+  else return false;
+  return true;
+};
+HE.rigCancel = R => {
+  const q=R.rigcraft;
+  if(!HE.rigcraftOn(R)||!q)return false;
+  if(q.pin&&R.phase==='idle'){q.pin=null;R.holds++;return true}
+  if(q.armed&&R.phase==='decide'){q.armed=null;return true}
+  return false;
+};
+HE.rigFocusedPick = R => {
+  if(!HE.rigcraftOn(R)||!R.rigcraft)return null;
+  const q=R.rigcraft;
+  if(q.offerShift!==R.shift){
+    const pool=R.unl.sym.filter(k=>HE.SYM[k].tags.includes(q.focus)&&HE.SYM[k].r<2);
+    q.offerShift=R.shift;q.offerSpin=R.spin;
+    q.offer=HE.stream(R,'focused-pick:'+R.shift+':'+q.focus,()=>pick(R,pool));
+  }
+  return q.offerSpin===R.spin?q.offer:null;
+};
+HE.rigShopOffer = (R,syms,U,pm) => {
+  const q=R.rigcraft;
+  if(!HE.rigcraftOn(R)||!q||q.shopBought===R.shift)return;
+  const pool=R.unl.sym.filter(k=>HE.SYM[k].tags.includes(q.focus)&&HE.SYM[k].r<2);
+  const k=HE.stream(R,'focused-shop:'+R.shift+':'+q.focus,()=>pick(R,pool));
+  if(!k)return;
+  const ix=syms.findIndex(it=>it.k===k);
+  const it={k,p:nice(U*HE.T.symPrice[HE.SYM[k].r]*pm*.8),focus:true};
+  if(ix>=0)syms[ix]=it;else syms.push(it);
 };
 
 /* ---------- dealing ---------- */
@@ -713,20 +872,37 @@ HE.deal = function(R){
   const C=R.cols, Rw=R.rows, held=R.held.filter(c=>c<C&&R.board&&R.board[c]);
   const keep = new Set(); const board=[];
   for(let c=0;c<C;c++){board.push(new Array(Rw).fill(null));
-    if(held.includes(c)) for(let r=0;r<Rw;r++){const s=R.board[c][r];if(s&&!s.dead){board[c][r]=s;if(!s.temp)keep.add(s.u)}}}
+    if(held.includes(c)) for(let r=0;r<Rw;r++){const s=R.board[c][r];if(s&&!s.dead&&s.k!=='houseseal'){board[c][r]=s;if(!s.temp)keep.add(s.u)}}}
+
+  const q=HE.rigcraftOn(R)&&R.rigcraft, pin=q&&q.pin, pinCol=q&&q.c;
+  let usedPin=false;
+  if(pin){
+    const pinned=R.board?.[pinCol]?.[pin.r];
+    if(!held.includes(pinCol)&&pinned?.u===pin.u&&!pinned.dead&&R.bag.includes(pinned)){
+      board[pinCol][pin.r]=pinned;keep.add(pin.u);usedPin=true;
+    }else if(!held.includes(pinCol)){R.holds++}
+    q.pin=null;
+  }
   const pool = shuffle(R, R.bag.filter(s=>!keep.has(s.u)));
-  const cells=[]; for(let c=0;c<C;c++) if(!held.includes(c)) for(let r=0;r<Rw;r++) cells.push([c,r]);
+  const cells=[]; for(let c=0;c<C;c++) for(let r=0;r<Rw;r++)if((!held.includes(c)||R.board[c][r]?.k==='houseseal')&&(!usedPin||c!==pinCol||r!==pin.r))cells.push([c,r]);
   shuffle(R,cells);
   cells.forEach(([c,r],i)=>{board[c][r]=pool[i]||null});
   R.rest = pool.slice(cells.length);
   if(R.vsJam){R.vsJam=0;const m=Math.floor(HE.rand(R)*C);R.jamCol=m;for(let r=0;r<Rw;r++){const s=board[m][r];if(s&&!s.temp)R.rest.push(s);board[m][r]=temp(R,'can')}}else R.jamCol=-1;
   if(R.boss=='rigged'){const m=Math.floor(C/2);for(let r=0;r<Rw;r++){const s=board[m][r];if(s&&!s.temp)R.rest.push(s);board[m][r]=temp(R,'debt')}}
+const stakeCol=HE.stakeSealCol(R);
+    if(stakeCol>=0){
+      const row=Rw-1, old=board[stakeCol][row];
+      if(old&&!old.temp)R.rest.unshift(old);
+      board[stakeCol][row]=temp(R,'houseseal');
+    }
   const cdx = HE.relDefs(R).reduce((a,d)=>a*(d.cdx||1),1);
   for(const col of board) for(const s of col) if(s&&!s.temp) s.cnt+=cdx;
   R.board=board; R.held=[]; R.phase='decide'; R.pendC=0; R.pendEv=[];
   R.disabled = (R.boss=='magician'&&R.relics.length)?Math.floor(HE.rand(R)*R.relics.length):-1;
   if(R.boss=='house'&&R.relics.length>1) shuffle(R,R.relics);
   rollEvent(R);
+  if(soloAuditor(R)){R.auditStamp=null;R.auditMoved=false}
   return true;
 };
 function rollEvent(R){
@@ -763,6 +939,7 @@ HE.respinCol = function(R,c){
 };
 HE.toggleHold = function(R,c){
   if(R.phase!='idle'||!R.board) return false;
+  if(HE.rigcraftOn(R)&&R.rigcraft?.c===c&&R.rigcraft.pin)return false;
   const i=R.held.indexOf(c);
   if(i>=0){R.held.splice(i,1);R.holds++;return true}
   if(R.holds<=0) return false;
@@ -779,14 +956,15 @@ HE.useActive = function(R,tgt){
     case 'respin': if(tgt==null||tgt.c==null) return false; HE.respinCol(R,tgt.c); break;
     case 'shuffle': for(let c=0;c<R.cols;c++) HE.respinCol(R,c); break;
     case 'detonate':{ if(s.e=='steel') return false; const v=Math.max(0,HE.symVal(s));
+      if(HE.SYM[s.k].noRemove)return false;
       R.pendC += 5*v; R.bag=R.bag.filter(b=>b.u!==s.u); R.board[tgt.c][tgt.r]=null; R.stats.destroyed++;
       R.pendEv.push({t:'detonate',c:tgt.c,r:tgt.r,n:5*v,k:s.k}); break;}
     case 'gold': s.e='gild'; break;
     case 'wildify': s.wildT=1; break;
     case 'dupe': {const n=HE.newSym(R,s.k); n.g=s.g; n.e=s.e; R.bag.push(n); break;}
-    case 'transmute':{ const d0=HE.SYM[s.k]; const L=R.unl.sym.filter(k=>HE.SYM[k].r==Math.min(3,d0.r+1));
+    case 'transmute':{ const d0=HE.SYM[s.k]; if(d0.noRemove)return false; const L=R.unl.sym.filter(k=>HE.SYM[k].r==Math.min(3,d0.r+1));
       const k=pick(R,L); if(!k) return false; s.k=k; s.g=0; s.cnt=0; break;}
-    case 'freeze': R.held=[]; for(let c=0;c<R.cols;c++) R.held.push(c); break;
+    case 'freeze': if(HE.rigcraftOn(R)&&R.rigcraft?.pin)HE.rigCancel(R); R.held=[]; for(let c=0;c<R.cols;c++) R.held.push(c); break;
     case 'lasso':{ const L=R.rest.filter(b=>!b.temp).sort((p,q)=>HE.symVal(q)-HE.symVal(p)); if(!L[0]||s.temp) return false;
       const b=L[0]; R.rest=R.rest.filter(q=>q!==b); R.rest.push(s); R.board[tgt.c][tgt.r]=b; break;}
     case 'coinflip': R.flip=1; break;
@@ -848,6 +1026,7 @@ HE.score = function(R){
   const posOf=s=>{for(let c=0;c<C;c++)for(let r=0;r<Rw;r++)if(B[c][r]===s)return{c,r};return{}};
   const x = {R,
     get c(){return cur.c}, get r(){return cur.r}, get sym(){return cur.s},
+    relicOn:flag,
     rand:()=>HE.rand(R),
     chance:p=>{if(devil)return true;if(chaos)p=Math.min(1,p*2);const a=HE.rand(R)<p;return loaded?(a||HE.rand(R)<p):a},
     roll:n=>{const a=1+Math.floor(HE.rand(R)*n);return loaded?Math.max(a,1+Math.floor(HE.rand(R)*n)):a},
@@ -862,7 +1041,7 @@ HE.score = function(R){
     xmult:(f,lab)=>{if(f==1)return;st.M*=f;ev.push(Object.assign({t:'xmult',n:f,M:st.M,lab},src()))},
     grow:(s,n)=>{n*=growx;s.g+=n;ev.push(Object.assign({t:'grow',n,u:s.u},posOf(s)))},
     destroy:(c,r,how)=>destroy(c,r,how),
-    consume:(c,r)=>{const s=alive(c,r);if(!s||s.e=='steel')return 0;const v=HE.symVal(s);
+    consume:(c,r)=>{const s=alive(c,r);if(!s||s.e=='steel'||HE.SYM[s.k].noRemove)return 0;const v=HE.symVal(s);
       ev.push({t:'eat',c,r,fc:cur?cur.c:null,fr:cur?cur.r:null});destroy(c,r,'eat');R.stats.eaten++;
       eatFns.forEach(o=>o.def.eat(R,o.rel));return v},
     explode:(c,r,targets,mul)=>{const q=[{c,r,targets,mul}];let guard=0;
@@ -880,13 +1059,14 @@ HE.score = function(R){
     unlocked:k=>R.unl.sym.includes(k)};
   function destroy(c,r,how){
     const s=alive(c,r); if(!s||s.e=='steel') return false;
-    const d=HE.SYM[s.k], perm=how!='blast'||blastPerm(s);
+    const d=HE.SYM[s.k]; if(d.noRemove&&how!=='blast')return false;
+    const perm=!d.noRemove&&(how!='blast'||blastPerm(s));
     s.dead=1; if(!perm)s.blasted=1;
-    if(!s.temp){if(perm)R.bag=R.bag.filter(b=>b.u!==s.u);R.stats.destroyed++} st.dSpin++;
-    if(how!='eat') ev.push({t:'destroy',c,r,k:s.k,tmp:perm?0:1});
+    if(!s.temp){if(perm){R.bag=R.bag.filter(b=>b.u!==s.u);R.stats.destroyed++}else R.stats.temporaryBlasts=(R.stats.temporaryBlasts||0)+1} st.dSpin++;
+    if(how!='eat') ev.push({t:'destroy',c,r,k:s.k,tmp:(perm&&!s.temp)?0:1});
     const prev=cur;
     if(d.die){cur={c,r,s,coins:0,depth:prev?prev.depth:0};d.die(x,s,c,r);if(cur.coins)x.bonusC(c,r,cur.coins);cur=prev}
-    dieFns.forEach(o=>o.def.die(x,s,c,r,perm));
+    dieFns.forEach(o=>o.def.die(x,s,c,r,perm&&!s.temp));
     return true;
   }
   // a blast only removes a symbol for good if it's Junk, Cursed, or meant to break open (Piggy, Geode, Grapes)
@@ -925,11 +1105,27 @@ HE.score = function(R){
   for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=alive(c,r);if(!s)continue;const d=HE.SYM[s.k];
     if(d.cd&&s.cnt>=d.cd){s.cnt=0;cur={c,r,s,coins:0,depth:0};ev.push({t:'trig',c,r,depth:0,cd:1});d.cdFx(x,c,r);cur=null}}
   // 2) symbols, reel by reel
+
+  const rig=HE.rigcraftOn(R)&&R.rigcraft, fuse=rig&&rig.kind==='fuse'&&rig.armed;
+  let firedCell=-1;
+  if(fuse){
+    const c=rig.c,r=B[c]?.findIndex(s=>s?.u===fuse.u);
+    rig.armed=null;
+    if(r>=0&&rig.firedShift!==R.shift&&alive(c,r)&&HE.SYM[alive(c,r).k].boom){
+      rig.firedShift=R.shift;firedCell=c*Rw+r;trig(c,r,0);
+    }
+  }
   const overtime=Math.min(3,(flag('overtime')&&R.firstSpin?1:0)+(mevK=='power'?mevP:0)+(chip=='overdrive'?1:0)+(R.overclock?1:0));
-  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){trig(c,r,0);for(let k=0;k<overtime;k++)if(alive(c,r)){cur={c,r,s:alive(c,r),coins:0,depth:0};x.retrig(c,r);cur=null}}
+  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){if(c*Rw+r!==firedCell)trig(c,r,0);for(let k=0;k<overtime;k++)if(alive(c,r)){cur={c,r,s:alive(c,r),coins:0,depth:0};x.retrig(c,r);cur=null}}
+if(soloAuditor(R)){
+      const c=HE.auditCol(R),limit=HE.auditLimit(R);
+      const paid=ev.reduce((sum,e)=>sum+((e.t==='sym'||e.t==='coin')&&e.c===c?Math.max(0,e.n||0):0),0);
+      const fine=Math.max(0,paid-limit);
+      if(fine){st.C-=fine;ev.push({t:'boss',c,r:Math.floor(Rw/2),n:-fine,C:st.C,lab:'REEL '+(c+1)+' CAP'})}
+    }
   // boss: the auditor skips your best symbol
   const audit=R.vsAudit;R.vsAudit=0;
-  if(R.boss=='auditor'||R.boss=='house'||audit){let best=null;for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s&&s._paid>0&&(!best||s._paid>best.n))best={c,r,n:s._paid}}
+  if((R.boss=='auditor'&&!soloAuditor(R))||R.boss=='house'||audit){let best=null;for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s&&s._paid>0&&(!best||s._paid>best.n))best={c,r,n:s._paid}}
     if(best){st.C-=best.n;ev.push({t:'boss',c:best.c,r:best.r,n:-best.n,C:st.C,lab:'AUDITED'})}}
   // 3) patterns
   const pats=HE.findPatterns(R); let jackpot=false;
@@ -952,7 +1148,7 @@ HE.score = function(R){
   // 4) relics, in bar order
   cur=null;
   R.relics.forEach((rel,i)=>{if(i===R.disabled)return;let d=HE.REL[rel.k],r2=rel;
-    if(d.copy){const nx=R.relics[i+1];if(!nx||HE.REL[nx.k].copy)return;d=HE.REL[nx.k];r2=nx}
+    if(d.copy){const nx=R.relics[i+1];if(!nx||i+1===R.disabled||HE.REL[nx.k].copy)return;d=HE.REL[nx.k];r2={...nx}}
     if(!d.score)return;relSrc=i;ev.push({t:'relic',i});d.score(x,r2);relSrc=-1});
   relSrc=-1;
   // 4b) pacts, events and wagers
@@ -991,6 +1187,7 @@ HE.score = function(R){
   ev.push({t:'payout',C:st.C,M:st.M,pay});
   // cleanup + bookkeeping
   for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s){delete s._paid;delete s.wildT;if(s.dead){B[c][r]=null;if(s.blasted){delete s.dead;delete s.blasted}}}}
+  R.shiftBest=Math.max(R.shiftBest||0,pay);
   R.money+=pay; R.earn+=pay; R.stats.earned+=pay; R.stats.spins++; R.stats.best=Math.max(R.stats.best,pay); R.stats.bestM=Math.max(R.stats.bestM,st.M);
   R.stats.maxRetrig=Math.max(R.stats.maxRetrig,st.retrigs);
   const info={pats:pats.length,retrigs:st.retrigs,M:st.M,C:st.C};
@@ -1005,7 +1202,7 @@ HE.rollRarity = (R,table) => {const ci=Math.min(2,Math.floor(R.shift/3));let w=t
   if(HE.relHas(R,'pickLuck')&&table===HE.T.pickOdds) w=table[Math.min(2,ci+1)].map((v,i)=>i==3?v+3:v);let r=pickW(R,w);
   if(HE.pact(R,'serpent')&&table===HE.T.pickOdds&&HE.rand(R)<.5) r=Math.min(3,r+2);return r};
 HE.pickChoices = function(R){
-  return R.choices=HE.stream(R,'p'+R.shift+'.'+R.spin+'.'+(R.pickRoll||0),()=>{const out=[]; let guard=0;
+  return R.choices=HE.stream(R,'p'+R.shift+'.'+R.spin+'.'+(R.pickRoll||0),()=>{const focus=HE.rigFocusedPick(R);const out=focus?[focus]:[]; let guard=0;
   while(out.length<3&&guard++<50){let r=HE.rollRarity(R,HE.T.pickOdds);let L=R.unl.sym.filter(k=>HE.SYM[k].r==r&&!out.includes(k));
     while(!L.length&&r>0){r--;L=R.unl.sym.filter(k=>HE.SYM[k].r==r&&!out.includes(k))}
     const k=pickTagFair(R,L);if(k)out.push(k)}
@@ -1026,6 +1223,10 @@ HE.payRent = function(R,bail){
   if(R.phase!='rent') return null;
   const I=HE.rentInfo(R), rent=I.rent, wasBoss=!!R.boss;
   let bailed=false, net=false;
+  R.shiftLedger=R.shiftLedger||[];
+  const portion=R.earn>0?(R.shiftBest||0)/R.earn:0;
+  R.stats.largestShiftShare=Math.max(R.stats.largestShiftShare||0,portion);
+  R.shiftLedger.push({shift:R.shift,rent,earned:R.earn,peak:R.shiftBest||0,boss:R.boss,credit:R.credit});
   if(I.short>0&&HE.relHas(R,'safetynet')){const i=R.relics.findIndex(r=>HE.REL[r.k].safetynet);R.relics.splice(i,1);net=true}
   else if(I.short>0){
     if(!(bail&&I.canBail&&I.afford)){R.phase='over';return {bust:true,rent,short:I.short}}
@@ -1066,6 +1267,7 @@ HE.doors = function(R){
 };
 HE.enterDoor = function(R,d){
   if(R.phase!='doors') return false;
+  if(HE.routePending(R))return false;
   R.door=d;
   if(d=='shop'){HE.makeShop(R);R.phase='shop'}
   if(d=='alley'){R.event=HE.stream(R,'e'+R.shift,()=>pick(R,Object.keys(HE.EVENTS).filter(k=>!HE.EVENTS[k].cond||HE.EVENTS[k].cond(R))));R.phase='event'}
@@ -1086,7 +1288,7 @@ HE.vaultTake = function(R){
 };
 
 /* ---------- shop ---------- */
-HE.unit = R => HE.rentAt(R,R.shift);
+HE.unit = R => baseRentAt(R,R.shift);
 HE.randRelic = (R,r) => {const L=R.unl.rel.filter(k=>HE.REL[k].r==r&&(R.vs||!R.relics.some(x=>x.k==k)));return pick(R,L)};
 HE.makeShop = function(R,gen){
   gen=gen||0;
@@ -1098,6 +1300,7 @@ HE.makeShop = function(R,gen){
   if(R.vs){const sk=Object.keys(HE.FORT).filter(k=>HE.FORT[k].vs);forts.push({k:pick(R,sk),p:nice(U*HE.T.fortPrice*.8*pm)})}
   if(HE.CHIP){const ck=shuffle(R,Object.keys(HE.CHIP));for(let i=0;i<2;i++)chips.push({k:ck[i],p:nice(U*.18*pm)})}
   const ak=Object.keys(HE.ACT).filter(k=>!R.active||k!=R.active.k);const acts=[{k:pick(R,ak),p:nice(U*.3*pm)}];
+  HE.rigShopOffer(R,syms,U,pm);
   R.shop={syms,rels,forts,chips,acts,rerolls:gen};
   return R.shop;});
 };
@@ -1115,6 +1318,7 @@ HE.buy = function(R,kind,i){
   if(kind=='forts'&&R.forts.length>=HE.fslots(R)) return 'full';
   if(kind=='chips'&&R.chips.length>=HE.cslots(R)) return 'full';
   R.money-=it.p; it.sold=1; R.stats.bought++;
+  if(kind==='syms'&&it.focus&&R.rigcraft)R.rigcraft.shopBought=R.shift;
   if(kind=='syms') R.bag.push(HE.newSym(R,it.k));
   if(kind=='rels') R.relics.push({k:it.k});
   if(kind=='forts') R.forts.push(it.k);
@@ -1278,7 +1482,7 @@ S('wheel','Prize Wheel','🎡',['Chaos'],0,2,'Spins for one of: ×3 Mult, +5 Mul
   x=>{const r=Math.floor(x.rand()*4);if(r==0)x.xmult(3,'WHEEL');else if(r==1)x.mult(5,'WHEEL');else x.addC(r==2?20:-15)});
 S('gift','Gift Box','🎁',['Chaos'],0,1,'Opens when it scores: becomes a random Uncommon or Rare symbol for good.',
   x=>{const L=x.R.unl.sym.filter(k=>HE.SYM[k].r>=1&&HE.SYM[k].r<=2&&k!='gift');const k=pickOf(x,L);if(k)x.transform(x.c,x.r,k)});
-S('volcano','Volcano','🌋',['Chaos'],0,3,'Erupts: <b>blasts</b> every adjacent symbol off the board for this spin, gains 4× their value and +1 Mult for each. Junk and Cursed are blown away for good.',
+S('volcano','Volcano','🌋',['Chaos'],0,3,'Erupts: <b>blasts</b> every adjacent symbol off the board for this spin, gains 4× their value and +1 Mult for each. Junk and Cursed except Debt are blown away for good.',
   x=>{let n=0;for(const a of x.adj()){const v=Math.max(0,x.val(a.s));if(x.destroy(a.c,a.r,'blast')){x.addC(4*v);n++}}if(n)x.mult(n,'ERUPTION')},{boom:1});
 S('lightning','Lightning','⚡',['Chaos','Cosmic'],2,2,'<b>Retriggers</b> 3 random symbols. 20% chance it then <b>destroys</b> itself.',
   x=>{for(let i=0;i<3;i++){const t=pickOf(x,x.all().filter(a=>a.s!==x.sym&&a.s.k!='lightning'));if(t)x.retrig(t.c,t.r)}if(x.rand()<.2)x.destroy(x.c,x.r)});
@@ -1294,7 +1498,7 @@ S('atm','ATM','🏧',['Coin'],0,2,'Pays 2% of your savings (up to a seventh of t
 // Cursed
 S('voodoo','Voodoo Doll','🪆',['Cursed'],-2,1,'Curses an adjacent symbol (Cursed: −3 coins, counts as Cursed). With Bad Omen, that\'s a gift.',
   x=>{const t=pickOf(x,x.adj().filter(a=>!a.s.e&&!a.s.temp));if(t)x.enhance(t.c,t.r,'cursed')});
-S('coffin','Coffin','⚰️',['Cursed'],0,2,'+3 coins for each symbol <b>destroyed</b> this spin. +1 Mult for every 10 destroyed this run.',
+S('coffin','Coffin','⚰️',['Cursed'],0,2,'+3 coins for each symbol removed from the board by a scoring effect this spin. +1 Mult for every 10 permanently destroyed this run.',
   x=>{x.addC(3*x.spinDestroyed());x.mult(Math.floor(x.R.stats.destroyed/10))});
 
 /* ---------------- new relics ---------------- */
@@ -1403,7 +1607,7 @@ HE.ACH.push(
   {k:'allin',  n:'All In',              d:'Win an All In or Long Shot chip.',        un:['sym','eightball']});
 })();
 // Dice Cup: dice roll 1-20
-(function(){const HE=globalThis.HE;HE.SYM.die.fx=x=>x.addC(x.roll(x.R.relics.some(r=>r.k=='dicecup')?20:6));HE.SYM.die.d='Scores 1 to 6 coins (1 to 20 with a Dice Cup).'})();
+(function(){const HE=globalThis.HE;HE.SYM.die.fx=x=>x.addC(x.roll(x.relicOn('dicecup')?20:6));HE.SYM.die.d='Scores 1 to 6 coins (1 to 20 with a Dice Cup).'})();
 
 /* HOUSE EDGE — canvas renderer: room, cabinet, reels, tiles, heat, particles, coin tray */
 (function(){
@@ -1779,6 +1983,9 @@ function drawGrid(ctx){
     const wg=ctx.createLinearGradient(0,L.gy,0,L.gy+L.gh);wg.addColorStop(0,'#160b18');wg.addColorStop(.5,'#22112a');wg.addColorStop(1,'#160b18');
     ctx.fillStyle=wg;rr(ctx,x0-3,L.gy-3,L.cs+6,L.gh+6,10);ctx.fill();
     if(R&&R.held&&R.held.includes(c)&&!G.reel){ctx.strokeStyle='#7ff0ff';ctx.lineWidth=2.5;ctx.setLineDash([6,5]);rr(ctx,x0-5,L.gy-5,L.cs+10,L.gh+10,12);ctx.stroke();ctx.setLineDash([])}
+    if(R&&(R.phase==='idle'||R.phase==='decide'||R.phase==='scoring')&&HE.auditCol(R)===c){
+      ctx.strokeStyle='#ff8fa6';ctx.lineWidth=3;rr(ctx,x0-3,L.gy-3,L.cs+6,L.gh+6,10);ctx.stroke();
+    }
     ctx.save();rr(ctx,x0-3,L.gy-3,L.cs+6,L.gh+6,10);ctx.clip();
     if(col&&!col.done){ // spinning strip
       const R2=G.reel, spd=(L.cs+L.gap)*(26+(col.stop-R2.t<.5?-12:0)), off=(R2.t*spd)%((L.cs+L.gap));
@@ -1968,7 +2175,7 @@ A.tick=dt=>{A.beat*=Math.exp(-dt*7);while(BQ.length&&A.ready&&BQ[0].t<=A.ctx.cur
 (function(){
 const HE=globalThis.HE, G=HE.G, A=HE.Audio, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const UI=HE.UI={busy:false,speed:1,musicFloor:0,targeting:null};
-const META_KEY='house-edge-meta', RUN_KEY='house-edge-run';
+const META_KEY='house-edge-buildcraft-meta', RUN_KEY='house-edge-buildcraft-run';
 const fmt=HE.fmt, $m=n=>'$'+fmt(n), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 let R=null;
@@ -2002,7 +2209,7 @@ function tipFor(kind,k,inst){
   if(kind=='pact'){const d=HE.PACT[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:#ff6b86">Pact · can't be sold</div><div class=tipd style="margin-top:6px">${d.d}</div><div class=tipd style="margin-top:6px;color:#ff8fa6"><b>The price:</b> ${d.cost}</div>`}
   if(kind=='chip'){const d=HE.CHIP[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:var(--gold)">Chip · one wager</div><div class=tipd style="margin-top:6px">${d.d}</div><div class=tt style="margin-top:6px">Click it between spins to put it on the table for your next spin.</div>`}
   if(kind=='mev'){const d=HE.MEV[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:${d.good?'#7dffb2':'#ff6b86'}">Machine Event · ${d.good?'lucky':'unlucky'}</div><div class=tipd style="margin-top:6px">${d.d}</div>`}
-  if(kind=='boss'){const d=HE.BOSS[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tipd style="margin-top:6px">${d.d}</div>`}
+  if(kind=='boss'){const d=HE.BOSS[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tipd style="margin-top:6px">${HE.bossRule(R,k)}</div>`}
   return '';
 }
 const patHelp={line3:'3 in a row horizontally, sharing a tag.',line4:'4 in a row horizontally, sharing a tag.',line5:'5 in a row: the whole reel set. Big money.',col:'A full column sharing a tag.',diag:'A diagonal across every row sharing a tag.',vee:'A V shape across 5 reels sharing a tag.',corner:'All four corners share a tag.',check:'Every other square (checkerboard) shares a tag.',full:'The entire board shares a tag. Multiplies Mult!'};
@@ -2073,6 +2280,7 @@ UI.onLayout=L=>{
 let moneyShown=0;
 function renderHUD(){
   if(!R) return;
+  renderRig();
   $('#table-toggle').textContent=R.vs?'Rival / table':'Paytable';
   const rent=HE.rent(R);
   $('#casinolbl').textContent=R.endless?`Endless · Casino ${ROMAN[Math.floor(R.shift/3)]||Math.floor(R.shift/3)+1}`:`Casino ${ROMAN[Math.floor(R.shift/3)]} of III`;
@@ -2085,6 +2293,18 @@ function renderHUD(){
   const rn=$('#rentnote');
   if(between){rn.textContent=`Earn it in ${boss=='slowclock'?5:HE.T.spins} spins${R.credit?' · '+$m(R.credit)+' covered':''}`;rn.className=''}
   else if(need<=0){rn.textContent=`Tonight ${$m(R.earn+R.credit)} · Covered ✓`;rn.className='ok'}else{rn.textContent=`Tonight ${$m(R.earn+R.credit)} · need ${$m(need)} · ${left} spin${left==1?'':'s'}`;rn.className=left<=2?'bad':''}
+const rule=$('#rule-status'), ruleTxt=$('#rule-copy'), moveCap=$('#audit-move');
+    const playing=R.phase==='idle'||R.phase==='decide'||R.phase==='scoring';
+    const cap=playing?HE.auditCol(R):-1, seal=playing?HE.stakeRule(R):-1;
+    const ruleText=[cap>=0?'Reel '+(cap+1)+' · '+HE.auditLimit(R)+' Coin cap':'',seal>=0?'Reel '+(seal+1)+' · House Seal':''].filter(Boolean).join(' / ');
+    if(ruleTxt.textContent!==ruleText)ruleTxt.textContent=ruleText;
+    rule.hidden=!ruleText;
+    $('#pips').hidden=!!ruleText;
+    moveCap.hidden=cap<0||R.phase!=='decide'||UI.busy;
+    moveCap.disabled=!HE.canMoveAudit(R);
+    const btnText=R.auditMoved?'Cap moved':'Move cap · 1 Nudge';
+    if(moveCap.textContent!==btnText)moveCap.textContent=btnText;
+    moveCap.setAttribute('aria-label',btnText+(cap>=0?' (to reel '+((cap+1)%R.cols+1)+')':''));
   // relic bar
   const slots=HE.slots(R);let h='';
   for(let i=0;i<slots;i++){const rel=R.relics[i];
@@ -2155,7 +2375,7 @@ UI.onReelsDone=()=>{
   const pats=HE.findPatterns(R);if(pats.some(p=>p.k=='line5')){G.flashScreen('#fff3c4',.35);G.bump(.4)}
   renderHUD();
   const act=R.active&&R.active.ch>=HE.ACT[R.active.k].ch&&HE.ACT[R.active.k].when=='decide';
-  if(M.set.autopay||(!R.nudges&&!act)) setTimeout(()=>{if(R&&R.phase=='decide'&&!UI.busy)UI.payout()},260/UI.speed);
+  if(M.set.autopay||(!R.nudges&&!act&&!HE.rigTargetOptions(R).length)) setTimeout(()=>{if(R&&R.phase=='decide'&&!UI.busy)UI.payout()},260/UI.speed);
 };
 
 /* ---------- scoring playback: engine events -> juice ---------- */
@@ -2273,11 +2493,11 @@ function openPick(){
   if(!R||R.phase!='pick')return;
   const ch=R.choices||HE.pickChoices(R);
   openModal(`<h2>Add a Symbol</h2><p class=sub>It goes into your Bag (${R.bag.length} symbols) and can show up on any spin.</p>
-   <div class=cards>${ch.map(k=>symCard(k,`data-pk="${k}"`)+'</div>').join('')}</div>
+   <div class=cards>${ch.map(k=>symCard(k,`data-pk="${k}"`)+(R.rigcraft?.offerShift===R.shift&&R.rigcraft.offerSpin===R.spin&&R.rigcraft.offer===k?'<div class=rig-label>Draft Focus</div>':'')+'</div>').join('')}</div>
    <div class=row><button class="btn" id=skipb>Skip (+1 Reroll)</button><button class="btn" id=rerb ${R.rerolls?'':'disabled'}>Reroll (${R.rerolls})</button></div>`,b=>{
     b.querySelectorAll('[data-pk]').forEach(el=>el.onclick=()=>{A.play('buy');const r=HE.takePick(R,el.dataset.pk);closeModal();after(r)});
     b.querySelector('#skipb').onclick=()=>{A.play('click');const r=HE.skipPick(R);closeModal();after(r)};
-    b.querySelector('#rerb').onclick=()=>{A.play('dice');HE.rerollPick(R);openPick()};
+    b.querySelector('#rerb').onclick=()=>{A.play('dice');HE.rerollPick(R);if(HE.rigcraftOn(R)&&R.rigcraft)saveRun();openPick()};
   });
   function after(r){saveRun();renderHUD();if(r=='rent')setTimeout(openRent,200)}
 }
@@ -2332,14 +2552,92 @@ function openBossReward(){
   });
 }
 
+
+/* Keep workshop and reel device controls in the cabinet's existing modal/panel. */
+function openRigWorkshop(){
+  const counts={};
+  for(const s of R.bag)for(const tag of HE.SYM[s.k].tags)counts[tag]=(counts[tag]||0)+1;
+  const tags=HE.rigFocuses(R).sort((a,b)=>(counts[b]||0)-(counts[a]||0));
+  if(!tags.length)return false;
+  openModal('<div class="lbl" style="color:var(--gold)">First Intermission</div><h2>The Rigging Bench</h2><p class="sub">Pick a specialty for this run and fit one device to your cabinet.</p>'+
+    '<div class="rig-form"><label class="rig-field"><span class="lbl">Draft focus</span><select id="rig-focus">'+
+    tags.map(t=>'<option>'+t+' ('+(counts[t]||0)+' in bag)</option>').join('')+
+    '</select><small>One matching slot in the first draft of each shift, plus one discounted Shop offer.</small></label>'+
+    '<label class="rig-field"><span class="lbl">Install on</span><select id="rig-reel">'+
+    Array.from({length:R.cols},(_,c)=>'<option value="'+c+'">Reel '+(c+1)+'</option>').join('')+
+    '</select><small>Choose any reel. The device stays on that reel for this run.</small></label></div>'+
+    '<fieldset class="rig-fieldset"><legend class="lbl">Cabinet device · one mount</legend><div class="cards">'+
+    Object.entries(HE.RIGS).map(([k,d])=>'<label class="card rig-option"><input type="radio" name="rig-kind" value="'+k+'" '+(k==='guide'?'checked':'')+'><span class="em">'+d.icon+'</span><span class="nm">'+d.name+'</span><span class="desc">'+d.desc+'</span></label>').join('')+
+    '</div></fieldset><div class="row"><button class="btn go" id="rig-install">Fit the rig</button></div>',b=>{
+      b.querySelector('#rig-install').onclick=()=>{
+        const focus=tags[b.querySelector('#rig-focus').selectedIndex], k=b.querySelector('[name=rig-kind]:checked')?.value;
+        if(!HE.rigSet(R,focus,k,+b.querySelector('#rig-reel').value))return;
+        A.play('open');saveRun();openDoors();
+      };
+    });
+  return true;
+}
+function renderRig(){
+  const hub=$('#rig-hub'), q=HE.rigcraftOn(R)&&R.rigcraft;
+  hub.hidden=!q;
+  if(!q)return;
+  const d=HE.RIGS[q.kind];
+  const ready=HE.rigTargetOptions(R).length>0;
+  const canCancel=(q.pin&&R.phase==='idle')||(q.armed&&R.phase==='decide');
+  const status=q.kind==='guide'?'Inspect a nudge on this reel.':
+    q.kind==='brake'?(q.pin?'Cell '+(q.pin.r+1)+' pinned.':'Pin one cell between spins.'):
+    q.firedShift===R.shift?'Spent this shift.':q.armed?'Blast armed.':'Arm a landed blast after Spin.';
+  hub.querySelector('.rig-name').textContent=d.icon+' '+d.name+' · Reel '+(q.c+1);
+  hub.querySelector('.rig-note').textContent=q.focus+' focus · '+status;
+  const b=hub.querySelector('#rig-action');
+  b.hidden=q.kind==='guide';b.textContent=canCancel?(q.pin?'Review pin':'Review fuse'):(q.kind==='brake'?'Choose a pin':'Arm a blast');
+  b.disabled=UI.busy||(!ready&&!canCancel);
+}
+function openRigAction(){
+  const q=R&&R.rigcraft;
+  if(!q||UI.busy)return;
+  const existing=R.phase==='idle'?q.pin:R.phase==='decide'?q.armed:null, opts=HE.rigTargetOptions(R);
+  if(!existing&&!opts.length)return;
+  const d=HE.RIGS[q.kind];
+  openModal('<h2>'+d.icon+' '+d.name+' · Reel '+(q.c+1)+'</h2><p class="sub">'+d.desc+'</p><div class="row rig-targets">'+
+    (existing?'<button class="btn" id="rig-clear">'+(q.kind==='brake'?'Release pin · refund Hold':'Disarm fuse')+'</button>':
+      opts.map(({s,r})=>'<button class="btn" data-rig-row="'+r+'">'+HE.SYM[s.k].e+' '+HE.SYM[s.k].n+' · Row '+(r+1)+'</button>').join(''))+
+    '</div><div class="row"><button class="btn go" id="rig-return">Back to machine</button></div>',b=>{
+      b.querySelector('#rig-return').onclick=closeModal;
+      const clear=b.querySelector('#rig-clear');
+      if(clear)clear.onclick=()=>{HE.rigCancel(R);saveRun();closeModal()};
+      b.querySelectorAll('[data-rig-row]').forEach(el=>el.onclick=()=>{if(HE.rigTarget(R,+el.dataset.rigRow)){A.play('click');saveRun();closeModal()}});
+    });
+}
+
 /* ---------- doors ---------- */
 const DOORS={shop:{e:'🛒',n:'The Shop',d:'Relics, symbols, fortunes, and symbol removal.'},alley:{e:'🌙',n:'Back Alley',d:'Something strange is waiting. Could be good. Could be very bad.'},
   vault:{e:'🔒',n:'The Vault',d:'A free relic. But the next shift\'s rent is 50% higher.'},crossroads:{e:'🕯️',n:'The Crossroads',d:'A stranger with a contract. Sign a Pact: huge power, permanent price.'},chapel:{e:'⛪',n:'The Chapel',d:'Cleanse your Bag: remove up to 2 symbols for free.'}};
+function bossBrief(k,title){
+      if(!k)return '';
+      const b=HE.BOSS[k];
+      return `<div class=route-notice><b>${title} · ${b.e} ${b.n}</b><p>${HE.bossRule(R,k)}</p><p>${HE.bossTips(R,k).map((tip,i)=>'<b>'+(i+1)+'.</b> '+tip).join(' &nbsp; ')}</p></div>`;
+    }
+    function openRoute(){
+      A.play('door');
+      const boss=HE.bossAt(R,R.shift+1);
+      const cards=Object.entries(HE.ROUTE).map(([k,r])=>
+        `<button type=button data-route="${k}"><strong>${r.e} ${r.n}</strong><small>${r.d}</small><small>Shift 2: ${$m(HE.rentAt(R,R.shift,r))} · Shift 3: ${$m(HE.rentAt(R,R.shift+1,r))}</small></button>`).join('');
+      openModal(`<h2>Pick a Two-Shift Route</h2><p class=sub>Your deal lasts through the boss. Then choose a room as usual. Vaults and Pacts can change these rent quotes.</p>
+        ${bossBrief(boss,'BOSS IN ONE SHIFT')}
+        <div class=route-cards>${cards}</div>`,b=>{
+        b.querySelectorAll('[data-route]').forEach(el=>el.onclick=()=>{if(!HE.chooseRoute(R,el.dataset.route))return;A.play('open');saveRun();openDoors()});
+      });
+    }
 function openDoors(){
+  if(HE.rigcraftOn(R)&&R.shift>=1&&!R.rigcraft&&openRigWorkshop())return;
+  if(HE.routePending(R)){openRoute();return}
+  const route=HE.routeFor(R,R.shift);
   const D=HE.doors(R);const boss=HE.isBossShift(R.shift)?(R.bosses[Math.floor(R.shift/3)]||null):null;
   A.play('door');
   openModal(`<h2>Choose a Door</h2><p class=sub>Next: ${R.endless?'Endless':'Casino '+ROMAN[Math.floor(R.shift/3)]}, Shift ${R.shift%3+1} · Rent ${$m(HE.rentAt(R,R.shift))}</p>
-   ${boss?`<p style="color:#ff8fa6;font-weight:700;margin-top:-8px">⚠ HIGH ROLLER SHIFT NEXT: ${HE.BOSS[boss]?HE.BOSS[boss].e+' '+HE.BOSS[boss].n+' — '+HE.BOSS[boss].d:'A mystery boss'}</p>`:''}
+   ${route?'<p class=sub>On the <b class=gold>'+route.n+'</b> route through the boss. '+route.d+'</p>':''}
+   ${bossBrief(boss,'HIGH ROLLER SHIFT NEXT')|| (HE.soloRules(R)?bossBrief(HE.bossAt(R,R.shift+1),'BOSS IN ONE SHIFT'):'')}
    <div class=cards>${D.map(k=>`<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':k=='crossroads'?'#ff3a5a':'#b17dff'}" data-door="${k}"><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=desc>${DOORS[k].d}</div></div>`).join('')}</div>`,b=>{
     b.querySelectorAll('[data-door]').forEach(el=>el.onclick=()=>{A.play('open');HE.enterDoor(R,el.dataset.door);saveRun();openRoom()});
   });
@@ -2358,7 +2656,7 @@ function openCrossroads(){
 }
 function leave(){if(HE.VS&&HE.VS.active&&!HE.VS.shiftReady(R)){HE.VS.waitBoss(leave);return}HE.leaveRoom(R);(R.shiftNews||[]).forEach((t,i)=>setTimeout(()=>toast(t,'#ffd75e'),300+i*500));closeModal();syncDisp();G.layout();renderHUD();saveRun();if(R.boss)bossIntro()}
 function bossIntro(){A.play('boss');G.flashScreen('#ff2a40',.3);
-  openModal(`<div style="font-size:84px">${HE.BOSS[R.boss].e}</div><h2 style="color:#ff8fa6">${HE.BOSS[R.boss].n}</h2><p class=evtext>${HE.BOSS[R.boss].d}</p>${R.bossBy&&R.bosses[Math.floor(R.shift/3)]==R.boss?`<p style="color:#ff8fa6;font-weight:700">Hand-picked for you by ${R.bossBy}.</p>`:''}<p class=sub>Survive this High Roller shift to claim a boss reward.</p><button class="btn go big" id=bb data-def>Bring it on</button>`,b=>{b.querySelector('#bb').onclick=closeModal})}
+  openModal(`<div style="font-size:84px">${HE.BOSS[R.boss].e}</div><h2 style="color:#ff8fa6">${HE.BOSS[R.boss].n}</h2>${bossBrief(R.boss,'RULE & COUNTERS')}${R.bossBy&&R.bosses[Math.floor(R.shift/3)]==R.boss?`<p style="color:#ff8fa6;font-weight:700">Hand-picked for you by ${R.bossBy}.</p>`:''}<p class=sub>Survive this High Roller shift to claim a boss reward.</p><button class="btn go big" id=bb data-def>Bring it on</button>`,b=>{b.querySelector('#bb').onclick=closeModal})}
 
 /* ---------- shop ---------- */
 function openShop(){
@@ -2367,7 +2665,7 @@ function openShop(){
   const cl=(it,kind,i)=>it.sold||tk(kind,i)?'sold':'';
   openModal(`<h2>The Shop</h2><p class=sub>Savings <b class=gold>${$m(R.money)}</b> · Next rent ${$m(HE.rent(R))}, earned during the Shift</p>
    <div class="cards shop">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${pr(it.p,'chips',i)}</div>`).join('')}</div>
-   <div class="cards shop">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+pr(it.p,'syms',i)+'</div>').join('')}</div>
+   <div class="cards shop">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+(it.focus?'<div class=rig-label>Focus · 20% off</div>':'')+pr(it.p,'syms',i)+'</div>').join('')}</div>
    <div class=row><button class=btn id=rmv ${R.money<HE.removePrice(R)?'disabled':''}>✂️ Remove a symbol · ${$m(HE.removePrice(R))}</button><button class=btn id=rrl ${R.money<HE.rerollPrice(R)?'disabled':''}>🔄 Reroll shop · ${$m(HE.rerollPrice(R))}</button><button class="btn go" id=lv data-def>Leave the Shop ▸</button></div>
    ${R.relics.length?`<div class=row style="margin-top:12px"><span class=lbl style="display:inline">Sell</span>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}" data-tip="rel:${rel.k}:${i}">${HE.REL[rel.k].e} ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`:''}`,b=>{
     b.querySelectorAll('[data-buy]').forEach(el=>el.onclick=()=>{const [kind,i]=el.dataset.buy.split(':');const key=HE.takenKey(R,kind,+i);const r=HE.buy(R,kind,+i);
@@ -2390,7 +2688,7 @@ function openEvent(){
 }
 function openVault(){
   const k=R.vaultRel;
-  openModal(`<h2>The Vault</h2><p class=sub>Take the relic, and the House raises next shift's rent to ${$m(Math.round(HE.rentAt(R,R.shift)*1.5))}.</p>
+  openModal(`<h2>The Vault</h2><p class=sub>Take the relic, and the House raises next shift's rent to ${$m(HE.rentAt({...R,rentMul:{...R.rentMul,[R.shift]:1.5}},R.shift))}.</p>
    <div class=cards>${k?relCard(k)+'</div>':'<p>The vault is empty.</p>'}</div><div id=vmsg></div><div class=row><button class="btn go" id=vt ${k?'':'disabled'}>Take it</button><button class=btn id=vl data-def>Walk away</button></div>`,b=>{
     b.querySelector('#vt').onclick=()=>{const r=HE.vaultTake(R);if(r=='full'){b.querySelector('#vmsg').innerHTML=`<p style="color:var(--red)">Relic bar full. Sell one:</p><div class=row>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}">${HE.REL[rel.k].e} Sell ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`;
       b.querySelectorAll('[data-sell]').forEach(s=>s.onclick=()=>{HE.sellRelic(R,+s.dataset.sell);A.play('buy');openVault()});return}A.play('buy');leave()};
@@ -2449,6 +2747,10 @@ function relicPop(i,el){
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#relpop')&&!e.target.closest('.relic'))relpop.hidden=true});
 
 /* ---------- input ---------- */
+$('#audit-move').onclick=()=>{
+      if(UI.busy||!HE.moveAudit(R))return;
+      A.play('tick');renderHUD();saveRun();
+    };
 $('#spinbtn').onclick=()=>{A.init();if(!R)return;if(G.reel){G.slam();return}if(R.phase=='idle')UI.spin();else if(R.phase=='decide')UI.payout();else if(PB)PB.ff=8};
 const panelToggles=[$('#table-toggle'),$('#gear-toggle')];
 function closeSheets(){
@@ -2468,6 +2770,7 @@ for(const button of panelToggles){
 }
 $$('.sheet-close').forEach(b=>b.onclick=closeSheets);
 $('#sheet-shade').onclick=closeSheets;
+$('#rig-action').onclick=openRigAction;
 $('#bagbtn').onclick=openBag;
 $('#speedbtn').onclick=()=>{UI.speed=UI.speed==1?2:UI.speed==2?4:1;M.set.speed=UI.speed;HE.saveMeta();renderHUD()};
 $('#sndbtn').onclick=()=>{A.init();const on=!(A.on&&A.musOn);A.on=on;A.musOn=on;$('#sndbtn').textContent=on?'Sound':'Muted';};
@@ -2495,7 +2798,7 @@ $('#cv').addEventListener('click',e=>{
     return;
   }
   if(c.kind=='nudge'){if(HE.nudge(R,c.c,c.dir)){A.play('tick');A.play('stop',c.c);syncDisp();for(let r=0;r<R.rows;r++)G.cellState(c.c,r).pulse=.6;renderHUD()}}
-  if(c.kind=='hold'){if(HE.toggleHold(R,c.c)){A.play('click');renderHUD()}else{A.play('error');toast('No Holds left this Shift.')}}
+  if(c.kind=='hold'){if(HE.toggleHold(R,c.c)){A.play('click');renderHUD()}else{A.play('error');toast(R.rigcraft?.c===c.c&&R.rigcraft.pin?'Release the Brake pin before holding this whole reel.':'No Holds left this Shift.')}}
 });
 addEventListener('keydown',e=>{
   if(e.repeat||!$('#title').hidden)return;
@@ -2503,6 +2806,7 @@ addEventListener('keydown',e=>{
     if(e.code==='Escape'){e.preventDefault();closeSheets()}
     return;
   }
+  if(!modal.hidden&&e.target?.closest?.('.rig-form,.rig-fieldset,[data-rig-row],[id^=rig-]'))return;
   if(e.code=='Space'||e.code=='Enter'){e.preventDefault();A.init();
     if(!modal.hidden){const d=mbox.querySelector('[data-def]');if(d&&!d.disabled)d.click();return}
     if(!R)return;if(G.reel){G.slam();return}if(R.phase=='idle')UI.spin();else if(R.phase=='decide')UI.payout();else if(PB)PB.ff=8;return}
@@ -2522,9 +2826,9 @@ UI.startRun=function(run){
   else if(R.phase=='scoring'){R.phase='decide'}
   else if(R.phase=='idle'&&R.spin==0&&R.boss)bossIntro();
 };
-UI.newRun=function(mk,stake,daily){
-  const seed=daily?(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})():(Math.random()*2**31)|0;
-  const run=HE.newRun(daily?{unl:HE.allUnlocked()}:M,mk,stake,seed);if(!daily&&M.favor){M.favor=0;HE.saveMeta();setTimeout(()=>toast('🎩 House Favor: you start with a bonus relic!','#ffd75e'),600)}
+UI.newRun=function(mk,stake,daily,options={}){
+  const seed=daily?(()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})():(options.seed??((Math.random()*2**31)|0));
+  const run=HE.newRun(daily?{unl:HE.allUnlocked(),daily:true}:{...M,kit:options.kit,favor:options.seed==null?M.favor:0},mk,stake,seed);if(!daily&&options.seed==null&&M.favor){M.favor=0;HE.saveMeta();setTimeout(()=>toast('🎩 House Favor: you start with a bonus relic!','#ffd75e'),600)}
   run.daily=!!daily;M.runs++;HE.saveMeta();A.init();UI.startRun(run);saveRun();
   setTimeout(()=>{if(HE.run===run)toast(G.L.compact?'Tap Spin to deal. Tap a symbol to inspect it.':'Press <b>Space</b> to spin. Hover anything to learn what it does.')},400);
 };
@@ -2534,13 +2838,22 @@ function endRun(won){
   checkAch(null);HE.saveMeta();clearRun();
   if(won){G.confetti(260);A.fanfare();G.flashScreen('#fff',.5)}
   const st=R.stats;
+  const tags={};R.bag.forEach(q=>HE.SYM[q.k].tags.forEach(t=>{tags[t]=(tags[t]||0)+1}));
+  const leading=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([tag,n])=>tag+' '+n).join(' · ');
+  const results=(R.shiftLedger||[]).map(o=>`<li>Shift ${o.shift+1}: <b>${$m(o.earned)}</b> / ${$m(o.rent)} rent${o.peak?', best spin '+$m(o.peak):''}${o.credit?' · credits '+$m(o.credit):''}</li>`).join('');
   openModal(`<div style="font-size:76px">${won?'🏆':'💸'}</div><h2 style="${won?'':'color:#ff6b86'}">${won?'You Broke the Bank':'BUSTED'}</h2><p class=sub>${won?'The House never saw it coming.':`The Collector takes everything. You made it to ${R.endless?'Endless ':''}Casino ${ROMAN[Math.floor(R.shift/3)]||Math.floor(R.shift/3)+1}, Shift ${R.shift%3+1}.`}</p>
    <div class=statgrid><div><span class=lbl>Shifts cleared</span><b>${st.shiftsCleared}</b></div><div><span class=lbl>Best spin</span><b>${$m(st.best)}</b></div><div><span class=lbl>Best Mult</span><b>×${fmt(st.bestM)}</b></div>
     <div><span class=lbl>Spins</span><b>${st.spins}</b></div><div><span class=lbl>Destroyed</span><b>${st.destroyed}</b></div><div><span class=lbl>Eaten</span><b>${st.eaten}</b></div></div>
+   <section class="deco" style="padding:14px;margin:16px auto;text-align:left">
+    <span class=lbl>Run ledger</span><p>${HE.MACH[R.mk].n} · ${HE.KITS[R.kit]?.n||'Open Draft'} · Seed <b>${R.seed}</b></p>
+    <p>Final bag: ${R.bag.length} symbols${leading?' · '+leading:''}<br>Relics: ${R.relics.map(r=>HE.REL[r.k].e+' '+HE.REL[r.k].n).join(', ')||'None'}</p>
+    <p>Temporary blasts: ${st.temporaryBlasts||0} · Biggest spin’s share of a shift: ${Math.round((st.largestShiftShare||0)*100)}%</p>
+    ${results?'<details><summary>Shift-by-shift earnings</summary><ol>'+results+'</ol></details>':''}</section>
    <p style="font-size:20px">Lucky Tokens earned: <span class=tok>+${tok} 🍀</span></p>${stakeMsg}${R.daily&&HE.VS?HE.VS.duelEnd(R,won):''}
-   <div class=row>${won&&!R.daily?'<button class="btn pink" id=endless>Keep going (Endless)</button>':''}<button class="btn" id=br>The Back Room</button><button class="btn go big" id=again data-def>New Run</button></div>`,b=>{
+   <div class=row>${won&&!R.daily?'<button class="btn pink" id=endless>Keep going (Endless)</button>':''}${R.daily||R.vs?'':'<button class="btn" id=replaySeed>Replay setup</button>'}<button class="btn" id=br>The Back Room</button><button class="btn go big" id=again data-def>New Run</button></div>`,b=>{
     const en=b.querySelector('#endless');if(en)en.onclick=()=>{HE.goEndless(R);closeModal();saveRun();openDoors()};
     b.querySelector('#br').onclick=()=>{closeModal();exitRun();HE.Meta.backroom()};
+    const rp=b.querySelector('#replaySeed');if(rp)rp.onclick=()=>{HE.Meta.replaySetup(R);closeModal();exitRun();HE.Meta.newRunScreen()};
     b.querySelector('#again').onclick=()=>{closeModal();exitRun();HE.Meta.newRunScreen()};
   });
   R.ended=true;
@@ -2568,7 +2881,7 @@ UI.boot=function(){G.init($('#cv'));A.setVol(M.set.sfx,M.set.mus);requestAnimati
 const HE=globalThis.HE, G=HE.G, A=HE.Audio, UI=HE.UI, $=s=>document.querySelector(s);
 const MT=HE.Meta={};const M=HE.meta;const T=$('#title');const fmt=HE.fmt;
 MT.STAKES=[{n:'Penny Slots',d:'The standard game.'},{n:'Nickel Slots',d:'Rent +15%.'},{n:'Dime Slots',d:'Rent +30%. One fewer Nudge per shift.'},
-  {n:'Quarter Slots',d:'Rent +45%. One fewer Nudge. Start with $5 less.'},{n:'Dollar Slots',d:'Rent +60%. One fewer Nudge, $5 less, shop prices +20%.'},{n:'High Limit',d:'Rent +75%, and everything above. Good luck.'}];
+  {n:'Quarter Slots',d:'Rent +45%, one fewer Nudge, start with $5 less. A House Seal puts Junk on a marked reel on the first spin of each shift.'},{n:'Dollar Slots',d:'Rent +60%, one fewer Nudge, start with $5 less, shops +20%. The first spin of each shift has a House Seal.'},{n:'High Limit',d:'Rent +75%, one fewer Nudge, start with $5 less, shops +20%. Both opening spins of each shift have a House Seal.'}];
 const tok=()=>`<span class=tok>${M.tokens} 🍀</span>`;
 function screen(html,bind){T.hidden=false;$('#hud').hidden=true;T.innerHTML=html;if(bind)bind(T)}
 const click=()=>{A.init();A.play('click')};
@@ -2578,7 +2891,7 @@ MT.title=function(){
   UI.exitRun&&UI.exitRun();
   const saved=HE.loadRun();
   screen(`<div class="home-menu">
-    <div class=logo>House Edge <span class=game-version>0.3.0</span></div><div class=tagline>Rig the machine · Beat the house</div>
+    <div class=logo>House Edge <span class=game-version>0.4.0</span></div><div class=tagline>Rig the machine · Beat the house</div>
     <div class=tmenu>
       ${saved?`<button class="btn go big" id=cont>Continue Run · ${HE.MACH[saved.mk].e} Casino ${['I','II','III'][Math.floor(saved.shift/3)]||'∞'} · $${fmt(saved.money)}</button>`:''}
       <button class="btn ${saved?'':'go'} big" id=nr>New Run</button>
@@ -2598,19 +2911,25 @@ MT.title=function(){
 };
 
 /* ---------- new run ---------- */
-let pickM='classic',pickS=0;
+let pickM='classic',pickS=0,pickKit='open',pickSeed='';
+MT.replaySetup=R=>{pickM=R.mk;pickS=R.stake;pickKit=R.kit||'open';pickSeed=String(R.seed)};
 MT.newRunScreen=function(){
   if(!M.mach.includes(pickM))pickM='classic';pickS=Math.min(pickS,M.maxStake);
   screen(`<div class="mbox deco" style="max-width:1000px"><h2>Choose Your Machine</h2><p class=sub>Each machine is a different way to play. Unlock more in the Back Room.</p>
    <div class=cards>${Object.entries(HE.MACH).map(([k,m])=>{const own=M.mach.includes(k);return `<div class="card ${own?'':'dis'}" style="--rc:${k==pickM?'#7ff0ff':'#e8c66a'};${k==pickM?'transform:translateY(-6px)':''}" data-m="${k}"><div class=em>${m.e}</div><div class=nm>${m.n}</div><div class=tags>${m.cols}×${m.rows} reels</div><div class=desc>${m.d}</div><div class=desc style="font-size:22px;letter-spacing:2px">${m.bag.map(b=>HE.SYM[b].e).join('')}</div>${own?'':`<div class=price>🔒 ${m.cost} 🍀</div>`}</div>`}).join('')}</div>
+   ${pickM=='classic'?`<div class=sect>Starter package</div><div class=row>${Object.entries(HE.KITS).map(([k,o])=>`<button class="btn sm ${k==pickKit?'go':''}" aria-pressed="${k==pickKit}" data-kit="${k}">${o.n}</button>`).join('')}</div><p class=sub>${HE.KITS[pickKit].d}</p>`:''}
    <div class=sect>Stake</div><div class=row>${MT.STAKES.map((s,i)=>`<button class="btn sm ${i==pickS?'go':''}" data-s="${i}" ${i>M.maxStake?'disabled':''} title="${s.d}">${i>M.maxStake?'🔒 ':''}${s.n}</button>`).join('')}</div>
    <p class=sub style="margin-top:8px">${MT.STAKES[pickS].d} Win a run to unlock the next stake.</p>
+   <div class=row style="margin-top:8px"><label class=lbl for="he-run-seed">Seed (optional)</label><input id="he-run-seed" class="btn sm" type="text" inputmode="numeric" autocomplete="off" placeholder="Random" aria-describedby="he-seed-note" maxlength="10" value="${pickSeed}"></div><p id="he-seed-note" class=sub>Same seed, setup and unlock pool give the same starting run. No House Favor on a replay.</p>
    ${M.favor?'<p style="color:#ffd75e;font-weight:700">🎩 House Favor active: you\'ll start with a bonus relic.</p>':''}
    <div class=row style="margin-top:14px"><button class=btn id=bk>Back</button><button class=btn id=daily title="Same seed for everyone today. Classic machine, Penny Slots.">Daily Run</button><button class="btn go big" id=go>Start Run</button></div></div>`,t=>{
     t.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const k=el.dataset.m;if(!M.mach.includes(k)){A.play('error');UI.toast(`Unlock ${HE.MACH[k].n} in the Back Room.`);return}click();pickM=k;MT.newRunScreen()});
     t.querySelectorAll('[data-s]').forEach(el=>el.onclick=()=>{click();pickS=+el.dataset.s;MT.newRunScreen()});
     t.querySelector('#bk').onclick=()=>{click();MT.title()};
-    t.querySelector('#go').onclick=()=>{A.init();A.play('open');UI.newRun(pickM,pickS,false)};
+    const seedInput=t.querySelector('#he-run-seed');
+    seedInput.oninput=()=>{pickSeed=seedInput.value.replace(/[^0-9]/g,'').slice(0,10);seedInput.value=pickSeed};
+    t.querySelectorAll('[data-kit]').forEach(el=>el.onclick=()=>{pickKit=el.dataset.kit;click();MT.newRunScreen()});
+    t.querySelector('#go').onclick=()=>{if(pickSeed&&Number(pickSeed)>2147483647){UI.toast('Seed must be 0 to 2147483647.');return}A.init();A.play('open');UI.newRun(pickM,pickS,false,{kit:pickKit,seed:pickSeed?Number(pickSeed):null})};
     t.querySelector('#daily').onclick=()=>{A.init();A.play('open');UI.newRun('classic',0,true)};
   });
 };
@@ -2620,8 +2939,9 @@ MT.how=function(){
   screen(`<div class="mbox deco" style="max-width:760px;text-align:left"><h2 style="text-align:center">How to Play</h2>
    <p><b class=gold>Spin.</b> Every spin deals symbols from your <b>Bag</b> onto the reels. Each symbol scores coins, and many do something extra: grow, eat neighbours, explode, retrigger.</p>
    <p><b class=gold>Coins × Mult.</b> Symbols add coins. <b>Patterns</b> (lines, columns, diagonals, V, corners, checkerboard, full house) made of symbols that share a <b>tag</b> add Mult. Relics fire last, left to right, so their order matters. Your payout is Coins × Mult.</p>
+   <p><b class=gold>Jackpot Line.</b> Five or more consecutive symbols in one row must share a tag. A Wild can fill a gap. Scoring effects like eating and blasts resolve before the line pays.</p>
    <p><b class=gold>Decide.</b> After the reels land you can <b>Nudge</b> a reel up or down, or fire your <b>Active</b> item, then hit Pay Out. Between spins you can <b>Hold</b> a reel so it stays for the next spin.</p>
-   <p><b class=gold>Build.</b> After every spin, add one of three symbols to your Bag, or skip it to keep your Bag lean and earn a reroll. Between shifts, pick a door: the Shop, the Back Alley, the Vault or the Chapel.</p>
+   <p><b class=gold>Build.</b> After every spin, add one of three symbols to your Bag, or skip it to keep your Bag lean and earn a reroll. Between shifts, pick a room. In a solo run, after the first shift in each Casino, scout the boss and choose a route that changes rent or tools for the next two shifts.</p>
    <p><b class=gold>Push your luck.</b> <b>Chips</b> are wagers: click one between spins to put it on the table, and it pays off (or blows up) on that spin. <b>Pacts</b> from the Crossroads door are huge, permanent, and always cost you something. About one spin in eight the machine throws a <b>Machine Event</b>: a Hot Machine, a Power Surge... or Termites.</p>
    <p><b class=gold>Pay rent.</b> Every 7 spins the Collector takes rent out of <b>tonight's take</b>: what you earned during that Shift. Savings are for shopping. Fall short and you can dip into savings at 3× the shortfall, once per Casino. Rent roughly doubles every shift. Every third shift is a High Roller boss with a nasty rule. Beat three Casinos to win.</p>
    <p><b class=gold>Bust, and rise again.</b> When you can't pay, the run ends, but you keep the Lucky Tokens you earned. Spend them in the Back Room on new symbols, relics and machines, or gamble them at the roulette wheel and the dice table.</p>
@@ -2640,7 +2960,7 @@ MT.settings=function(){
     const up=()=>{S.sfx=+t.querySelector('#sfx').value;S.mus=+t.querySelector('#mus').value;S.autopay=t.querySelector('#ap').checked;A.setVol(S.sfx,S.mus);HE.saveMeta()};
     ['#sfx','#mus','#ap'].forEach(s=>t.querySelector(s).oninput=up);
     t.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{UI.speed=S.speed=+b.dataset.sp;HE.saveMeta();MT.settings()});
-    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-meta');localStorage.removeItem('house-edge-run');location.reload()}};
+    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-buildcraft-meta');localStorage.removeItem('house-edge-buildcraft-run');location.reload()}};
     t.querySelector('#bk').onclick=()=>{click();MT.title()};
   });
 };
@@ -3086,6 +3406,427 @@ HE.UI.boot();
   prompt.addEventListener('close',remember);
   portrait.addEventListener('change',update);update();
 })();
+
+</script>
+<script>
+/* House Edge — read-only board inspector and scoring receipts */
+(() => {
+  'use strict';
+  const H = globalThis.HE, U = H.UI, G = H.G;
+  const B = H.Buildcraft = H.Buildcraft || {};
+  const q = s => document.querySelector(s);
+  const element = (tag, cls, txt) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (txt != null) el.textContent = txt;
+    return el;
+  };
+  const cash = n => (n < 0 ? '−$' : '$') + H.fmt(Math.abs(n));
+  const num = n => Number.isFinite(n) ? n.toLocaleString('en-US',{maximumFractionDigits:2}) : String(n);
+  const signed = n => (n < 0 ? '−' : '+') + num(Math.abs(n));
+  const symbol = s => s && H.SYM[s.k];
+  const pat = k => H.PAT.find(p => p.k === k)?.n || k;
+  const tags = s => {
+    const d = symbol(s);
+    if (!d || s.dead) return [];
+    if (d.wild || s.wildT) return ['Wild'];
+    return s.e === 'cursed' ? [...new Set([...d.tags,'Cursed'])] : d.tags;
+  };
+  const abbr = {Food:'Fd',Beast:'Bs',Gem:'Gm',Tool:'Tl',Lucky:'Lk',Cosmic:'Cs',Chaos:'Ch',Coin:'Cn',Cursed:'Cr',Junk:'Jk',Wild:'W'};
+  const loc = (c,r) => Number.isInteger(c) && Number.isInteger(r) ? 'R'+(c+1)+' · '+(r+1) : '';
+  const name = s => symbol(s)?.n || 'empty';
+  const key = cells => cells.map(([c,r]) => c+':'+r).join(';');
+  const rect = (ctx,x,y,w,h,r) => {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
+  };
+
+  function analyze(R, board = R.board) {
+    if (!board) return {matches:[],near:[],risk:[]};
+    const view = {board,cols:R.cols,rows:R.rows};
+    const matches = H.findPatterns(view), near = [], exact = new Set(matches.map(p => key(p.cells)));
+    const C = R.cols, W = R.rows, at = (c,r) => board[c]?.[r];
+    const known = (type, cells) => {
+      if (exact.has(key(cells)) || H.commonTag(cells.map(([c,r])=>at(c,r)))) return;
+      const gaps = [];
+      for (let i=0;i<cells.length;i++) {
+        const rest = cells.filter((_,j)=> j!==i).map(([c,r])=>at(c,r));
+        if (rest.some(s=>!s)) continue;
+        const tag = H.commonTag(rest);
+        if (tag) gaps.push({tag,cell:cells[i]});
+      }
+      const best = gaps.find(x=>x.tag!=='Wild') || gaps[0];
+      if (best) near.push({k:type,cells,tag:best.tag,gap:best.cell});
+    };
+    for (let r=0;r<W;r++) for (let c=0;c+5<=C;c++)
+      known('line5',Array.from({length:5},(_,i)=>[c+i,r]));
+    for (let c=0;c<C;c++) known('col',Array.from({length:W},(_,r)=>[c,r]));
+    for (let c=0;c+W<=C;c++) {
+      known('diag',Array.from({length:W},(_,i)=>[c+i,i]));
+      known('diag',Array.from({length:W},(_,i)=>[c+i,W-1-i]));
+    }
+    if (W>=3) for (let c=0;c+5<=C;c++){
+      known('vee',[[c,0],[c+1,1],[c+2,2],[c+3,1],[c+4,0]]);
+      known('vee',[[c,2],[c+1,1],[c+2,0],[c+3,1],[c+4,2]]);
+    }
+    known('corner',[[0,0],[C-1,0],[0,W-1],[C-1,W-1]]);
+    const risk = [];
+    const disruptive = new Set(['mouse','cat','shark','dragon','rat','bomb','dynamite','volcano','pickaxe','saw','coffin','ufo','portal','mushroom','gift','mirror','voodoo','pepper','lightning']);
+    for (const col of board) for (const s of col) if (s && (disruptive.has(s.k) || symbol(s)?.cd || s.e==='volatile'))
+      risk.push(name(s));
+    if (R.mev?.k==='termites') risk.push('Termites');
+    return {matches,near,risk:[...new Set(risk)]};
+  }
+
+  function nudgeView(R,c,dir) {
+    if (!R.board || !R.board[c] || ![-1,1].includes(dir)) return null;
+    const board = R.board.map(col=>col.slice()), col = board[c];
+    const outgoing = dir>0 ? col.pop() : col.shift();
+    const hasReserve = !!R.rest?.length;
+    const guide = !!H.rigGuide?.(R,c);
+    const incoming = guide && hasReserve ? R.rest[0] : null;
+    if (dir>0) col.unshift(incoming); else col.push(incoming);
+    return {board,outgoing,incoming,unknown:hasReserve&&!guide,forecast:analyze(R,board)};
+  }
+
+  function makeReceipt(R, res, cells, relics, priorMoney) {
+    const lines = [], patternTotals = new Map(), sources = new Set();
+    let retriggers=0, gone=0, returned=0;
+    const source = e => (e.rel != null ? relics[e.rel] : cells[e.c]?.[e.r]) || '';
+    const location = e => loc(e.c,e.r);
+    const add = (label, value, kind) => { if(lines.length<700) lines.push({label,value,kind}); };
+    for (const e of res.ev) {
+      switch (e.t) {
+        case 'sym': case 'coin':
+          if (e.n) add(source(e)||'Bonus coins',signed(e.n)+' coins','coins'); break;
+        case 'mult': case 'xmult':
+          add(e.lab||source(e)||'Multiplier',(e.t==='xmult'?'×'+num(e.n):signed(e.n))+' Mult → '+num(e.M),'mult'); break;
+        case 'pat':{
+          const label=(e.n||pat(e.k))+' · '+e.tag;
+          patternTotals.set(label,(patternTotals.get(label)||0)+1);
+          add(label,e.cells.map(([c,r])=>loc(c,r)).join(' / '),'pat'); break;}
+        case 'relic':
+          sources.add(relics[e.i]||'Relic'); break;
+        case 'retrig':
+          retriggers++;add(source(e)||'Symbol retrigger',location(e),'retrig');break;
+        case 'destroy':
+          if(e.tmp) returned++; else gone++;
+          add(H.SYM[e.k]?.n||source(e)||'Symbol',e.tmp?'Blasted off board · returns to bag':'Destroyed · removed if in bag','bag'); break;
+        case 'eat':
+          gone++;add(source(e)||'Symbol','Eaten by '+(cells[e.fc]?.[e.fr]||'another symbol'),'bag');break;
+        case 'detonate':
+          gone++;add(H.SYM[e.k]?.n||source(e)||'Symbol','Detonated · '+signed(e.n)+' coins','bag');break;
+        case 'xform':
+          add(source(e)||'Symbol','Became '+(H.SYM[e.k]?.n||'a new symbol'),'bag');
+          if (cells[e.c]) cells[e.c][e.r]=H.SYM[e.k]?.n||''; break;
+        case 'spawn':
+          add(H.SYM[e.k]?.n||'New symbol','Added to bag','bag');break;
+        case 'mev':
+          add(H.MEV[e.k]?.n||'Machine event',e.p>1?'Power ×'+e.p:'Machine event','adjust');break;
+        case 'toss':
+          add('Coin Toss',e.win?'Payout ×2':'Payout ×0.75','adjust');break;
+        case 'boss':
+          add(e.lab||'House rule',signed(e.n)+(e.C!=null?' coins':' savings'),'adjust');break;
+        case 'pmod':
+          add(e.lab||'Payout adjustment',e.f!=null?'Payout ×'+num(e.f):'','adjust');break;
+        case 'payout':
+          add('Final payout',cash(e.pay),'total');break;
+        default:
+          if(e.lab)add(e.lab,e.n==null?'':signed(e.n),'adjust');
+      }
+    }
+    const raw=Math.max(0,Math.floor(res.C*res.M));
+    return {shift:R.shift+1,spin:R.spin,coins:res.C,mult:res.M,raw,pay:res.pay,bank:R.money-priorMoney,
+      patterns:[...patternTotals],relics:[...sources],retriggers,gone,returned,lines};
+  }
+  const score = H.score;
+  H.score = function(R,...args){
+    if(R.phase!=='decide')return score.call(this,R,...args);
+    const cells=R.board.map(col=>col.map(s=>symbol(s)?.n || ''));
+    const relics=R.relics.map(r=>H.REL[r.k]?.n||'');
+    const priorMoney=R.money;
+    const res=score.call(this,R,...args);
+    if(res) R.lastReceipt=makeReceipt(R,res,cells,relics,priorMoney);
+    return res;
+  };
+
+  const css = element('style');
+  css.textContent = `
+  .bc-inspect{margin-top:10px; width:100%}
+  .bc-preview-mini{font:700 10px var(--fu);margin:7px 0;color:var(--dim);text-align:center}
+  .bc-panel{width:min(690px,calc(100% - 30px));max-height:min(82dvh,730px);overflow:auto;padding:clamp(16px,3vw,28px);background:linear-gradient(140deg,#27152e,#130a19 72%);color:var(--ink);overscroll-behavior:contain}
+  .bc-panel[open]{display:block}
+  .bc-panel::backdrop{background:rgba(9,3,12,.82)}
+  .bc-panel h2{color:var(--gold2);margin:.2em 0 .3em;text-align:left;font-size:clamp(23px,5vw,32px)}
+  .bc-panel h3{font:800 11px var(--fu);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}
+  .bc-panel p{margin:6px 0 12px;color:var(--dim)}
+  .bc-panel b{color:var(--gold2)}
+  .bc-panel .btn{min-height:38px}
+  .bc-panel .btn[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+  .bc-panel :focus-visible,.bc-inspect:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .bc-head,.bc-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bc-list{list-style:none;padding:0;margin:0}
+  .bc-line{padding:6px 4px;border-top:1px solid rgba(232,198,106,.18)}
+  .bc-line span:last-child{text-align:right;color:var(--gold2)}
+  .bc-line[data-kind=mult] span:last-child{color:var(--pink)}
+  .bc-line[data-kind=bag] span:last-child{color:var(--cyan)}
+  .bc-summary{display:flex;flex-wrap:wrap;gap:6px}
+  .bc-summary span,.bc-tag{display:inline-block;background:#130919;border:1px solid var(--gold3);border-radius:10px;padding:2px 7px;color:var(--ink)}
+  .bc-tag{border-color:var(--tag,var(--gold3));color:var(--tag,var(--gold2));font-size:10px;line-height:1.5}
+  .bc-actions{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .bc-cells{display:grid;gap:3px;grid-template-columns:repeat(var(--reels),minmax(0,1fr))}
+  .bc-cell{background:#170c1c;min-width:0;border:1px solid #65435b;border-radius:4px;display:grid;align-content:start;justify-items:center;gap:2px;padding:4px;font-size:12px;overflow-wrap:anywhere;text-align:center}
+  .bc-cell strong{font-weight:800;line-height:1.2}
+  .bc-cell[data-hit]{border-color:var(--gold);box-shadow:inset 0 0 0 1px #5f4827}
+  .bc-cell[data-near]{border-style:dashed;border-color:var(--cyan)}
+  .bc-cell small{color:var(--dim)}
+  .bc-panel details{margin-top:12px}
+  .bc-panel summary{padding:8px 0;color:var(--gold2);cursor:pointer}
+  @media (max-width:950px),(pointer:coarse) and (max-height:550px){
+    .bc-panel{max-height:min(87dvh,660px)}
+    .bc-inspect{margin-top:0}
+  }
+`;
+  document.head.append(css);
+  const panel = element('dialog','deco bc-panel');
+  panel.setAttribute('aria-labelledby','bc-title');
+  panel.id='bc-inspector';
+  document.body.append(panel);
+  let origin, selection = null, mode = 'board';
+  panel.addEventListener('close',()=>{
+    selection=null;
+    if(origin?.isConnected) origin.focus({preventScroll:true});
+  });
+  panel.addEventListener('click',e=>{if(e.target===panel){const box=panel.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)panel.close()}});
+  // Existing global shortcuts cash out on Enter/Space; keep native dialog controls isolated.
+  addEventListener('keydown',e=>{
+    if(!panel.open)return;
+    if(['Enter','Space','Escape','KeyA','KeyB'].includes(e.code)){
+      e.stopImmediatePropagation();
+      if(e.code==='Escape'){e.preventDefault();panel.close();}
+    }
+  },true);
+  function button(txt, callback, pressed) {
+    const b=element('button','btn sm',txt);
+    b.type='button';
+    if(pressed!=null)b.setAttribute('aria-pressed',String(pressed));
+    b.addEventListener('click',callback);
+    return b;
+  }
+  function dotted(cells,status){
+    return cells.some(([c,r])=>c===status[0]&&r===status[1]);
+  }
+  function lineList(container, rows){
+    const list=element('ul','bc-list');
+    for(const [label,value,kind] of rows){
+      const li=element('li','bc-line');
+      if(kind)li.dataset.kind=kind;
+      li.append(element('span','',label),element('span','',value));
+      list.append(li);
+    }
+    container.append(list);
+  }
+  function text(container,t,cls){container.append(element('p',cls,t));}
+  function title(container,t){container.append(element('h3',null,t));}
+  function tileGrid(container,R,board,info){
+    const grid=element('div','bc-cells');
+    grid.style.setProperty('--reels',R.cols);
+    const miss=info.near[0];
+    for(let r=0;r<R.rows;r++)for(let c=0;c<R.cols;c++){
+      const s=board[c]?.[r], sym=symbol(s), square=element('div','bc-cell');
+      square.append(element('small',null,loc(c,r)),element('strong',null,sym?sym.e+' '+sym.n:'—'));
+      if(info.matches.some(p=>dotted(p.cells,[c,r])))square.dataset.hit='1';
+      else if(miss&&dotted(miss.cells,[c,r]))square.dataset.near='1';
+      for(const tag of tags(s)){
+        const chip=element('span','bc-tag',tag);
+        chip.style.setProperty('--tag',H.TAGCOL[tag]||'#ffe28a');
+        square.append(chip);
+      }
+      grid.append(square);
+    }
+    container.append(grid);
+  }
+  function boardPanel(R){
+    if(R.boss==='blackout'&&R.phase==='decide'){
+      text(panel,'Blackout masks the reels. The Inspector will reveal them once they score.');
+      return;
+    }
+    if(!R.board||G.reel){text(panel,'Spin first to reveal symbols and nearby patterns.');return}
+    if(R.phase!=='decide'){text(panel,'Last board. Spin again to forecast a payout.');}
+    const info=analyze(R);
+    tileGrid(panel,R,R.board,info);
+    title(panel,'Current matches on the board');
+    if(info.matches.length)lineList(panel,info.matches.map(p=>[pat(p.k)+' · '+p.tag,p.cells.map(([c,r])=>loc(c,r)).join(' / '),'pat']));
+    else text(panel,'No complete pattern yet.');
+    if(info.near.length){
+      title(panel,'One symbol away');
+      lineList(panel,info.near.slice(0,6).map(p=>[pat(p.k)+' · '+p.tag,'Needs '+p.tag+' at '+loc(...p.gap),'pat']));
+    }
+    text(panel,info.risk.length?'Board matches are provisional. These can change a board before patterns score: '+info.risk.join(', ')+'.':'Board matches are not payout predictions. Coin rolls, relics, and wagers resolve when you pay out.');
+    if(R.phase!=='decide'||!R.nudges)return;
+    title(panel,'Nudge forecast · '+R.nudges+' left');
+    text(panel,'Choose a direction to inspect it without spending a nudge. A Guide rig reveals a reserve symbol.');
+    const controls=element('div','bc-actions');
+    for(let c=0;c<R.cols;c++)for(const dir of [-1,1]){
+      const key=c+':'+dir;
+      const b=button('Reel '+(c+1)+' '+(dir<0?'↑':'↓'),()=>{
+        selection=key; render(false);
+        panel.querySelector('[data-nudge="'+key+'"]')?.focus({preventScroll:true});
+      },selection===key);
+      b.setAttribute('aria-label','Forecast reel '+(c+1)+' '+(dir<0?'up':'down'));
+      b.dataset.nudge=key;
+      controls.append(b);
+    }
+    panel.append(controls);
+    if(selection){
+      const [c,dir] = selection.split(':').map(Number), view=nudgeView(R,c,dir);
+      if (!view) return;
+      const inLabel=view.incoming?name(view.incoming):view.unknown?'Unseen reserve symbol':'Empty space';
+      text(panel,'Reel '+(c+1)+' '+(dir<0?'up':'down')+' · out: '+name(view.outgoing)+' · in: '+inLabel+'.');
+      const before=new Set(info.matches.map(p=>p.k+key(p.cells)));
+      const after=new Set(view.forecast.matches.map(p=>p.k+key(p.cells)));
+      const gained=view.forecast.matches.filter(p=>!before.has(p.k+key(p.cells))).map(p=>pat(p.k)+' ('+p.tag+')');
+      const lost=info.matches.filter(p=>!after.has(p.k+key(p.cells))).map(p=>pat(p.k)+' ('+p.tag+')');
+      text(panel,(gained.length?'Known gains: '+gained.join(', ')+'. ':'No new match is guaranteed by the visible tiles. ')+(lost.length?'Matches at risk: '+lost.join(', ')+'.':'No current match is broken by the known move.'));
+      tileGrid(panel,R,view.board,view.forecast);
+    }
+  }
+  function receiptPanel(R){
+    const rec=R.lastReceipt;
+    if (!rec){text(panel,'No completed spin in this run yet.');return}
+    text(panel,'Shift '+rec.shift+' · Spin '+rec.spin,'lbl');
+    const row=element('div','bc-summary');
+    row.append(element('span',null,num(rec.coins)+' coins × '+num(rec.mult)+' Mult = '+cash(rec.raw)),element('span',null,'Paid '+cash(rec.pay)));
+    if(rec.bank!==rec.pay)row.append(element('span',null,'Net savings change '+cash(rec.bank)));
+    panel.append(row);
+    title(panel,'What scored');
+    const rows=rec.patterns.map(([k,n])=>[k,n>1?'×'+n:'Hit','pat']);
+    rows.push(['Retriggers',String(rec.retriggers),'retrig'],['Relics activated',rec.relics.join(', ')||'None','mult']);
+    rows.push(['Removed permanently',String(rec.gone),'bag'],['Blasted away for this spin',String(rec.returned),'bag']);
+    lineList(panel,rows);
+    const log=element('details');
+    log.append(element('summary',null,'Event-by-event receipt'));
+    lineList(log,rec.lines.map(e=>[e.label,e.value,e.kind]));
+    panel.append(log);
+  }
+  function render(focus=false){
+    const R=H.run;
+    if(!R)return;
+    const scroll=panel.scrollTop;
+    const head=element('header','bc-head');
+    const label=element('h2',null,mode==='board'?'Reel Inspector':'Spin Receipt');label.id='bc-title';
+    const close=button('Close',()=>panel.close());close.setAttribute('aria-label','Close reel inspector');
+    head.append(label,close);
+    const nav=element('nav','bc-actions');
+    const bb=button('Board',()=>{mode='board';render(false);panel.querySelector('[data-tab=board]')?.focus()},mode==='board');bb.dataset.tab='board';
+    const br=button('Last payout',()=>{mode='receipt';render(false);panel.querySelector('[data-tab=receipt]')?.focus()},mode==='receipt');br.dataset.tab='receipt';br.disabled=!R.lastReceipt;
+    nav.append(bb,br);
+    panel.replaceChildren(head,nav);
+    if(mode==='receipt') receiptPanel(R);
+    else boardPanel(R);
+    if(focus)close.focus({preventScroll:true});
+    else panel.scrollTop=scroll;
+  }
+  B.inspect = function(which='board', from=document.activeElement){
+    if(!H.run || G.reel || U.busy)return;
+    origin=from;mode=which;selection=null;
+    render();
+    if(!panel.open)panel.showModal();
+    render(true);
+  };
+
+  const mini=element('p','bc-preview-mini');
+  mini.setAttribute('aria-live','polite');
+  q('#leftpanel').append(mini);
+  const inspector = () => {
+    const b=button('Inspect reels',e=>B.inspect('board',e.currentTarget));
+    b.classList.add('bc-inspect');b.setAttribute('aria-haspopup','dialog');
+    return b;
+  };
+  const desktop=inspector(), mobile=inspector();
+  q('#leftpanel').append(desktop);
+  q('#phone-tools').append(mobile);
+  const modal=q('#modal');
+  const syncModal = () => {
+    const R=H.run;
+    if(!R?.lastReceipt||modal.hidden||!['pick','rent','doors','shop','bossreward','won','over'].includes(R.phase))return;
+    const content=q('#modal .mbox');
+    if(!content.children.length||content.querySelector('[data-bc-receipt]'))return;
+    const wrap=element('div','row'), btn=button('Last spin receipt',e=>B.inspect('receipt',e.currentTarget));
+    btn.dataset.bcReceipt='1';btn.setAttribute('aria-haspopup','dialog');
+    wrap.append(btn);content.append(wrap);
+  };
+  new MutationObserver(syncModal).observe(modal,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+
+  const tile = G.tile;
+  G.tile = function(ctx,s,cx,cy,size,o={}){
+    tile.call(this,ctx,s,cx,cy,size,o);
+    if(o.hidden||o.noVal||G.reel||!H.run||!['decide','idle','pick'].includes(H.run.phase))return;
+    const S=size*(o.scale||1), all=tags(s);
+    if(S<23||!all.length)return;
+    const font=Math.min(11,Math.max(8,S*.11));
+    const shown=S<36?all.slice(0,1):all;
+    const x=cx-S/2+Math.max(3,S*.07);
+    let left=x;
+    const y=cy+S/2-font-4;
+    ctx.save();
+    ctx.globalAlpha=o.alpha ?? 1;
+    ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='800 '+font+'px '+(S>75?'Outfit,sans-serif':'sans-serif');
+    for(const tag of shown){
+      const label=S>=88&&shown.length===1?tag:(abbr[tag]||tag.slice(0,2));
+      const w=ctx.measureText(label).width+6;
+      rect(ctx,left,y,w,font+3,3);
+      ctx.fillStyle='rgba(30,13,33,.94)';ctx.fill();
+      ctx.fillStyle=H.TAGCOL[tag]||'#ffe28a';ctx.fillText(label,left+3,y+(font+3)/2);
+      left+=w+2;
+    }
+    ctx.restore();
+  };
+  function drawMatches(info){
+    const ctx=G.cx,L=G.L;
+    if(!ctx||!L||L.cs<23)return;
+    ctx.save();
+    ctx.setTransform(G.dpr,0,0,G.dpr,0,0);
+    ctx.translate(L.cx,L.cy);ctx.scale(G.zoom,G.zoom);ctx.translate(-L.cx,-L.cy);
+    const present=new Set();
+    for(const p of info.matches)for(const [c,r] of p.cells)present.add(c+':'+r);
+    ctx.lineWidth=L.compact?1.25:1.6;
+    ctx.strokeStyle='rgba(248,216,125,.74)';
+    for(const id of present){
+      const [c,r]=id.split(':').map(Number), point=G.cellXY(c,r);
+      const pad=Math.max(3,L.cs*.068), S=L.cs-2*pad;
+      rect(ctx,point.x-S/2,point.y-S/2,S,S,Math.max(4,S*.13));ctx.stroke();
+    }
+    const candidate=info.near[0];
+    if(candidate){
+      const [c,r]=candidate.gap, point=G.cellXY(c,r), S=L.cs-Math.max(10,L.cs*.22);
+      ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(127,240,255,.9)';
+      rect(ctx,point.x-S/2,point.y-S/2,S,S,Math.max(4,S*.12));ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const draw=G.draw;
+  let stamp='', cached=null;
+  G.draw=function(...args){
+    const out=draw.apply(this,args), R=H.run;
+    const canRead=R && R.phase==='decide' && !G.reel && !U.busy && modal.hidden && R.boss!=='blackout' && R.board;
+    if(canRead){
+      const sig=R.board.map(col=>col.map(s=>s?s.u+'/'+s.k+'/'+s.e+'/'+(s.wildT||0):'-').join(',')).join('|');
+      if(sig!==stamp||!cached){stamp=sig;cached=analyze(R)}
+      drawMatches(cached);
+      const m=cached.matches.length,n=cached.near.length;
+      const status=m+' match'+(m===1?'':'es')+(n?' · '+n+' near':'');
+      if(mini.textContent!==status)mini.textContent=status;
+    }else if(mini.textContent){mini.textContent='';}
+    const disabled=!!(U.busy||G.reel||!R);
+    if(desktop.disabled!==disabled)desktop.disabled=mobile.disabled=disabled;
+    return out;
+  };
+  B.previewBoard=analyze;
+  B.previewNudge=nudgeView;
+})();
+
 
 </script>
 </body>
