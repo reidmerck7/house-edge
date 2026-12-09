@@ -3,12 +3,12 @@
 A fixed-camera, low-yaw product render authored in Blender 4.3.2 from
 original procedural meshes and materials. No external asset, model,
 font or texture is used. The scene replaces the flat frontal plate
-with a real beveled reel throat, deep black-cherry casing, carved side
+with an Encore close-up of the real beveled reel throat, deep black-cherry casing, carved side
 panel with joinery, separate feet and a transparent contact shadow.
 
 ## Runtime contract
 
-All plates use the same 1400 × 900 camera pixels, top-left origin,
+All plates use the same 1680 × 1120 camera pixels, top-left origin,
 and straight-alpha compositing. Apply normal alpha and change layer
 opacity per effect; do not reframe individual images.
 

@@ -5,6 +5,7 @@
  varying vec2 uv;
  uniform sampler2D baseTex, practicalTex, accentTex;
  uniform vec2 blastAt, strikeAt;
+ uniform vec3 spillTone, strikeTone;
  uniform float practical, burst, chase, time, hasAccent, strike;
  float g(float x){return exp(-x*x);}
  void main(){
@@ -19,10 +20,10 @@
    float glint=step(0.,time)*g((uv.x+uv.y*.3-fract(time*.055)*1.8+.24)*43.);
    float metal=smoothstep(.025,.39,dot(base,vec3(.45,.4,.15)));
    vec3 l=base+lamps*(practical+.85*wave*step(0.,chase));
-   l+=burst*(edge*hasAccent*.66+vec3(.15,.044,.006)*flash*(.28+metal));
+   l+=burst*(edge*hasAccent*.66+spillTone*flash*(.28+metal));
    float rail=g((uv.x-strikeAt.x)*8.2);
    float reflection=g(length((uv-strikeAt)*vec2(4.0,3.2)));
-   l+=strike*(lamps*.72*rail+vec3(.21,.087,.028)*reflection*(.28+metal));
+   l+=strike*(lamps*.72*rail+strikeTone*reflection*(.28+metal));
    l+=vec3(.035,.021,.010)*glint*metal;
    gl_FragColor=vec4(pow(clamp(l,0.,1.),vec3(.454545)),1.);
  }`;
@@ -40,7 +41,7 @@
    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
    const a=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-   const uniform={};for(const k of ['baseTex','practicalTex','accentTex','blastAt','strikeAt','strike','practical','burst','chase','time','hasAccent'])uniform[k]=gl.getUniformLocation(p,k);
+   const uniform={};for(const k of ['baseTex','practicalTex','accentTex','spillTone','strikeTone','blastAt','strikeAt','strike','practical','burst','chase','time','hasAccent'])uniform[k]=gl.getUniformLocation(p,k);
    function tex(i,im,label){
      gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
@@ -56,6 +57,7 @@
      if(gl.isContextLost())return;
      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
      gl.viewport(0,0,w,h);gl.uniform2f(uniform.blastAt,o.blastX,o.blastY);gl.uniform2f(uniform.strikeAt,o.strikeX,o.strikeY);
+     gl.uniform3fv(uniform.spillTone,o.spillTone);gl.uniform3fv(uniform.strikeTone,o.strikeTone);
      for(const k of ['practical','burst','chase','time','strike'])gl.uniform1f(uniform[k],o[k]);
      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
    };

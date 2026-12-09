@@ -17,14 +17,14 @@ bpy.ops.object.delete(use_global=False)
 
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 22 if PREVIEW else 96
+scene.cycles.samples = 22 if PREVIEW else 80
 scene.cycles.use_denoising = False
 scene.cycles.adaptive_threshold = .02
 scene.cycles.max_bounces = 7
 scene.cycles.diffuse_bounces = 3
 scene.cycles.glossy_bounces = 3
-scene.render.resolution_x = 1400
-scene.render.resolution_y = 900
+scene.render.resolution_x = 1680
+scene.render.resolution_y = 1120
 scene.render.resolution_percentage = 63 if PREVIEW else 100
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGBA'
@@ -370,14 +370,14 @@ area('Under-cabinet mauve rim',(0,-7,4.2),(0,-4.0,0),210,(.83,.47,.72),9,1.5)
 area('Large soft frontal card',(1.9,1.8,12),(0,0,0),216,(.94,.82,1),7.6)
 area('Sidewall key • warm raking light',(12.5,4.5,-1.8),(6.67,-.4,-2.85),908,(1,.76,.61),4.0,8.3)
 area('Rear rim • nocturne separation',(7.6,5.8,-7.4),(6.43,1.6,-4.2),144,(.71,.62,1),4,5)
-target=Vector((.38,-.32,-.70))
-yaw,pitch=math.radians(14),math.radians(4)
+target=Vector((.12,-.19,-.70))
+yaw,pitch=math.radians(11),math.radians(3)
 camdir=Vector((math.sin(yaw)*math.cos(pitch),math.sin(pitch),math.cos(yaw)*math.cos(pitch)))
 bpy.ops.object.camera_add(location=target+64*camdir)
 camera=bpy.context.object; camera.name='Dimensional locked camera / DO NOT MOVE'
 right=Vector((math.cos(yaw),0,-math.sin(yaw)))
 camera.rotation_euler=Matrix((right,camdir.cross(right),camdir)).transposed().to_euler()
-camera.data.type='PERSP';camera.data.lens=132;camera.data.sensor_fit='HORIZONTAL';camera.data.sensor_width=36;camera.data.clip_end=300;scene.camera=camera
+camera.data.type='PERSP';camera.data.lens=158;camera.data.sensor_fit='HORIZONTAL';camera.data.sensor_width=36;camera.data.clip_end=300;scene.camera=camera
 bpy.context.view_layer.update()
 def uv(x,y,z):
     r=world_to_camera_view(scene,camera,Vector((x,y,z)))
@@ -389,13 +389,13 @@ def bulb_uv(x,y,z,R,main):
     xp,vp=uv(x+R,y,z); uu,vv=uv(x,y+R,z)
     return [u,v,abs(xp-u),abs(vv-v),main]
 manifest={
-    'width':1400,'height':900,'origin':'top-left; clockwise corners TL,TR,BR,BL',
+    'width':1680,'height':1120,'origin':'top-left; clockwise corners TL,TR,BR,BL',
     'openingQuad':quad(-5.25,2.45,5.25,-3.85,.437),
     'titleQuad':quad(-4.1,4,4.1,3.15,.666),
     'titleCenter':uv(0,3.575,.666),
     'lightingAnchors':{'sideBounce':uv(6.73,-3.2,depth_z(-3.42)),'apronBounce':uv(.58,-4.6,.61)},
     'bulbs':[bulb_uv(*b) for b in bulbs],
-    'camera':{'yaw':14,'pitch':4,'lensMM':132,'target':[.38,-.32,-.70],'distance':64},
+    'camera':{'yaw':11,'pitch':3,'lensMM':158,'target':[.12,-.19,-.70],'distance':64},
     'blending':{'base':'straight RGBA incl. contact shadow','practicals':'straight RGBA / normal-alpha composite','bounce':'straight RGBA / normal-alpha composite'},
 }
 with open(os.path.join(OUT,'cabinet.json'),'w') as f:json.dump(manifest,f,indent=2)
