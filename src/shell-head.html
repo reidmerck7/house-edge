@@ -657,6 +657,15 @@ body.scoring #hud .side{opacity:.42}
 @media (prefers-reduced-motion:reduce){
   .mbox.enter,.mbox.enter .cards>*,.rsign,.sc-rain,.sc-fog,.sc-ring i,.sc-rays,.sc-motes i,.sc-smoke,.sc-candles b,.sc-bulbs i,.sc-lamp,.sc-puddle,.sc-vglow,.cards.pedestal .card{animation:none!important}
 }
+/* item readouts (0.5.0) */
+.fit{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(127,240,255,.28);text-align:left;font:500 11.5px/1.38 var(--fu);color:#d3e6ea}
+.fit:empty{display:none}
+.fit-ln div{margin:3px 0}.fit-ln b{color:#fff}
+.fit-sim{margin-top:6px;padding:5px 7px;border-radius:3px;background:rgba(39,227,255,.07);color:#bfefff}
+.fit-sim i{opacity:.6}.fit-sim b.up{color:#7dffb2}.fit-sim b.dn{color:#ff8fa6}
+.fit-gl{color:var(--dim);font-size:11px;margin-bottom:5px}.fit-gl b{color:var(--gold2)}
+#tip .fit{font-size:12px}
+.cards.shop .fit{font-size:10.5px;margin-top:6px;padding-top:5px}
 </style>
 </head>
 <body>

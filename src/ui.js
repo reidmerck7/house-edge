@@ -24,7 +24,9 @@ const rc=r=>HE.RARITY[r].c;
 const toast=(html,col)=>{const t=document.createElement('div');t.className='toast deco';t.innerHTML=html;if(col)t.style.color=col;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3200)};
 UI.toast=toast;
 const symDesc=s=>{const d=HE.SYM[s.k||s];return d.d};
-function tipFor(kind,k,inst){
+const fitTip=(kind,k,inst)=>HE.Readout&&R?HE.Readout.tip(kind,k,inst,kind=='rel'&&inst?R.relics.indexOf(inst):null):'';
+function tipFor(kind,k,inst){return tipBase(kind,k,inst)+(['sym','rel','pact','fort','act','chip'].includes(kind)&&k!='empty'?fitTip(kind,k,inst):'')}
+function tipBase(kind,k,inst){
   if(kind=='sym'){const d=HE.SYM[k];let x=`<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:${rc(d.r)}">${HE.RARITY[d.r].n}</div><div class=tt>${d.tags.join(' · ')}${d.wild?' · WILD':''} · ${d.v>=0?'+':''}${d.v} coins</div><div class=tipd>${d.d}</div>`;
     if(inst){if(inst.g)x+=`<div class=tipd style="color:#7dffb2;margin-top:6px">Grown +${fmt(inst.g)} coins</div>`;if(inst.e)x+=`<div class=tipd style="color:${HE.ENH[inst.e].c};margin-top:6px">${HE.ENH[inst.e].n}: ${HE.ENH[inst.e].d}</div>`;if(d.cd)x+=`<div class=tipd style="margin-top:6px">Countdown: ${Math.max(0,d.cd-(inst.cnt||0))} to go</div>`}
     return x}
@@ -364,7 +366,7 @@ function checkAch(res){const got=HE.achCheck(R,M,res);for(const k of got){M.ach[
 
 /* ---------- modal plumbing ---------- */
 const modal=$('#modal'),mbox=modal.querySelector('.mbox');
-function openModal(html,onBind,room){closeSheets();relpop.hidden=true;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);renderHUD()}
+function openModal(html,onBind,room){closeSheets();relpop.hidden=true;setRoom(room);mbox.innerHTML=html;modal.hidden=false;tip.hidden=true;mbox.scrollTop=0;if(onBind)onBind(mbox);if(HE.Readout)HE.Readout.fill(mbox);renderHUD()}
 function closeModal(){modal.hidden=true;mbox.innerHTML='';setRoom('');renderHUD()}
 UI.openModal=openModal;UI.closeModal=closeModal;
 /* ---------- rooms as places (0.5.0, presentation only) ---------- */
@@ -389,8 +391,8 @@ function roomEntrance(k,then){
   let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(tm);then();rfx.classList.add('out');setTimeout(()=>{rfx.hidden=true;rfx.innerHTML='';rfx.className=''},420)};
   const tm=setTimeout(fin,RFX[k].t);rfx.onclick=fin}
 UI.roomEntrance=roomEntrance;
-const symCard=(k,extra='',cls='')=>{const d=HE.SYM[k];seen('sym',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n}</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=tags>${d.tags.join(' · ')}${d.wild?' · WILD':''} · ${d.v>=0?'+':''}${d.v} coins</div><div class=desc>${d.d}</div>`};
-const relCard=(k,extra='',cls='')=>{const d=HE.REL[k];seen('rel',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n} relic</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div>`};
+const symCard=(k,extra='',cls='')=>{const d=HE.SYM[k];seen('sym',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n}</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=tags>${d.tags.join(' · ')}${d.wild?' · WILD':''} · ${d.v>=0?'+':''}${d.v} coins</div><div class=desc>${d.d}</div>${HE.Readout?HE.Readout.card('sym',k):''}`};
+const relCard=(k,extra='',cls='')=>{const d=HE.REL[k];seen('rel',k);return `<div class="card ${cls}" style="--rc:${rc(d.r)}" ${extra}><div class=rar>${HE.RARITY[d.r].n} relic</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div>${HE.Readout?HE.Readout.card('rel',k):''}`};
 UI.symCard=symCard;UI.relCard=relCard;
 
 /* ---------- pick a symbol ---------- */
@@ -548,7 +550,7 @@ function openDoors(){
   });
 }
 function openRoom(){({shop:openShop,event:openEvent,vault:openVault,chapel:openChapel,crossroads:openCrossroads})[R.phase]?.()}
-const pactCard=(k,extra='')=>{const d=HE.PACT[k];return `<div class="card pactcard" ${extra}><div class=rar style="color:#ff6b86">Pact</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div><div class=cost>The price: ${d.cost}</div></div>`};
+const pactCard=(k,extra='')=>{const d=HE.PACT[k];return `<div class="card pactcard" ${extra}><div class=rar style="color:#ff6b86">Pact</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div><div class=cost>The price: ${d.cost}</div>${HE.Readout?HE.Readout.card('pact',k):''}</div>`};
 UI.pactCard=pactCard;UI.openDoors=openDoors;UI.openRoom=openRoom;
 function openCrossroads(){
   const L=R.pactOffer||[];A.play('boss');G.flashScreen('#ff2a40',.25);
@@ -569,7 +571,7 @@ function openShop(){
   const pr=(p,kind,i,k)=>tk(kind,i)?`<div class="price no">TAKEN by ${HE.VS&&HE.VS.rname||'rival'}</div>`:kind=='rels'&&own(k)&&!S[kind][i].sold?`<div class="price no">OWNED</div>`:`<div class="price ${R.money<p?'no':''}">${$m(p)}</div>`;
   const cl=(it,kind,i)=>it.sold||tk(kind,i)?'sold':'';
   openModal(`<div class="rsign shop">The Shop<small>open all night</small></div><div class=till><span>Savings</span><b>${$m(R.money)}</b><span>Next rent</span><b class=dim>${$m(HE.rent(R))}</b><em>earned during the Shift</em></div>
-   <div class="cards shop shelf">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${pr(it.p,'chips',i)}</div>`).join('')}</div>
+   <div class="cards shop shelf">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${HE.Readout?HE.Readout.card('fort',it.k):''}${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${HE.Readout?HE.Readout.card('act',it.k):''}${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${HE.Readout?HE.Readout.card('chip',it.k):''}${pr(it.p,'chips',i)}</div>`).join('')}</div>
    <div class="cards shop shelf">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+(it.focus?'<div class=rig-label>Focus · 20% off</div>':'')+pr(it.p,'syms',i)+'</div>').join('')}</div>
    <div class=row><button class=btn id=rmv ${R.money<HE.removePrice(R)?'disabled':''}>✂️ Cut a symbol · ${$m(HE.removePrice(R))}</button><button class=btn id=rrl ${R.money<HE.rerollPrice(R)?'disabled':''}>🔄 Restock · ${$m(HE.rerollPrice(R))}</button><button class="btn go" id=lv data-def>Step outside ▸</button></div>
    ${R.relics.length?`<div class=row style="margin-top:12px"><span class=lbl style="display:inline">Pawn counter</span>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}" data-tip="rel:${rel.k}:${i}">${HE.REL[rel.k].e} ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`:''}`,b=>{
