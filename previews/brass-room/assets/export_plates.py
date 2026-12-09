@@ -1,75 +1,69 @@
-"""Export aligned RGBA browser plates from the locked Blender camera.
-Run after: blender -b -t 7 -P author_cabinet.py
-All glows are surface washes on tangible frame geometry, not lighting on reel art.
-"""
+"""Export straight-alpha fixed-camera plates after rendering author_depth.py."""
 from pathlib import Path
 import json
 import math
 import numpy as np
 from PIL import Image
 
-root = Path(__file__).resolve().parent
-manifest = json.loads((root/'cabinet.json').read_text())
-width,height=manifest['width'],manifest['height']
-base = Image.open(root/'cabinet-base.png').convert('RGBA')
-if base.size != (width,height):
-    raise SystemExit('Blender output differs from the locked camera manifest.')
+root=Path(__file__).resolve().parent
+manifest=json.loads((root/'cabinet.json').read_text())
+W,H=manifest['width'],manifest['height']
+base=Image.open(root/'cabinet-base.png').convert('RGBA')
+assert base.size==(W,H), 'Render and manifest dimensions disagree'
 cabinet=np.asarray(base,dtype=np.float32)[:,:,3]/255
-wx,wy=manifest['ortho']
-X = (np.arange(width,dtype=np.float32)+.5)/width*wx-wx/2
-Y = wy/2-(np.arange(height,dtype=np.float32)+.5)/height*wy
-Y,X=Y[:,None],X[None,:]
-zeros=np.zeros((height,width),dtype=np.float32)
-light=zeros.copy()
-for i,(x,y,r,main) in enumerate(manifest['bulbs']):
-    sx=(X-x);sy=(Y-y)
-    d=(sx*sx+sy*sy)/(r*r)
-    # Bright glass core, tight hot veil and an outer reflected halo.
-    core=np.exp(-.5*d/.52) * (.70 if main else .46)
-    veil=np.exp(-.5*d/3.9) * (.31 if main else .19)
-    halo=np.exp(-.5*((sx/(r*5.5))**2+(sy/(r*3.7))**2))*(.11 if main else .052)
-    fluct=.86+.12*math.sin(i*3.71)
-    light=1-(1-light)*(1-np.clip((core+veil+halo)*fluct,0,.98))
-wash=.10*np.exp(-.5*((Y-2.775)/.169)**2)*np.exp(-.5*(X/4.5)**8)
-light=1-(1-light)*(1-wash)
-light*=cabinet
+surface=np.clip((cabinet-.63)/.37,0,1)
+x=(np.arange(W,dtype=np.float32)+.5)[None,:]
+y=(np.arange(H,dtype=np.float32)+.5)[:,None]
+light=np.zeros((H,W),dtype=np.float32)
+for i,(u,v,rx,ry,main) in enumerate(manifest['bulbs']):
+    X=(x-u*W)/max(rx*W,1); Y=(y-v*H)/max(ry*H,1)
+    d=X*X+Y*Y
+    # Thin warm physical reflection around the real, fixed-center lamps.
+    core=np.exp(-.5*d/.48)*(.73 if main else .47)
+    veil=np.exp(-.5*d/3.7)*(.31 if main else .18)
+    halo=np.exp(-.5*((X/6)**2+(Y/3.8)**2))*(.10 if main else .08)
+    light=1-(1-light)*(1-np.clip((core+veil+halo)*(.87+.12*math.sin(i*3.71)),0,.985))
+light*=surface
 
-def plate(alpha, warmth):
-    a=np.clip(alpha*255+.5,0,255).astype(np.uint8)
-    weight=np.clip(warmth,0,1)
-    r=np.zeros_like(a)+255
-    g=np.clip(120+111*weight,0,255).astype(np.uint8)
-    b=np.clip(35+149*weight,0,255).astype(np.uint8)
-    # Transparent pixel RGB is irrelevant in straight-alpha blending.
-    return Image.fromarray(np.stack((r,g,b,a),axis=2),'RGBA')
+def rgba(a,p):
+    aa=np.clip(a*255+.5,0,255).astype(np.uint8)
+    p=np.clip(p,0,1)
+    return Image.fromarray(np.stack((np.zeros_like(aa)+255,np.clip(126+109*p,0,255).astype(np.uint8),
+            np.clip(44+152*p,0,255).astype(np.uint8),aa),axis=2),'RGBA')
 
-practical=plate(light,.39+light*.57)
-# This plate paints only the physical material near the opening; UI reels and
-# letterforms remain independent. Light from the payout slot bounces up/out.
-left,right,top,bottom=-5.25,5.25,2.45,-3.85
-dx=np.maximum(np.maximum(left-X,X-right),0)
-dy=np.maximum(np.maximum(bottom-Y,Y-top),0)
-d=np.sqrt(dx*dx+dy*dy)
-outside=(dx>0)|(dy>0)
-wash=np.exp(-1.85*d)*(.21+.36*np.exp(-.5*((X-.56)/2.13)**2))*(.37+.63*np.exp(-.5*((Y+3.85)/3.3)**2))
-toe=.22*np.exp(-.5*((Y+4.15)/.31)**2)*np.exp(-.5*((X-.56)/2.73)**2)
-flank=.14*np.exp(-.5*((np.abs(X)-5.5)/.19)**2)*np.exp(-.5*((Y+2.13)/1.76)**2)
-bounce_strength=np.clip((wash+toe+flank)*outside,0,.70)*cabinet
-bounce=plate(bounce_strength,.28+bounce_strength*.73)
+pracs=rgba(light,.4+light*.58)
+quad=np.array(manifest['openingQuad'])*[W,H]
+ds=[]
+for A,B in zip(quad,np.roll(quad,-1,axis=0)):
+    dx,dy=B-A
+    ds.append((dx*(y-A[1])-dy*(x-A[0]))/math.hypot(dx,dy))
+distance=np.maximum.reduce(tuple(-d for d in ds))
+outside=(distance>=.2)
+# Golden falloff focused on left bevel as if a blast lights the deep well; center
+# payoff still sits over untouched black glass/rendered game UI.
+yMid=quad[:,1].mean()
+xMid=quad[:,0].mean()
+well=np.exp(-np.maximum(0,distance)/13.2)*(.115+.39*np.exp(-.5*((x-xMid)/184)**2))*(
+     .45+.55*np.exp(-.5*((y-(yMid+90))/178)**2))
+sideX,sideY=np.asarray(manifest['lightingAnchors']['sideBounce'])*[W,H]
+side=.28*np.exp(-.5*(((x-sideX)/23)**2+((y-sideY)/125)**2))
+toeX,toeY=np.asarray(manifest['lightingAnchors']['apronBounce'])*[W,H]
+toe=.29*np.exp(-.5*(((x-toeX)/176)**2+((y-toeY)/31)**2))
+strength=np.clip(well+side+toe,0,.67)*outside*surface
+bounce=rgba(strength,.3+strength*.65)
 spec=[
- ('cabinet-base.webp',base,87),
- ('cabinet-practicals.webp',practical,83),
- ('cabinet-bounce.webp',bounce,80),
+ ('cabinet-base.webp',base,88),
+ ('cabinet-practicals.webp',pracs,83),
+ ('cabinet-bounce.webp',bounce,80)
 ]
-for file,pixels,q in spec:
-    pixels.save(root/file,format='WEBP',quality=q,method=6,alpha_quality=87,exact=False)
-runtime_size=sum((root/spec[0]).stat().st_size for spec in spec)
-if runtime_size>430*1024:
-    for q in [84,80,77,73,70,65]:
-        base.save(root/'cabinet-base.webp',format='WEBP',quality=q,method=6,alpha_quality=87,exact=False)
-        runtime_size=sum((root/spec[0]).stat().st_size for spec in spec)
-        if runtime_size<=430*1024:break
-for file,_,_ in spec:
-    a=Image.open(root/file).convert('RGBA')
-    print(file,a.size,(root/file).stat().st_size)
-print('Total runtime bytes:',runtime_size)
+for name,im,q in spec:
+    im.save(root/name,format='WEBP',quality=q,method=6,alpha_quality=87,exact=False)
+def size():
+    return sum((root/n).stat().st_size for n,_,_ in spec)
+for q in (84,81,76,71,65):
+    if size()<=430*1024:break
+    base.save(root/spec[0][0],format='WEBP',quality=q,method=6,alpha_quality=85,exact=False)
+for name,_,_ in spec:
+    im=Image.open(root/name).convert('RGBA')
+    print(name,im.size,(root/name).stat().st_size)
+print('Total runtime bytes:',size())

@@ -31,10 +31,15 @@ test('Bomb chain and Jackpot use scoring events, not canned rewards',()=>{
  assert.ok(jackpot.ev.some(e=>e.t==='pat'&&e.k==='line5'));
  for(const res of [bomb,jackpot])assert.equal(res.ev.find(e=>e.t==='payout').pay,res.pay);
 });
+test('V showcase is a real Tool pattern and not a Jackpot',()=>{
+ const v=replay('relay');
+ assert.ok(v.pats.some(p=>p.k==='vee'&&p.tag==='Tool'));
+ assert.ok(!v.pats.some(p=>p.k==='line5'));
+});
 const target=process.env.HE_PREVIEW_HTML||'../../graphics.html';
 if(fs.existsSync(target))test('all standalone HTML script blocks parse',()=>{
  const html=fs.readFileSync(target,'utf8');
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
- assert.equal(scripts.length,6);
+ assert.equal(scripts.length,8);
  scripts.forEach((s,i)=>new vm.Script(s[1],{filename:'preview block '+i}));
 });
