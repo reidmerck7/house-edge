@@ -1,0 +1,36 @@
+{
+  "mime": "audio/mp4",
+  "sampleRate": 48000,
+  "cues": {
+    "relay": {
+      "offset": 0.0,
+      "duration": 0.086,
+      "sampleOffset": 0,
+      "sampleLength": 4128
+    },
+    "reelStop": {
+      "offset": 0.192,
+      "duration": 0.235,
+      "sampleOffset": 9216,
+      "sampleLength": 11280
+    },
+    "nudgeLatch": {
+      "offset": 0.512,
+      "duration": 0.16,
+      "sampleOffset": 24576,
+      "sampleLength": 7680
+    },
+    "coinBrass": {
+      "offset": 0.768,
+      "duration": 0.33,
+      "sampleOffset": 36864,
+      "sampleLength": 15840
+    },
+    "blastBody": {
+      "offset": 1.1946666666666668,
+      "duration": 0.42,
+      "sampleOffset": 57344,
+      "sampleLength": 20160
+    }
+  }
+}
