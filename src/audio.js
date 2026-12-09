@@ -159,4 +159,11 @@ A.sfxs.roomcrossroads=()=>{const t=now();osc('sine',44,t,1.6,.14,null,{a:.4});
   for(let i=0;i<5;i++){noise(t+.12+i*.15,.14,.09,500,2400);osc('sine',320+i*40,t+.12+i*.15,.1,.02,null,{glide:900})}
   osc('sine',60,t+.35,.18,.45,null,{glide:40});osc('sine',58,t+.57,.18,.35,null,{glide:38});
   osc('sawtooth',mtof(38),t+.9,.7,.05,null,{lp:600,a:.1,rev:1});osc('sawtooth',mtof(39),t+.9,.7,.05,null,{lp:600,a:.1,rev:1})};
+A.sfxs.roomhall=()=>{const t=now();[0,.32,.64].forEach((s,i)=>{osc('sine',80,t+s,.09,.1,null,{glide:55});noise(t+s,.05,.05,300,1500)});
+  for(let i=0;i<12;i++)osc('triangle',mtof(72+[0,4,7,12][i%4]),t+.15+i*.055,.16,.025,null,{rev:1});
+  [0,4,7,11].forEach((s,i)=>osc('sine',mtof(60+s),t+.85+i*.03,1.1,.04,null,{a:.08,rev:1}))};
+A.sfxs.roomroute=()=>{const t=now();noise(t,.5,.05,800,5000);[0,1,2].forEach(i=>{osc('triangle',mtof(67+i*5),t+.55+i*.14,.25,.05,null,{rev:1});noise(t+.55+i*.14,.03,.06,4000)});
+  osc('sine',110,t+.1,.5,.08,null,{glide:220})};
+A.sfxs.roomrig=()=>{const t=now();for(let i=0;i<10;i++)noise(t+i*.035,.03,.06*(1-i/12),2500,9000);noise(t,.6,.04,5000,12000);
+  for(let i=0;i<8;i++)noise(t+.35+i*.04,.02,.07,1400,3200);osc('square',95,t+.9,.16,.14,null,{lp:520,glide:60});noise(t+.9,.08,.2,150,1100)};
 })();

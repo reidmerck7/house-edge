@@ -376,6 +376,9 @@ const SCENE={
   alley:()=>`<div class=sc-brick></div><div class=sc-rain></div><div class=sc-lamp></div><div class=sc-fog></div><div class=sc-puddle></div>`,
   vault:()=>`<div class=sc-plate></div><div class=sc-ring><i></i></div><div class=sc-vglow></div>`,
   chapel:()=>`<div class=sc-rays></div><div class=sc-arch></div><div class=sc-motes>${'<i></i>'.repeat(14)}</div>`,
+  hall:()=>`<div class=sc-hall></div><div class=sc-spots>${'<i></i>'.repeat(5)}</div><div class=sc-carpet></div>`,
+  route:()=>`<div class=sc-map></div><svg class=sc-fork viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M200 300V190M200 190L60 40M200 190V20M200 190L340 40"/></svg>`,
+  rig:()=>`<div class=sc-peg></div><div class=sc-lampr></div>`,
   crossroads:()=>`<div class=sc-smoke></div><div class=sc-road></div><div class=sc-candles>${'<i><b></b></i>'.repeat(7)}</div>`};
 function setRoom(k){k=k||'';if((modal.dataset.room||'')==k){mbox.classList.remove('enter');return}
   if(k)modal.dataset.room=k;else delete modal.dataset.room;rscene.innerHTML=k&&SCENE[k]?SCENE[k]():'';mbox.classList.toggle('enter',!!k);mbox.classList.toggle('deco',!k)}
@@ -384,6 +387,9 @@ const RFX={
   alley:{t:1400,h:()=>`<div class=fx-rain></div><div class=fx-neon><span>🌙</span><b>BACK ALLEY</b></div><div class=fx-fog></div>`},
   vault:{t:1450,h:()=>`<div class=fx-vlight></div><div class=fx-vdoor><div class=fx-bolts></div><div class=fx-wheel><i></i><i></i><i></i></div></div>`},
   chapel:{t:1500,h:()=>`<div class=fx-rays></div><div class=fx-arch></div><div class=fx-bloom></div>`},
+  hall:{t:1500,h:()=>`<div class=fx-hall>${'<i></i>'.repeat(6)}</div><div class=fx-sign>${[...'INTERMISSION'].map((c,i)=>`<span style="--d:${.15+i*.055}s">${c}</span>`).join('')}</div>`},
+  route:{t:1450,h:()=>`<svg class=fx-road viewBox="0 0 400 300"><path class=r0 d="M200 300V180"/><path class=r1 d="M200 180L70 50"/><path class=r2 d="M200 180V40"/><path class=r3 d="M200 180L330 50"/></svg><div class=fx-rsigns>${Object.values(HE.ROUTE).map((r,i)=>`<span style="--i:${i}">${r.e}</span>`).join('')}</div>`},
+  rig:{t:1400,h:()=>`<div class=fx-sparks>${Array.from({length:22},(_,i)=>`<i style="--a:${i*16.4-170}deg;--l:${90+(i*37)%120}px;--d:${(i%5)*.05}s"></i>`).join('')}</div><div class=fx-torch></div><div class=fx-stamp>RIGGING BENCH</div>`},
   crossroads:{t:1500,h:()=>`<svg class=fx-sigil viewBox="0 0 200 200"><circle cx=100 cy=100 r=78 /><path d="M34 166L166 34M34 34L166 166" /></svg><div class=fx-cands>${[0,1,2,3,4].map(i=>`<i style="--a:${-90+i*72}deg;--d:${.1+i*.14}s"><b></b></i>`).join('')}</div><div class=fx-red></div>`}};
 function roomEntrance(k,then){
   if(G.rm||!RFX[k]){then();return}
@@ -461,27 +467,37 @@ function openBossReward(){
 
 
 /* Keep workshop and reel device controls in the cabinet's existing modal/panel. */
+const RIGPLAIN={guide:'Before you nudge this reel, see which symbol would slide in. Free, every time.',
+  brake:'Between spins, keep one symbol on this reel in place for 1 Hold. The rest of the reel redraws.',
+  fuse:'Once per Shift, after the reels land, arm a Bomb, Dynamite or Volcano on this reel so it goes off before everything else.'};
+function rigTags(){const counts={};for(const s of R.bag)for(const tag of HE.SYM[s.k].tags)counts[tag]=(counts[tag]||0)+1;
+  return {counts,tags:HE.rigFocuses(R).sort((a,b)=>(counts[b]||0)-(counts[a]||0))}}
 function openRigWorkshop(){
-  const counts={};
-  for(const s of R.bag)for(const tag of HE.SYM[s.k].tags)counts[tag]=(counts[tag]||0)+1;
-  const tags=HE.rigFocuses(R).sort((a,b)=>(counts[b]||0)-(counts[a]||0));
+  const {counts,tags}=rigTags();
   if(!tags.length)return false;
-  openModal('<div class="lbl" style="color:var(--gold)">First Intermission</div><h2>The Rigging Bench</h2><p class="sub">Pick a specialty for this run and fit one device to your cabinet.</p>'+
-    '<div class="rig-form"><label class="rig-field"><span class="lbl">Draft focus</span><select id="rig-focus">'+
-    tags.map(t=>'<option>'+t+' ('+(counts[t]||0)+' in bag)</option>').join('')+
-    '</select><small>One matching slot in the first draft of each shift, plus one discounted Shop offer.</small></label>'+
-    '<label class="rig-field"><span class="lbl">Install on</span><select id="rig-reel">'+
-    Array.from({length:R.cols},(_,c)=>'<option value="'+c+'">Reel '+(c+1)+'</option>').join('')+
-    '</select><small>Choose any reel. The device stays on that reel for this run.</small></label></div>'+
-    '<fieldset class="rig-fieldset"><legend class="lbl">Cabinet device · one mount</legend><div class="cards">'+
-    Object.entries(HE.RIGS).map(([k,d])=>'<label class="card rig-option"><input type="radio" name="rig-kind" value="'+k+'" '+(k==='guide'?'checked':'')+'><span class="em">'+d.icon+'</span><span class="nm">'+d.name+'</span><span class="desc">'+d.desc+'</span></label>').join('')+
-    '</div></fieldset><div class="row"><button class="btn go" id="rig-install">Fit the rig</button></div>',b=>{
+  const radio=(name,val,inner,cls,checked,style='')=>`<label class="${cls}" style="${style}"><input type=radio name="${name}" value="${val}" ${checked?'checked':''}>${inner}</label>`;
+  openModal(`<div class="rsign rig">Rigging Bench<small>one-time setup · first intermission</small></div>
+    <p class="evtext host">Before the next Shift you rig your machine. Make three choices. They stay for the rest of the run.</p>
+    <div class=rig-step><div class=rig-n>1</div><div class=rig-body><div class=rig-h>Pick a specialty</div><p class=rig-p>The tag you want more of. Your Bag count is shown on each.</p>
+      <div class=rig-chips>${tags.map((t,i)=>radio('rig-focus',t,`<b>${t}</b><i>${counts[t]||0}</i>`,'rig-chip',i==0,`--tc:${HE.TAGCOL[t]}`)).join('')}</div>
+      <p class=rig-explain id=rig-fx></p></div></div>
+    <div class=rig-step><div class=rig-n>2</div><div class=rig-body><div class=rig-h>Pick a device</div><p class=rig-p>A gadget bolted onto one reel. You use it from the panel beside the machine.</p>
+      <div class="cards rig-devs">${Object.entries(HE.RIGS).map(([k,d])=>radio('rig-kind',k,`<span class="em">${d.icon}</span><span class="nm">${d.name}</span><span class="desc">${RIGPLAIN[k]||d.desc}</span>`,'card rig-option',k==='guide')).join('')}</div></div></div>
+    <div class=rig-step><div class=rig-n>3</div><div class=rig-body><div class=rig-h>Pick the reel it goes on</div><p class=rig-p>Reels are numbered left to right.</p>
+      <div class=rig-reels>${Array.from({length:R.cols},(_,c)=>radio('rig-reel',c,`<span>${c+1}</span>`,'rig-reel',c==Math.floor(R.cols/2))).join('')}</div></div></div>
+    <div class=rig-sum id=rig-sum></div>
+    <div class="row"><button class="btn go big" id="rig-install">Fit the rig ▸</button></div>`,b=>{
+      const val=n=>b.querySelector(`[name=${n}]:checked`)?.value;
+      const upd=()=>{const f=val('rig-focus'),k=val('rig-kind'),c=+val('rig-reel');
+        b.querySelector('#rig-fx').innerHTML=`<b style="color:${HE.TAGCOL[f]}">${f}</b> specialty: the first symbol draft of every Shift always includes a ${f} symbol, and the Shop stocks one ${f} symbol at 20% off.`;
+        b.querySelector('#rig-sum').innerHTML=`Fitting <b>${HE.RIGS[k].icon} ${HE.RIGS[k].name}</b> on <b>Reel ${c+1}</b> with a <b style="color:${HE.TAGCOL[f]}">${f}</b> specialty.`;
+        b.querySelectorAll('.rig-reel').forEach((el,i)=>el.classList.toggle('dev',i===c));b.querySelectorAll('.rig-reel span').forEach((el,i)=>el.dataset.d=i===c?HE.RIGS[k].icon:'')};
+      b.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{A.play('click');upd()});upd();
       b.querySelector('#rig-install').onclick=()=>{
-        const focus=tags[b.querySelector('#rig-focus').selectedIndex], k=b.querySelector('[name=rig-kind]:checked')?.value;
-        if(!HE.rigSet(R,focus,k,+b.querySelector('#rig-reel').value))return;
-        A.play('open');saveRun();openDoors();
+        if(!HE.rigSet(R,val('rig-focus'),val('rig-kind'),+val('rig-reel')))return;
+        A.play('lock');G.flashScreen('#ffd75e',.2);saveRun();openDoors();
       };
-    });
+    },'rig');
   return true;
 }
 function renderRig(){
@@ -528,26 +544,44 @@ function bossBrief(k,title){
     function openRoute(){
       A.play('door');
       const boss=HE.bossAt(R,R.shift+1);
+      const fx=r=>[r.rent==1?'Normal rent':r.rent<1?`Rent −${Math.round((1-r.rent)*100)}%`:`Rent +${Math.round((r.rent-1)*100)}%`,r.nudge?`${r.nudge>0?'+':'−'}${Math.abs(r.nudge)} Nudge`:'',r.hold?`${r.hold>0?'+':'−'}${Math.abs(r.hold)} Hold`:''].filter(Boolean).map(t=>`<em class="${/−\d+%|\+\d Nudge|\+\d Hold/.test(t)?'g':/\+\d+%|−\d (Nudge|Hold)/.test(t)?'b':''}">${t}</em>`).join('');
       const cards=Object.entries(HE.ROUTE).map(([k,r])=>
-        `<button type=button data-route="${k}"><strong>${r.e} ${r.n}</strong><small>${r.d}</small><small>Shift 2: ${$m(HE.rentAt(R,R.shift,r))} · Shift 3: ${$m(HE.rentAt(R,R.shift+1,r))}</small></button>`).join('');
-      openModal(`<h2>Pick a Two-Shift Route</h2><p class=sub>Your deal lasts through the boss. Then choose a room as usual. Vaults and Pacts can change these rent quotes.</p>
+        `<button type=button data-route="${k}"><span class=rt-e>${r.e}</span><strong>${r.n}</strong><span class=rt-fx>${fx(r)}</span><small>${r.d}</small><span class=rt-q><span>Next Shift<b>${$m(HE.rentAt(R,R.shift,r))}</b></span><span>Boss Shift<b>${$m(HE.rentAt(R,R.shift+1,r))}</b></span></span></button>`).join('');
+      openModal(`<div class="rsign route">Choose a Route<small>for the next two Shifts</small></div>
+        <p class="evtext host">The road to the boss forks. Your route sets the rent and your Nudges and Holds for the next Shift and the boss Shift. After the boss it ends.</p>
         ${bossBrief(boss,'BOSS IN ONE SHIFT')}
-        <div class=route-cards>${cards}</div>`,b=>{
+        <div class=route-cards>${cards}</div><p class=sub>Rent quotes are before any Vault or Pact changes.</p>`,b=>{
         b.querySelectorAll('[data-route]').forEach(el=>el.onclick=()=>{if(!HE.chooseRoute(R,el.dataset.route))return;A.play('open');saveRun();openDoors()});
-      });
+      },'route');
     }
+// one entrance per screen per intermission; the door hall skips its own when the bench or route already played one this intermission
+function intro(kind,fn){const at=R.shift+':'+(R.seed||''),seen=UI._intros||(UI._intros={});seen[at]=seen[at]||{};
+  if(seen[at][kind]||(kind=='hall'&&(seen[at].rig||seen[at].route))){fn();return}seen[at][kind]=1;roomEntrance(kind,fn)}
+function doorInfo(k){
+  const vaultRent=$m(HE.rentAt({...R,rentMul:{...R.rentMul,[R.shift]:1.5}},R.shift));
+  return ({shop:[`Buy relics, symbols, Fortunes and Chips, or cut a symbol from your Bag.`,`Spends your Savings (${$m(R.money)}).`],
+    alley:[`A random encounter: a deal, a gamble or a gift.`,`Some choices cost money or add Junk. Most let you walk away.`],
+    vault:[`One free Uncommon or Rare relic.`,`Next Shift's rent rises 50%: ${$m(HE.rentAt(R,R.shift))} → ${vaultRent}.`],
+    crossroads:[`Choose 1 of 2 Pacts: strong, permanent effects.`,`Every Pact has a permanent price. Slots used: ${R.pacts.length}/${HE.pslots(R)}.`],
+    chapel:[`Remove up to 2 symbols from your Bag, free.${R.pacts.length?' Or break a Pact.':''}`,`Free.`]})[k]}
 function openDoors(){
-  if(HE.rigcraftOn(R)&&R.shift>=1&&!R.rigcraft&&openRigWorkshop())return;
-  if(HE.routePending(R)){openRoute();return}
+  if(HE.rigcraftOn(R)&&R.shift>=1&&!R.rigcraft&&rigTags().tags.length){intro('rig',openRigWorkshop);return}
+  if(HE.routePending(R)){intro('route',openRoute);return}
+  intro('hall',openDoorsNow);
+}
+function openDoorsNow(){
   const route=HE.routeFor(R,R.shift);
   const D=HE.doors(R);const boss=HE.isBossShift(R.shift)?(R.bosses[Math.floor(R.shift/3)]||null):null;
   A.play('door');
-  openModal(`<h2>Choose a Door</h2><p class=sub>Next: ${R.endless?'Endless':'Casino '+ROMAN[Math.floor(R.shift/3)]}, Shift ${R.shift%3+1} · Rent ${$m(HE.rentAt(R,R.shift))}</p>
+  const next=`${R.endless?'Endless':'Casino '+ROMAN[Math.floor(R.shift/3)]}, Shift ${R.shift%3+1}`;
+  openModal(`<div class="rsign hall">Intermission<small>between Shifts</small></div>
+   <div class=steps><span class=on><b>1</b> Pick one door</span><i>›</i><span><b>2</b> Use the room</span><i>›</i><span><b>3</b> ${next} · rent ${$m(HE.rentAt(R,R.shift))}</span></div>
+   <p class=sub>You get one door. The others close until the next intermission.</p>
    ${route?'<p class=sub>On the <b class=gold>'+route.n+'</b> route through the boss. '+route.d+'</p>':''}
    ${bossBrief(boss,'HIGH ROLLER SHIFT NEXT')|| (HE.soloRules(R)?bossBrief(HE.bossAt(R,R.shift+1),'BOSS IN ONE SHIFT'):'')}
-   <div class=cards>${D.map(k=>`<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':k=='crossroads'?'#ff3a5a':'#b17dff'}" data-door="${k}"><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=desc>${DOORS[k].d}</div></div>`).join('')}</div>`,b=>{
+   <div class="cards doors">${D.map(k=>{const [g,c]=doorInfo(k);return `<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':k=='crossroads'?'#ff3a5a':'#b17dff'}" data-door="${k}"><div class=door-lite></div><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=dg><b>You get</b>${g}</div><div class=dc><b>It costs</b>${c}</div><div class=knob></div></div>`}).join('')}</div>`,b=>{
     b.querySelectorAll('[data-door]').forEach(el=>el.onclick=()=>{const k=el.dataset.door;A.play('open');HE.enterDoor(R,k);saveRun();roomEntrance(k,openRoom)});
-  });
+  },'hall');
 }
 function openRoom(){({shop:openShop,event:openEvent,vault:openVault,chapel:openChapel,crossroads:openCrossroads})[R.phase]?.()}
 const pactCard=(k,extra='')=>{const d=HE.PACT[k];return `<div class="card pactcard" ${extra}><div class=rar style="color:#ff6b86">Pact</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div><div class=cost>The price: ${d.cost}</div>${HE.Readout?HE.Readout.card('pact',k):''}</div>`};
