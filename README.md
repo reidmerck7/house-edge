@@ -1,3 +1,11 @@
+# House Edge 0.5.0 · Night Shift
+
+The approved 0.4.2 Balanced Preview with a full graphical overhaul: a new cabinet and reels, a square-by-square scoring count, new strikes, a tiered payout, a reel whir, and a calmer UI. Rules and balance are unchanged from 0.4.2. See the [changelog](CHANGELOG.md).
+
+Edit the files in `src/`, then run `node build.mjs` to rebuild `index.html`. Run `node --test tests/*.test.cjs` to check the rules and the engine lock.
+
+---
+
 # House Edge 0.4.2 · Balanced Preview
 
 A standalone buildcraft prototype based on the iPhone-capable 0.3.0 bomb-patch build. Download **index.html** from this branch and open it in a desktop browser, or serve this directory with `python3 -m http.server 8000`. It is not deployed to the live Pages site. The prototype uses a separate local save for solo runs and unlocks.
