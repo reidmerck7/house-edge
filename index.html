@@ -191,6 +191,31 @@ button .chip{position:absolute;top:-6px;right:-6px;background:#57e389;color:#041
 #vswait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:22px 30px;text-align:center;font-size:18px;min-width:340px}
 .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(232,198,106,.25);border-top-color:var(--gold2);margin:4px auto 12px;animation:spn 1s linear infinite}
 @keyframes spn{to{transform:rotate(360deg)}}
+/* expansion: pacts, chips, machine events */
+.rdiv{width:2px;align-self:stretch;margin:2px 6px;background:linear-gradient(transparent,#ff3a5a,transparent)}
+.relic.pact{--rc:#ff3a5a;background:radial-gradient(circle at 50% 35%,#5a0f22,#1a0408);animation:pactglow 2.4s ease-in-out infinite}
+@keyframes pactglow{50%{box-shadow:0 0 22px #ff2a4a,0 4px 0 rgba(0,0,0,.5)}}
+.rslot.pact{border-color:rgba(255,58,90,.45)}
+#chips .chip{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;cursor:pointer;position:relative;
+  background:repeating-conic-gradient(#f4e6c4 0 12deg,#7a1630 12deg 30deg);box-shadow:inset 0 0 0 6px rgba(20,6,14,.85),0 3px 0 rgba(0,0,0,.5)}
+#chips .chip:hover{transform:translateY(-2px) rotate(12deg)}
+#chips .chip.empty{background:none;box-shadow:none;border:1px dashed rgba(232,198,106,.4);opacity:.4;cursor:default;transform:none}
+#chipon{min-height:0;text-align:center;font:700 12px var(--fu);color:#ffd75e;margin:-2px 0 8px}
+#chipon:not(:empty){padding:6px;border:1px solid #ffd75e;border-radius:10px;background:rgba(255,215,94,.08);animation:chipon 1s ease-in-out infinite}
+@keyframes chipon{50%{box-shadow:0 0 14px rgba(255,215,94,.55)}}
+#mev{position:absolute;left:50%;transform:translateX(-50%);z-index:1;padding:8px 22px;border-radius:999px;font:700 20px var(--fu);letter-spacing:.04em;white-space:nowrap;pointer-events:auto;
+  background:linear-gradient(180deg,rgba(30,10,28,.95),rgba(10,4,12,.95));border:2px solid var(--mc,#7dffb2);color:var(--mc,#7dffb2);box-shadow:0 0 26px color-mix(in srgb,var(--mc) 55%,transparent)}
+#mev.show{animation:mevin .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mevin{0%{transform:translateX(-50%) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.card.pactcard{--rc:#ff3a5a;background:linear-gradient(180deg,#3a0816,#12040a)}
+.card .cost{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,58,90,.35);color:#ff8fa6;font:600 12.5px var(--fu)}
+.card.chipcard .em{filter:drop-shadow(0 0 8px rgba(255,215,94,.5))}
+.rivals{display:flex;flex-direction:column;gap:10px}
+.rivals>div{border-top:1px solid rgba(232,198,106,.2);padding-top:8px}
+.rivals>div:first-child{border-top:none;padding-top:0}
+.place{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);margin:6px 0}
+.place b.pos{font:400 26px var(--fd);color:var(--gold)}
+.place.me{outline:1px solid var(--gold)}
 /* The canvas uses the same space the HUD reserves between its controls. */
 #machine-space,#phone-tools,.sheet-close,#sheet-shade{display:none}
 #rotate-tip{width:min(340px,calc(100% - 36px));padding:24px;text-align:center;color:var(--ink);background:#201024}
@@ -235,6 +260,9 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
   #hud .side.open{display:block;position:fixed;z-index:3;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;width:min(340px,calc(100% - 24px));max-height:calc(100% - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain;background:#1d1020}
   #sheet-shade.open{display:block;position:fixed;inset:0;z-index:2;background:rgba(8,3,10,.66)}
   #relpop{flex-wrap:wrap;justify-content:center;width:min(284px,94vw)}#relpop>div{flex-basis:100%}
+  #mev{padding:1px 8px;font-size:12px;line-height:17px;overflow:hidden;text-overflow:ellipsis}
+  .rdiv{flex:0 0 2px;margin:3px 1px}
+  .vsnames{overflow-wrap:anywhere}
   .sheet-close{display:block;margin:0 0 8px auto}
   .prow{min-height:36px}.rvb{max-width:160px}
   #toasts{top:max(10px,env(safe-area-inset-top));width:min(92vw,480px);text-align:center}
@@ -317,11 +345,13 @@ button,.card,.door,.relic,.actbox,.fort,.bsym,#cv{touch-action:manipulation}
   <div id="rightpanel" class="side deco">
     <button class="btn sm sheet-close">Close</button><h4>ACTIVE</h4><div id="actbox"></div>
     <h4>FORTUNES</h4><div class="forts" id="forts"></div>
+    <h4>CHIPS</h4><div class="forts" id="chips"></div><div id="chipon"></div>
     <div class="counts"><div><b id="nudges">0</b><span class="lbl">Nudges</span></div><div><b id="holds">0</b><span class="lbl">Holds</span></div><div><b id="bagn">0</b><span class="lbl">Bag</span></div></div>
     <div class="sidebtns"><button class="btn sm" id="bagbtn">Bag (B)</button><button class="btn sm" id="speedbtn">Speed 1×</button><button class="btn sm" id="sndbtn">Sound</button><button class="btn sm" id="quitbtn">Menu</button></div>
   </div>
   <div id="scorebar"><div class="plate" id="pc"><span class="lbl">Coins</span><b id="cval">0</b></div><span class="times">×</span><div class="plate" id="pm"><span class="lbl">Mult</span><b id="mval">1</b></div></div>
   <button id="spinbtn" class="btn go big">Spin</button>
+  <div id="mev" class="deco" hidden></div>
 </div>
 <div id="bigpay" hidden><div class="tier"></div><div class="num"></div></div>
 <div id="toasts"></div>
@@ -363,7 +393,7 @@ const pickOf=(x,list)=>list.length?list[Math.floor(x.rand()*list.length)]:null;
 S('cherry','Cherry','🍒',['Food'],1,0,'+1 coin for each adjacent <b>Food</b>.',x=>x.addC(x.adjT('Food').length));
 S('lemon','Lemon','🍋',['Food'],2,0,'Sour, but it pays.');
 S('strawberry','Strawberry','🍓',['Food'],1,0,'<b>Grows</b> +1 when next to another <b>Food</b>.',x=>{if(x.adjT('Food').length)x.grow(x.sym,1)});
-S('grapes','Grapes','🍇',['Food'],2,1,'When <b>destroyed</b>, <b>spawns</b> 2 Cherries.',null,{die:x=>{x.spawn('cherry');x.spawn('cherry')}});
+S('grapes','Grapes','🍇',['Food'],2,1,'When <b>destroyed</b> or blasted, bursts for good and <b>spawns</b> 2 Cherries.',null,{die:x=>{x.spawn('cherry');x.spawn('cherry')}});
 S('seed','Seed','🌱',['Food'],0,0,'<b>Countdown</b> 5: sprouts into a random Uncommon or Rare <b>Food</b>.',null,
   {cd:5,cdFx:(x,c,r)=>{const L=Object.values(HE.SYM).filter(d=>d.tags.includes('Food')&&d.r>=1&&d.r<=2&&!d.noPool);x.transform(c,r,pickOf(x,L).k)}});
 S('watermelon','Watermelon','🍉',['Food'],3,1,'+1 Mult if 4+ <b>Food</b> are on the board.',x=>{if(x.count('Food')>=4)x.mult(1)});
@@ -386,7 +416,7 @@ S('dragon','Dragon','🐉',['Beast','Cosmic'],5,3,'<b>Eats</b> the most valuable
 S('blackcat','Black Cat','🐈‍⬛',['Beast','Cursed'],-2,1,'<b>Lucky</b> symbols on the board score double.',null,{aura:'blackcat'});
 
 // GEM — the Solitaire archetype: few, valuable pieces
-S('geode','Geode','🪨',['Gem'],1,0,'When <b>destroyed</b>, <b>spawns</b> 2 random <b>Gems</b>.',null,{die:x=>{const L=['ring','orb','amulet','geode','diamond'];for(let i=0;i<2;i++)x.spawn(pickOf(x,L))}});
+S('geode','Geode','🪨',['Gem'],1,0,'When <b>destroyed</b> or blasted, breaks open for good and <b>spawns</b> 2 random <b>Gems</b>.',null,{die:x=>{const L=['ring','orb','amulet','geode','diamond'];for(let i=0;i<2;i++)x.spawn(pickOf(x,L))}});
 S('ring','Ring','💍',['Gem'],4,1,'+2 coins for each adjacent <b>Gem</b>.',x=>x.addC(2*x.adjT('Gem').length));
 S('diamond','Diamond','💎',['Gem'],8,2,'×1.5 Mult if it is the only <b>Gem</b> on the board.',x=>{if(x.count('Gem')==1)x.xmult(1.5)});
 S('orb','Crystal Ball','🔮',['Gem','Cosmic'],2,1,'+1 Mult for each <b>Gem</b> on the board.',x=>x.mult(x.count('Gem')));
@@ -394,8 +424,8 @@ S('amulet','Evil Eye','🧿',['Gem','Lucky'],2,1,'+3 coins for each adjacent <b>
 S('crown','Crown','👑',['Gem'],10,3,'×2 Mult. Adjacent <b>Gems</b> <b>retrigger</b>.',x=>{x.xmult(2);x.adjT('Gem').forEach(a=>x.retrig(a.c,a.r))});
 
 // TOOL — the Demolition archetype: destroy for payouts, refill with spawners
-S('bomb','Bomb','💣',['Tool'],0,1,'<b>Destroys</b> adjacent symbols and gains 2× their value. Chain reacts!',x=>{x.explode(x.c,x.r,x.adj(),2)},{boom:1});
-S('dynamite','Dynamite','🧨',['Tool'],0,2,'<b>Destroys</b> every symbol in its row and gains 3× their value.',x=>{x.explode(x.c,x.r,x.row(),3)},{boom:1});
+S('bomb','Bomb','💣',['Tool'],0,1,'<b>Blasts</b> adjacent symbols off the board for this spin and gains 3× their value. Junk and Cursed are blown away for good. Chain reacts!',x=>{x.explode(x.c,x.r,x.adj(),3)},{boom:1});
+S('dynamite','Dynamite','🧨',['Tool'],0,2,'<b>Blasts</b> every symbol in its row off the board for this spin and gains 4× their value. Junk and Cursed are blown away for good.',x=>{x.explode(x.c,x.r,x.row(),4)},{boom:1});
 S('pickaxe','Pickaxe','⛏️',['Tool'],1,0,'<b>Destroys</b> an adjacent Geode. +1 Mult for each Geode it breaks.',x=>{const t=pickOf(x,x.adj().filter(a=>a.s.k=='geode'));if(t){x.destroy(t.c,t.r);x.mult(1)}});
 S('hammer','Hammer','🔨',['Tool'],1,1,'+1 coin for every symbol <b>destroyed</b> this run.',x=>x.addC(x.R.stats.destroyed));
 S('magnet','Magnet','🧲',['Tool'],1,0,'+2 coins for each <b>Coin</b> on the board.',x=>x.addC(2*x.count('Coin')));
@@ -428,7 +458,7 @@ S('portal','Portal','🌀',['Chaos'],1,2,'Turns an adjacent Common into a random
 S('coin','Coin','🪙',['Coin'],1,0,'Plain, honest money.');
 S('cash','Cash','💵',['Coin'],2,0,'+1 coin for each adjacent <b>Coin</b>.',x=>x.addC(x.adjT('Coin').length));
 S('moneybag','Money Bag','💰',['Coin'],2,1,'<b>Grows</b> +1 every time it scores.',x=>x.grow(x.sym,1));
-S('piggy','Piggy','🐷',['Coin','Beast'],0,1,'<b>Grows</b> +2 each spin. When <b>destroyed</b>, pays 3× its value.',x=>x.grow(x.sym,2),{die:(x,s,c,r)=>x.bonusC(c,r,3*Math.max(0,x.val(s)))});
+S('piggy','Piggy','🐷',['Coin','Beast'],0,1,'<b>Grows</b> +2 each time it lands. When <b>destroyed</b> or blasted, smashes open for good and pays 3× its value.',x=>x.grow(x.sym,2),{die:(x,s,c,r)=>x.bonusC(c,r,3*Math.max(0,x.val(s)))});
 S('bank','Bank','🏦',['Coin'],3,2,'+1 Mult for every 4 <b>Coins</b> in your Bag.',x=>x.mult(Math.floor(x.bagCount(s=>x.has(s,'Coin'))/4)));
 
 // CURSED — the Bad Omen archetype
@@ -476,7 +506,7 @@ Rl('spare','Spare Key','🗝️',0,'+1 Hold every Shift.',{holds:1});
 Rl('starlight','Starlight','🌠',0,'+1 Mult for each <b>Cosmic</b> symbol on the board.',{score:x=>x.mult(x.count('Cosmic'))});
 Rl('snowball','Snowball','☃️',0,'Gains +0.1 Mult every spin, forever.',{score:(x,rel)=>x.mult(rel.s||0),endSpin:(R,rel)=>{rel.s=Math.round(((rel.s||0)+.1)*10)/10},show:rel=>'+'+(rel.s||0)});
 Rl('pity','Pity Timer','⏳',0,'A spin that pays under 10% of rent adds +1 Mult to the next spin. Stacks.',{score:(x,rel)=>x.mult(rel.s||0),endSpin:(R,rel,p)=>{rel.s=p<HE.rent(R)*.1?(rel.s||0)+1:0},show:rel=>rel.s?'+'+rel.s:''});
-Rl('recycler','Recycler','♻️',0,'When a symbol is <b>destroyed</b>, 40% chance to <b>spawn</b> a random Common.',{die:x=>{if(x.chance(.4))x.spawn(x.randSym(0))}});
+Rl('recycler','Recycler','♻️',0,'When a symbol is <b>destroyed</b> for good, 40% chance to <b>spawn</b> a random Common.',{die:(x,s,c,r,perm)=>{if(perm&&x.chance(.4))x.spawn(x.randSym(0))}});
 Rl('emptyroom','Empty Room','🕳️',0,'+1 Mult for each empty slot on the board.',{score:x=>x.mult(x.empties())});
 Rl('rabbitfoot','Rabbit\'s Foot','🐾',0,'<b>Lucky</b> symbols score +2 coins.',{coin:(x,s)=>x.has(s,'Lucky')?2:0});
 // Uncommon
@@ -597,7 +627,7 @@ const HE = globalThis.HE = globalThis.HE || {};
 
 /* ---------- tuning knobs (set by the balance simulator) ---------- */
 HE.T = {
-  rentBase: 220, rentGrow: 2.05, spins: 7, shifts: 9, startMoney: 10,
+  rentBase: 220, rentGrow: 2.13, spins: 7, shifts: 9, startMoney: 10,
   nudges: 2, holds: 1, slots: 5, fslots: 2,
   pickOdds: [[72,25,3,0],[55,33,11,1],[42,38,17,3]],
   relOdds:  [[58,34,8,0],[45,38,15,2],[34,40,22,4]],
@@ -627,14 +657,15 @@ HE.newRun = function(meta, mk, stake, seed){
     nudges:0, holds:0, held:[], board:null, rest:[], patLv:{}, rerolls:1, uid:1, rentMul:{},
     stats:{earned:0,destroyed:0,eaten:0,spins:0,bought:0,best:0,bestM:1,jackpots:0,pats:0,shiftsCleared:0,bosses:0,removes:0,maxRetrig:0},
     phase:'idle', boss:null, expanded:0, pendC:0, unl, bosses:[], disabled:-1, log:[],
-    earn:0, credit:0, bailCasino:-1, pickRoll:0, vs:meta.vs?1:0, taken:{}, outbox:[], nudgeDebt:0};
+    earn:0, credit:0, bailCasino:-1, pickRoll:0, vs:meta.vs?1:0, taken:{}, outbox:[], nudgeDebt:0,
+    pacts:[], pslots:2, chips:[], cslots:2, chipOn:null, mev:null, extraSlots:0};
   for(const k of M.bag) R.bag.push(HE.newSym(R,k));
   for(const k of (M.relics||[])) R.relics.push({k});
   if(M.freeRelic){const k=HE.randRelic(R,1);if(k)R.relics.push({k})}
   if(meta.favor){const k=HE.randRelic(R,pickW(R,[0,60,35,5]));if(k&&!R.relics.some(r=>r.k==k))R.relics.push({k});R.favorUsed=1}
   HE.stream(R,'bosses',()=>{const pool=Object.keys(HE.BOSS).filter(k=>!HE.BOSS[k].final);shuffle(R,pool);R.bosses=[pool[0],pool[1],'house']});
   HE.startShift(R);
-  return R;
+  return HE.fixRun(R);
 };
 HE.unlockedPool = meta => {
   const un = (meta&&meta.unl)||{sym:[],rel:[]};
@@ -642,21 +673,35 @@ HE.unlockedPool = meta => {
           rel:Object.keys(HE.REL).filter(k=>!(k in HE.LOCKED_REL)||un.rel.includes(k))};
 };
 HE.isBossShift = s => s%3==2;
-HE.rentAt = (R,shift) => nice(HE.T.rentBase*Math.pow(HE.T.rentGrow,shift)*(shift==0?.6:1)*(1+.15*R.stake)*(R.rentMul[shift]||1));
+// older saves predate the expansion fields
+HE.fixRun = R => {const d={pacts:[],pslots:2,chips:[],cslots:2,chipOn:null,mev:null,extraSlots:0};for(const k in d)if(R[k]==null)R[k]=d[k];
+  for(const k of ['events','pacts'])if(R.stats[k]==null)R.stats[k]=0;return R};
+HE.pact = (R,k) => !!(R.pacts&&R.pacts.includes(k));
+HE.pslots = R => R.pslots||2;
+HE.cslots = R => (R.cslots||2) + HE.relSum(R,'cslots');
+HE.fslots = R => R.fslots + HE.relSum(R,'fslots');
+HE.evRate = R => {if(!HE.MEV)return 0;return Math.min(.8,.12*HE.relDefs(R).reduce((a,d)=>a*(d.evRate||1),1))};
+HE.rentAt = (R,shift) => nice(HE.T.rentBase*Math.pow(HE.T.rentGrow,shift)*(shift==0?.6:1)*(1+.15*R.stake)*(R.rentMul[shift]||1)*(HE.pact(R,'blood')?1.5:1)*(HE.pact(R,'borrowed')?1.5:1));
 HE.rent = R => HE.rentAt(R,R.shift);
 HE.relDefs = R => R.relics.map(r=>HE.REL[r.k]);
 HE.relSum = (R,prop) => HE.relDefs(R).reduce((a,d)=>a+(d[prop]||0),0);
 HE.relHas = (R,prop) => HE.relDefs(R).some(d=>d[prop]);
-HE.slots = R => R.slots + HE.relSum(R,'slots');
+HE.slots = R => R.slots + HE.relSum(R,'slots') + (R.extraSlots||0);
 HE.priceMul = R => HE.relDefs(R).reduce((a,d)=>a*(d.price||1),1)*(R.stake>=4?1.2:1);
 
 HE.startShift = function(R){
   R.spin=0; const bi=Math.floor(R.shift/3);
   if(HE.isBossShift(R.shift)&&!R.bosses[bi]){const pool=Object.keys(HE.BOSS).filter(k=>!HE.BOSS[k].final);R.bosses[bi]=pick(R,pool)}
   R.boss = HE.isBossShift(R.shift)?R.bosses[bi]:null;
-  R.spinsPer = R.boss=='slowclock'?5:HE.T.spins;
-  R.nudges = Math.max(0,HE.T.nudges + HE.relSum(R,'nudges') - (R.stake>=2?1:0));
-  R.holds = HE.T.holds + HE.relSum(R,'holds');
+  HE.fixRun(R);
+  R.spinsPer = (R.boss=='slowclock'?5:HE.T.spins) - (HE.pact(R,'sloth')?1:0) + (HE.pact(R,'borrowed')?2:0);
+  R.nudges = Math.max(0,HE.T.nudges + HE.relSum(R,'nudges') - (R.stake>=2?1:0)) + (HE.pact(R,'sloth')?3:0);
+  R.holds = HE.T.holds + HE.relSum(R,'holds') + (HE.pact(R,'sloth')?2:0);
+  R.shiftNews=[];
+  if(HE.relHas(R,'freeFort')&&R.forts.length<HE.fslots(R)){const L=Object.keys(HE.FORT).filter(k=>!HE.FORT[k].vs||R.vs);const k=pick(R,L);R.forts.push(k);R.shiftNews.push('🥠 Cookie Jar: '+HE.FORT[k].e+' '+HE.FORT[k].n)}
+  if(HE.relHas(R,'freeChip')&&HE.CHIP&&R.chips.length<HE.cslots(R)){const k=pick(R,Object.keys(HE.CHIP));R.chips.push(k);R.shiftNews.push('🥞 Chip Stack: '+HE.CHIP[k].e+' '+HE.CHIP[k].n)}
+  if(HE.pact(R,'serpent')){const L=R.bag.filter(s=>!s.e&&!HE.SYM[s.k].noRemove);const s=pick(R,L);if(s){s.e='cursed';R.shiftNews.push('🐍 The Serpent curses your '+HE.SYM[s.k].e+' '+HE.SYM[s.k].n)}}
+  if(HE.pact(R,'midnight')){R.bag.push(HE.newSym(R,'skull'));R.shiftNews.push('🕛 A 💀 Skull joins your Bag')}
   if(R.nudgeDebt){const n=Math.min(R.nudges,R.nudgeDebt);R.nudges-=n;R.nudgeDebt-=n}
   R.held=[]; R.board=null; R.phase='idle'; R.firstSpin=1; R.earn=0;
 };
@@ -681,8 +726,27 @@ HE.deal = function(R){
   R.board=board; R.held=[]; R.phase='decide'; R.pendC=0; R.pendEv=[];
   R.disabled = (R.boss=='magician'&&R.relics.length)?Math.floor(HE.rand(R)*R.relics.length):-1;
   if(R.boss=='house'&&R.relics.length>1) shuffle(R,R.relics);
+  rollEvent(R);
   return true;
 };
+function rollEvent(R){
+  R.mev=null; if(!HE.MEV) return;
+  const force=R.forceEv, hex=R.vsHex; R.forceEv=0; R.vsHex=0;
+  if(!(hex||force||HE.rand(R)<HE.evRate(R))) return;
+  const noBad=HE.relHas(R,'noBadEv'); let good=hex?false:noBad?true:HE.rand(R)<.5;
+  if(hex&&noBad) return;
+  const L=Object.keys(HE.MEV).filter(k=>!!HE.MEV[k].good==good&&!(k=='short'&&!R.relics.length));
+  const k=pick(R,L); if(!k) return;
+  const P=good?HE.relDefs(R).reduce((a,d)=>Math.max(a,d.evPower||1),1):1;
+  R.mev={k,p:P}; R.stats.events=(R.stats.events||0)+1;
+  const cells=[];for(let c=0;c<R.cols;c++)for(let r=0;r<R.rows;r++){const s=R.board[c][r];if(s&&!s.temp)cells.push([c,r])}
+  if(k=='tilt'){const m=Math.floor(HE.rand(R)*R.cols);R.mev.col=m;for(let r=0;r<R.rows;r++){const s=R.board[m][r];if(s&&!s.temp)R.rest.push(s);R.board[m][r]=temp(R,'can')}}
+  if(k=='short'&&R.disabled<0) R.disabled=Math.floor(HE.rand(R)*R.relics.length);
+  if(k=='rats'){R.bag.push(HE.newSym(R,'rat'),HE.newSym(R,'rat'))}
+  if(k=='audit'){const n=Math.floor(R.money*.05);R.money-=n;R.mev.n=n}
+  if(k=='wild'){shuffle(R,cells).slice(0,2*P).forEach(([c,r])=>R.board[c][r].wildT=1)}
+  if(k=='golden'){shuffle(R,cells).filter(([c,r])=>!R.board[c][r].e).slice(0,P).forEach(([c,r])=>R.board[c][r].e='gild')}
+}
 const enter = (R,s) => {if(s&&!s.temp){const cdx=HE.relDefs(R).reduce((a,d)=>a*(d.cdx||1),1);s.cnt+=cdx}return s};
 HE.nudge = function(R,c,dir){
   if(R.phase!='decide'||R.nudges<=0||!R.board[c]) return false;
@@ -723,6 +787,14 @@ HE.useActive = function(R,tgt){
     case 'transmute':{ const d0=HE.SYM[s.k]; const L=R.unl.sym.filter(k=>HE.SYM[k].r==Math.min(3,d0.r+1));
       const k=pick(R,L); if(!k) return false; s.k=k; s.g=0; s.cnt=0; break;}
     case 'freeze': R.held=[]; for(let c=0;c<R.cols;c++) R.held.push(c); break;
+    case 'lasso':{ const L=R.rest.filter(b=>!b.temp).sort((p,q)=>HE.symVal(q)-HE.symVal(p)); if(!L[0]||s.temp) return false;
+      const b=L[0]; R.rest=R.rest.filter(q=>q!==b); R.rest.push(s); R.board[tgt.c][tgt.r]=b; break;}
+    case 'coinflip': R.flip=1; break;
+    case 'overclock': R.overclock=1; break;
+    case 'megaphone': R.forceEv=1; break;
+    case 'tornado':{ let n=0; for(let c=0;c<R.cols;c++)for(let r=0;r<R.rows;r++){const q=R.board[c][r];if(!q||q.e=='steel'||q.k=='debt')continue;const d0=HE.SYM[q.k];
+        if(d0.tags.includes('Junk')||d0.tags.includes('Cursed')||q.e=='cursed'){if(!q.temp){R.bag=R.bag.filter(b=>b.u!==q.u);R.stats.destroyed++}R.board[c][r]=null;n++;R.pendEv.push({t:'destroy',c,r,k:q.k})}}
+      if(!n) return false; R.pendM=(R.pendM||0)+n; break;}
   }
   a.ch=0; return true;
 };
@@ -761,9 +833,12 @@ HE.score = function(R){
   const B=R.board, C=R.cols, Rw=R.rows, ev=R.pendEv||[], st={C:0,M:1,retrigs:0,dSpin:0,flags:{}};
   const defs=[]; R.relics.forEach((rel,i)=>{if(i!==R.disabled)defs.push({def:HE.REL[rel.k],rel,i})});
   const flag=p=>defs.some(o=>o.def[p]);
-  const growx=defs.reduce((a,o)=>a*(o.def.growx||1),1), loaded=flag('loaded'), echo=flag('echo'), badomen=flag('badomen');
+  const gluttony=HE.pact(R,'gluttony');
+  const growx=defs.reduce((a,o)=>a*(o.def.growx||1),1), loaded=flag('loaded'), echo=flag('echo'), badomen=flag('badomen'), midnight=HE.pact(R,'midnight');
   const retrigMult=defs.reduce((a,o)=>a+(o.def.retrigMult||0),0), patPlus=defs.reduce((a,o)=>a+(o.def.patPlus||0),0);
   const coinFns=defs.filter(o=>o.def.coin), dieFns=defs.filter(o=>o.def.die), eatFns=defs.filter(o=>o.def.eat);
+  const devil=HE.pact(R,'devil'), chaos=flag('chaos'), mev=R.mev, mevK=mev&&mev.k, mevP=mev?mev.p||1:1, chip=R.chipOn;
+  const patBonus={};defs.forEach(o=>{const b=o.def.patBonus;if(b)for(const k in b)patBonus[k]=(patBonus[k]||0)+b[k]});
   let cur=null, relSrc=-1;
   const alive=(c,r)=>{const s=B[c]&&B[c][r];return s&&!s.dead?s:null};
   const adjAt=(c,r)=>{const o=[];for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){if(!dc&&!dr)continue;const s=alive(c+dc,r+dr);if(s)o.push({c:c+dc,r:r+dr,s})}return o};
@@ -774,7 +849,7 @@ HE.score = function(R){
   const x = {R,
     get c(){return cur.c}, get r(){return cur.r}, get sym(){return cur.s},
     rand:()=>HE.rand(R),
-    chance:p=>{const a=HE.rand(R)<p;return loaded?(a||HE.rand(R)<p):a},
+    chance:p=>{if(devil)return true;if(chaos)p=Math.min(1,p*2);const a=HE.rand(R)<p;return loaded?(a||HE.rand(R)<p):a},
     roll:n=>{const a=1+Math.floor(HE.rand(R)*n);return loaded?Math.max(a,1+Math.floor(HE.rand(R)*n)):a},
     adj:()=>adjAt(cur.c,cur.r), adjT:t=>adjAt(cur.c,cur.r).filter(a=>has(a.s,t)),
     row:()=>allCells().filter(a=>a.r==cur.r&&a.c!=cur.c), col:()=>allCells().filter(a=>a.c==cur.c&&a.r!=cur.r),
@@ -793,11 +868,11 @@ HE.score = function(R){
     explode:(c,r,targets,mul)=>{const q=[{c,r,targets,mul}];let guard=0;
       while(q.length&&guard++<60){const e=q.shift();ev.push({t:'boom',c:e.c,r:e.r});
         for(const a of e.targets){const s=alive(a.c,a.r);if(!s||s.e=='steel')continue;const v=Math.max(0,HE.symVal(s)),boom=HE.SYM[s.k].boom;
-          if(destroy(a.c,a.r)){cur.coins+=e.mul*v;if(boom)q.push({c:a.c,r:a.r,targets:HE.SYM[s.k].k=='dynamite'?allCells().filter(b=>b.r==a.r):adjAt(a.c,a.r),mul:HE.SYM[s.k].k=='dynamite'?3:2})}}}},
+          if(destroy(a.c,a.r,'blast')){cur.coins+=e.mul*v;if(boom&&HE.SYM[s.k].k!='volcano')q.push({c:a.c,r:a.r,targets:HE.SYM[s.k].k=='dynamite'?allCells().filter(b=>b.r==a.r):adjAt(a.c,a.r),mul:HE.SYM[s.k].k=='dynamite'?4:3})}}}},
     spawn:k=>{if(!k)return;R.bag.push(HE.newSym(R,k));ev.push(Object.assign({t:'spawn',k},cur?{c:cur.c,r:cur.r}:{}))},
     transform:(c,r,k)=>{const s=alive(c,r);if(!s)return;s.k=k;s.g=0;s.cnt=0;ev.push({t:'xform',c,r,k})},
     enhance:(c,r,e)=>{const s=alive(c,r);if(!s)return;s.e=e;ev.push({t:'enh',c,r,e})},
-    retrig:(c,r)=>{if(!cur||cur.depth>=3)return;const n=echo?2:1;for(let i=0;i<n;i++){if(!alive(c,r))return;st.retrigs++;ev.push({t:'retrig',c,r,fc:cur.c,fr:cur.r});if(retrigMult)x.mult(retrigMult);trig(c,r,cur.depth+1)}},
+    retrig:(c,r)=>{if(!cur||cur.depth>=3)return;const n=echo?2:1;for(let i=0;i<n;i++){if(!alive(c,r))return;st.retrigs++;ev.push({t:'retrig',c,r,fc:cur.c,fr:cur.r});if(retrigMult)x.mult(retrigMult);if(midnight)x.xmult(1.1);trig(c,r,cur.depth+1)}},
     flag:k=>st.flags[k], setFlag:k=>{st.flags[k]=1},
     empties:()=>C*Rw-allCells().length, spinDestroyed:()=>st.dSpin,
     bagCount:f=>R.bag.filter(f).length,
@@ -805,17 +880,22 @@ HE.score = function(R){
     unlocked:k=>R.unl.sym.includes(k)};
   function destroy(c,r,how){
     const s=alive(c,r); if(!s||s.e=='steel') return false;
-    s.dead=1; if(!s.temp){R.bag=R.bag.filter(b=>b.u!==s.u);R.stats.destroyed++} st.dSpin++;
-    if(how!='eat') ev.push({t:'destroy',c,r,k:s.k});
-    const d=HE.SYM[s.k], prev=cur;
+    const d=HE.SYM[s.k], perm=how!='blast'||blastPerm(s);
+    s.dead=1; if(!perm)s.blasted=1;
+    if(!s.temp){if(perm)R.bag=R.bag.filter(b=>b.u!==s.u);R.stats.destroyed++} st.dSpin++;
+    if(how!='eat') ev.push({t:'destroy',c,r,k:s.k,tmp:perm?0:1});
+    const prev=cur;
     if(d.die){cur={c,r,s,coins:0,depth:prev?prev.depth:0};d.die(x,s,c,r);if(cur.coins)x.bonusC(c,r,cur.coins);cur=prev}
-    dieFns.forEach(o=>o.def.die(x,s,c,r));
+    dieFns.forEach(o=>o.def.die(x,s,c,r,perm));
     return true;
   }
+  // a blast only removes a symbol for good if it's Junk, Cursed, or meant to break open (Piggy, Geode, Grapes)
+  function blastPerm(s){const d=HE.SYM[s.k];return !!(d.die||d.tags.includes('Junk')||d.tags.includes('Cursed')||s.e=='cursed')}
   function baseCoins(s,p){
     const d=HE.SYM[s.k]; let n=HE.symVal(s);
     for(const o of coinFns) n+=o.def.coin(x,s);
     if(p.c!=null) n+=2*adjAt(p.c,p.r).filter(a=>a.s.k=='skull'&&a.s!==s).length;
+    if(HE.pact(R,'blood')) n+=2;
     if(badomen&&n<0&&has(s,'Cursed')) n=-n;
     return n;
   }
@@ -826,21 +906,27 @@ HE.score = function(R){
     const d=HE.SYM[s.k];
     cur.coins+=baseCoins(s,{c,r});
     if(d.fx) d.fx(x);
+    if(gluttony&&has(s,'Food')&&cur.coins>0) cur.coins*=3;
     if(has(s,'Lucky')&&cur.coins>0){const n=Math.min(2,allCells().filter(a=>a.s.k=='blackcat').length);if(n)cur.coins*=Math.pow(2,n)}
     if(!s.dead||cur.coins){st.C+=cur.coins;s._paid=(s._paid||0)+cur.coins;ev.push({t:'sym',c,r,n:cur.coins,C:st.C,depth})}
     if(s.e=='holo') x.mult(1); if(s.e=='prism') x.xmult(1.5);
     if(badomen&&has(s,'Cursed')) x.mult(1);
     if(s.e=='lucky'&&x.chance(.25)) x.retrig(c,r);
+    if(s.e=='volatile'&&!s.dead){x.xmult(2,'VOLATILE');if(HE.rand(R)<.15){ev.push({t:'boom',c,r});for(const a of adjAt(c,r))destroy(a.c,a.r,'blast');destroy(c,r)}}
     cur=prev;
   }
   // 0) detonations from the Active item
   if(R.pendC){st.C+=R.pendC;ev.push({t:'coin',n:R.pendC,C:st.C});R.pendC=0}
+  if(R.pendM){x.mult(R.pendM,'TORNADO');R.pendM=0}
+  if(mev) ev.push({t:'mev',k:mevK,p:mevP});
+  if(mevK=='coinrain'){const n=Math.max(3,Math.round(HE.rent(R)/R.spinsPer/3*mevP));st.C+=n;ev.push({t:'coin',n,C:st.C})}
+  if(mevK=='termites'){const L=shuffle(R,allCells().filter(a=>a.s.e!='steel'&&!a.s.temp)).slice(0,2);L.forEach(a=>destroy(a.c,a.r))}
   // 1) countdowns
   for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=alive(c,r);if(!s)continue;const d=HE.SYM[s.k];
     if(d.cd&&s.cnt>=d.cd){s.cnt=0;cur={c,r,s,coins:0,depth:0};ev.push({t:'trig',c,r,depth:0,cd:1});d.cdFx(x,c,r);cur=null}}
   // 2) symbols, reel by reel
-  const overtime=flag('overtime')&&R.firstSpin;
-  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){trig(c,r,0);if(overtime&&alive(c,r)){cur={c,r,s:alive(c,r),coins:0,depth:0};x.retrig(c,r);cur=null}}
+  const overtime=Math.min(3,(flag('overtime')&&R.firstSpin?1:0)+(mevK=='power'?mevP:0)+(chip=='overdrive'?1:0)+(R.overclock?1:0));
+  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){trig(c,r,0);for(let k=0;k<overtime;k++)if(alive(c,r)){cur={c,r,s:alive(c,r),coins:0,depth:0};x.retrig(c,r);cur=null}}
   // boss: the auditor skips your best symbol
   const audit=R.vsAudit;R.vsAudit=0;
   if(R.boss=='auditor'||R.boss=='house'||audit){let best=null;for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s&&s._paid>0&&(!best||s._paid>best.n))best={c,r,n:s._paid}}
@@ -848,14 +934,17 @@ HE.score = function(R){
   // 3) patterns
   const pats=HE.findPatterns(R); let jackpot=false;
   let tunnelTag=null; if(flag('tunnel')){const cnt={};R.bag.forEach(s=>HE.SYM[s.k].tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));tunnelTag=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]}
-  for(const p of pats){
+  const twice=flag('patTwice');
+  for(const p of (twice?pats.concat(pats):pats)){
     const P=HE.PAT.find(q=>q.k==p.k); let v=HE.patVal(R,p.k);
+    const star=p.cells.some(([c,r])=>{const s=alive(c,r);return s&&s.e=='starred'});
+    if(!P.x){v+=(patBonus[p.k]||0)+(mevK=='fever'?3*mevP:0);if(star)v*=2}else if(star)v=1+(v-1)*2;
     ev.push({t:'pat',k:p.k,cells:p.cells,tag:p.tag,n:P.n});
     cur=null;
     if(P.x){let f=v;if(R.boss=='taxman'||R.boss=='house')f=1+(f-1)/2;x.xmult(f,P.n)}
     else{v+=patPlus;if(tunnelTag&&(p.tag==tunnelTag||p.tag=='Wild'))v*=2;if(R.boss=='taxman'||R.boss=='house')v=Math.ceil(v/2);x.mult(v,P.n)}
     if(flag('siren'))x.xmult(1.2,'SIREN');
-    if(p.k=='line5'){jackpot=true;R.stats.jackpots++;if(flag('bell'))x.xmult(3,'BELL')}
+    if(p.k=='line5'){if(!jackpot)R.stats.jackpots++;jackpot=true;if(flag('bell'))x.xmult(3,'BELL')}
     if(!st.flags['pl_'+p.k]&&p.cells.some(([c,r])=>{const s=alive(c,r);return s&&HE.SYM[s.k].planet})){st.flags['pl_'+p.k]=1;R.patLv[p.k]=(R.patLv[p.k]||0)+1;ev.push({t:'lvl',k:p.k,lv:R.patLv[p.k]})}
   }
   if(jackpot&&flag('conductor')){HE.PAT.forEach(p=>R.patLv[p.k]=(R.patLv[p.k]||0)+1);ev.push({t:'lvl',k:'all'})}
@@ -865,25 +954,56 @@ HE.score = function(R){
   R.relics.forEach((rel,i)=>{if(i===R.disabled)return;let d=HE.REL[rel.k],r2=rel;
     if(d.copy){const nx=R.relics[i+1];if(!nx||HE.REL[nx.k].copy)return;d=HE.REL[nx.k];r2=nx}
     if(!d.score)return;relSrc=i;ev.push({t:'relic',i});d.score(x,r2);relSrc=-1});
+  relSrc=-1;
+  // 4b) pacts, events and wagers
+  if(HE.pact(R,'wrath')){const t=allCells().filter(a=>a.s.e!='steel'&&!a.s.temp);if(t.length){const a=t[Math.floor(HE.rand(R)*t.length)];destroy(a.c,a.r)}x.mult(Math.floor(R.stats.destroyed/2),'WRATH')}
+  if(HE.pact(R,'pride'))x.xmult(2,'PRIDE');
+  if(mevK=='hot')x.xmult(1+mevP,'HOT MACHINE');
+  if(mevK=='cold')x.xmult(.5,'COLD MACHINE');
+  if(mev&&flag('stormfront'))x.xmult(1.5,'STORM');
+  if(chip=='hottag'){const tags=HE.TAGS.filter(t=>t!='Junk');const tg=tags[Math.floor(HE.rand(R)*tags.length)];const n=x.count(tg);
+    ev.push({t:'pmod',lab:'HOT TAG: '+tg.toUpperCase(),win:n>0});if(n)x.mult(2*n,'HOT TAG');else x.xmult(.5,'HOT TAG')}
+  if(chip=='snake'){const a=1+Math.floor(HE.rand(R)*6),b=1+Math.floor(HE.rand(R)*6);ev.push({t:'pmod',lab:`SNAKE EYES: ${a} + ${b}`,win:a+b!=7});
+    x.xmult(a==1&&b==1?36:a+b==7?0:(a+b)/7,'DICE')}
+  const kill=(chip=='overdrive'?3:0)+(R.overclock?2:0);
+  if(kill){shuffle(R,allCells().filter(a=>a.s.e!='steel'&&!a.s.temp)).slice(0,kill).forEach(a=>destroy(a.c,a.r))}
   // 5) payout
   let pay=Math.max(0,Math.floor(st.C*st.M));
+  const boost=defs.reduce((a,o)=>a*(o.def.chipBoost||1),1);
+  const mod=(lab,f,win)=>{pay=Math.max(0,Math.floor(pay*f));ev.push({t:'pmod',lab,win:win==null?f>=1:win,f})};
   if(flag('toss')){const win=HE.rand(R)<.5;pay=Math.floor(pay*(win?2:.75));ev.push({t:'toss',win})}
+  if(flag('doubledown')){const w=HE.rand(R)<.5;mod(w?'DOUBLE DOWN ×3':'DOUBLE DOWN ×0.4',w?3:.4)}
+  if(R.flip){const w=HE.rand(R)<.5;mod(w?'COIN FLIP ×3':'COIN FLIP ×0.5',w?3:.5)}
+  if(HE.pact(R,'greed')){if(HE.rand(R)<.25)mod('THE DEVIL TAKES IT ALL',0);else mod('GREED ×2',2)}
+  if(devil){const w=HE.rand(R)<.5;mod(w?'DEVIL\'S TOSS ×2':'DEVIL\'S TOSS ×0.5',w?2:.5)}
+  const bigPat=pats.some(p=>p.k=='line5'||p.k=='full'), full=pats.some(p=>p.k=='full');
+  if(chip){R.stats.chips=(R.stats.chips||0)+1;
+    if(chip=='dbl'){const w=HE.rand(R)<.5;mod(w?'DOUBLE!':'NOTHING.',w?2*boost:0,w)}
+    if(chip=='longshot'){mod(full?'LONG SHOT ×20!':'LONG SHOT MISSED',full?20*boost:.5,full);if(full)R.stats.chipWin=1}
+    if(chip=='parlay'){const n=pats.length;mod(n?`PARLAY ×${(Math.pow(1.4,n)*boost).toFixed(1)}`:'PARLAY BUST',n?Math.pow(1.4,n)*boost:0,n>0)}
+    if(chip=='insurance'){const fl=Math.floor(HE.rent(R)*.1);if(pay<fl){pay=fl;ev.push({t:'pmod',lab:'INSURANCE PAYS',win:true})}}
+    if(chip=='roulette'){if(HE.rand(R)<5/6)mod('CLICK. ×3',3*boost,true);else{mod('BANG.',0,false);if(R.relics.length){const i=Math.floor(HE.rand(R)*R.relics.length);const lost=R.relics.splice(i,1)[0];ev.push({t:'pmod',lab:'LOST '+HE.REL[lost.k].n.toUpperCase(),win:false})}}}
+    if(chip=='lottery'){const w=HE.rand(R)<1/12;mod(w?'LOTTERY ×50!!':'NO LUCK ×0.7',w?50*boost:.7,w)}
+    if(chip=='allin'){const bet=Math.floor(R.money*.25);if(bigPat){const n=Math.floor(bet*5*boost);R.money+=n;R.stats.chipWin=1;ev.push({t:'pmod',lab:'ALL IN WINS +$'+HE.fmt(n),win:true})}else{R.money-=bet;ev.push({t:'pmod',lab:'ALL IN LOST −$'+HE.fmt(bet),win:false})}}
+  }
+  if(HE.pact(R,'pride')&&!pats.length){const lose=Math.floor(R.money*.25);R.money-=lose;ev.push({t:'boss',n:-lose,lab:'PRIDE'})}
   if((R.boss=='croupier')&&!pats.length){const lose=Math.floor(R.money*.1);R.money-=lose;ev.push({t:'boss',n:-lose,lab:'CROUPIER'})}
   ev.push({t:'payout',C:st.C,M:st.M,pay});
   // cleanup + bookkeeping
-  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s){delete s._paid;delete s.wildT;if(s.dead)B[c][r]=null}}
+  for(let c=0;c<C;c++)for(let r=0;r<Rw;r++){const s=B[c][r];if(s){delete s._paid;delete s.wildT;if(s.dead){B[c][r]=null;if(s.blasted){delete s.dead;delete s.blasted}}}}
   R.money+=pay; R.earn+=pay; R.stats.earned+=pay; R.stats.spins++; R.stats.best=Math.max(R.stats.best,pay); R.stats.bestM=Math.max(R.stats.bestM,st.M);
   R.stats.maxRetrig=Math.max(R.stats.maxRetrig,st.retrigs);
   const info={pats:pats.length,retrigs:st.retrigs,M:st.M,C:st.C};
   R.relics.forEach(rel=>{const d=HE.REL[rel.k];if(d.endSpin)d.endSpin(R,rel,pay,info)});
   R.spin++; R.firstSpin=0; if(R.active) R.active.ch=Math.min(HE.ACT[R.active.k].ch,R.active.ch+1);
-  R.disabled=-1; R.phase='pick'; R.lastPay=pay;
+  R.disabled=-1; R.phase='pick'; R.lastPay=pay; R.lastMev=R.mev; R.mev=null; R.chipOn=null; R.flip=0; R.overclock=0;
   return {ev, C:st.C, M:st.M, pay, pats, retrigs:st.retrigs, shiftEnd:R.spin>=R.spinsPer};
 };
 
 /* ---------- picks (after every spin) ---------- */
 HE.rollRarity = (R,table) => {const ci=Math.min(2,Math.floor(R.shift/3));let w=table[ci].slice();
-  if(HE.relHas(R,'pickLuck')&&table===HE.T.pickOdds) w=table[Math.min(2,ci+1)].map((v,i)=>i==3?v+3:v);return pickW(R,w)};
+  if(HE.relHas(R,'pickLuck')&&table===HE.T.pickOdds) w=table[Math.min(2,ci+1)].map((v,i)=>i==3?v+3:v);let r=pickW(R,w);
+  if(HE.pact(R,'serpent')&&table===HE.T.pickOdds&&HE.rand(R)<.5) r=Math.min(3,r+2);return r};
 HE.pickChoices = function(R){
   return R.choices=HE.stream(R,'p'+R.shift+'.'+R.spin+'.'+(R.pickRoll||0),()=>{const out=[]; let guard=0;
   while(out.length<3&&guard++<50){let r=HE.rollRarity(R,HE.T.pickOdds);let L=R.unl.sym.filter(k=>HE.SYM[k].r==r&&!out.includes(k));
@@ -892,7 +1012,7 @@ HE.pickChoices = function(R){
   return out});
 };
 HE.takePick = (R,k) => {if(R.phase!='pick'||!R.choices||!R.choices.includes(k))return false;R.bag.push(HE.newSym(R,k));R.choices=null;R.pickRoll=0;return HE.afterPick(R)};
-HE.skipPick = R => {if(R.phase!='pick')return false;R.rerolls++;R.choices=null;R.pickRoll=0;return HE.afterPick(R)};
+HE.skipPick = R => {if(R.phase!='pick')return false;R.rerolls++;const tj=HE.relSum(R,'tipjar');if(tj)R.money+=nice(HE.rent(R)*tj);R.choices=null;R.pickRoll=0;return HE.afterPick(R)};
 HE.rerollPick = R => {if(R.phase!='pick'||R.rerolls<=0)return false;R.rerolls--;R.pickRoll=(R.pickRoll||0)+1;return HE.pickChoices(R)};
 HE.afterPick = R => {if(R.spin>=R.spinsPer){R.phase='rent';return 'rent'}R.phase='idle';return 'idle'};
 
@@ -905,20 +1025,23 @@ HE.rentInfo = R => {const rent=HE.rent(R),have=R.earn+R.credit,short=Math.max(0,
 HE.payRent = function(R,bail){
   if(R.phase!='rent') return null;
   const I=HE.rentInfo(R), rent=I.rent, wasBoss=!!R.boss;
-  let bailed=false;
-  if(I.short>0){
+  let bailed=false, net=false;
+  if(I.short>0&&HE.relHas(R,'safetynet')){const i=R.relics.findIndex(r=>HE.REL[r.k].safetynet);R.relics.splice(i,1);net=true}
+  else if(I.short>0){
     if(!(bail&&I.canBail&&I.afford)){R.phase='over';return {bust:true,rent,short:I.short}}
     R.money-=I.bailCost; R.bailCasino=Math.floor(R.shift/3); bailed=true;
   } else R.money-=rent-Math.min(rent,R.credit);
-  R.credit=0; let interest=0;
+  R.credit=0; let interest=0, heist=0, rotted=[];
+  const hz=HE.relSum(R,'heist'); if(hz){heist=Math.floor(R.money*hz);R.money-=heist}
+  if(HE.pact(R,'gluttony')){for(let i=0;i<2;i++){const L=R.bag.filter(s=>HE.SYM[s.k].tags.includes('Food'));const s=pick(R,L);if(s){R.bag=R.bag.filter(b=>b!==s);rotted.push(s.k)}}}
   const ir=HE.relSum(R,'interest'); if(ir){interest=Math.floor(Math.min(R.money*ir,HE.rentAt(R,R.shift+1)*.5));R.money+=interest}
   R.relics.forEach(rel=>{const d=HE.REL[rel.k];if(d.endShift)d.endShift(R,rel)});
   R.stats.shiftsCleared++; if(wasBoss)R.stats.bosses++;
   R.shift++;
-  if(R.shift>=HE.T.shifts&&!R.endless){R.phase='won';return {won:true,rent,interest,bailed}}
+  if(R.shift>=HE.T.shifts&&!R.endless){R.phase='won';return {won:true,rent,interest,bailed,net,heist,rotted}}
   R.phase = wasBoss?'bossreward':'doors';
   if(wasBoss) HE.bossRewards(R);
-  return {rent,interest,wasBoss,bailed};
+  return {rent,interest,wasBoss,bailed,net,heist,rotted};
 };
 HE.bossRewards = function(R){return HE.stream(R,'r'+R.shift,()=>{
   const out=[]; const L=R.unl.rel.filter(k=>HE.REL[k].r>=1&&!R.relics.some(r=>r.k==k));
@@ -937,7 +1060,8 @@ HE.takeReward = function(R,i){
 /* ---------- doors between shifts ---------- */
 HE.doors = function(R){
   if(R.doorList&&R.doorShift==R.shift) return R.doorList;
-  const others=HE.stream(R,'d'+R.shift,()=>shuffle(R,['alley','vault','chapel']));
+  const pool=['alley','vault','chapel'];if(HE.PACT&&R.pacts.length<HE.pslots(R))pool.push('crossroads');
+  const others=HE.stream(R,'d'+R.shift,()=>shuffle(R,pool));
   R.doorShift=R.shift; return R.doorList=['shop',others[0],others[1]];
 };
 HE.enterDoor = function(R,d){
@@ -947,8 +1071,13 @@ HE.enterDoor = function(R,d){
   if(d=='alley'){R.event=HE.stream(R,'e'+R.shift,()=>pick(R,Object.keys(HE.EVENTS).filter(k=>!HE.EVENTS[k].cond||HE.EVENTS[k].cond(R))));R.phase='event'}
   if(d=='vault'){R.vaultRel=HE.stream(R,'v'+R.shift,()=>pick(R,R.unl.rel.filter(k=>HE.REL[k].r>=1&&HE.REL[k].r<=2&&(R.vs||!R.relics.some(r=>r.k==k)))));R.phase='vault'}
   if(d=='chapel'){R.chapelLeft=2;R.phase='chapel'}
+  if(d=='crossroads'){R.pactOffer=HE.stream(R,'x'+R.shift,()=>shuffle(R,Object.keys(HE.PACT).filter(k=>!R.pacts.includes(k))).slice(0,2));R.phase='crossroads'}
   return true;
 };
+HE.takePact = function(R,k){if(R.phase!='crossroads'&&R.phase!='event'&&R.phase!='eventdone')return false;if(!HE.PACT[k]||R.pacts.includes(k)||R.pacts.length>=HE.pslots(R))return false;
+  R.pacts.push(k);R.stats.pacts=(R.stats.pacts||0)+1;R.pactOffer=null;return true};
+HE.breakPact = function(R,i){if(R.phase!='chapel'||!R.pacts[i])return false;R.pacts.splice(i,1);R.chapelLeft=0;return true};
+HE.useChip = function(R,i){if(R.phase!='idle'||R.chipOn||!R.chips[i])return false;R.chipOn=R.chips.splice(i,1)[0];return true};
 HE.leaveRoom = function(R){R.doorList=null;R.shop=null;R.event=null;R.phase='idle';HE.startShift(R);return true};
 HE.vaultTake = function(R){
   if(R.phase!='vault'||!R.vaultRel) return false;
@@ -962,12 +1091,14 @@ HE.randRelic = (R,r) => {const L=R.unl.rel.filter(k=>HE.REL[k].r==r&&(R.vs||!R.r
 HE.makeShop = function(R,gen){
   gen=gen||0;
   return HE.stream(R,'s'+R.shift+'.'+gen,()=>{
-  const U=HE.unit(R), pm=HE.priceMul(R), syms=[], rels=[], forts=[];
+  const U=HE.unit(R), pm=HE.priceMul(R), syms=[], rels=[], forts=[], chips=[];
   for(let i=0;i<3;i++){let r=HE.rollRarity(R,HE.T.pickOdds);let k=null;for(;r>=0&&!k;r--)k=pickTagFair(R,R.unl.sym.filter(q=>HE.SYM[q].r==r+0&&!syms.some(s=>s.k==q)));if(k)syms.push({k,p:nice(U*HE.T.symPrice[HE.SYM[k].r]*pm)})}
   for(let i=0;i<2;i++){let r=HE.rollRarity(R,HE.T.relOdds);let k=null;for(;r>=0&&!k;r--)k=HE.randRelic(R,r+0);if(k&&!rels.some(x=>x.k==k))rels.push({k,p:nice(U*HE.T.relPrice[HE.REL[k].r]*pm)})}
   const fk=Object.keys(HE.FORT).filter(k=>!HE.FORT[k].vs);forts.push({k:pick(R,fk),p:nice(U*HE.T.fortPrice*pm)});
   if(R.vs){const sk=Object.keys(HE.FORT).filter(k=>HE.FORT[k].vs);forts.push({k:pick(R,sk),p:nice(U*HE.T.fortPrice*.8*pm)})}
-  R.shop={syms,rels,forts,rerolls:gen};
+  if(HE.CHIP){const ck=shuffle(R,Object.keys(HE.CHIP));for(let i=0;i<2;i++)chips.push({k:ck[i],p:nice(U*.18*pm)})}
+  const ak=Object.keys(HE.ACT).filter(k=>!R.active||k!=R.active.k);const acts=[{k:pick(R,ak),p:nice(U*.3*pm)}];
+  R.shop={syms,rels,forts,chips,acts,rerolls:gen};
   return R.shop;});
 };
 HE.takenKey = (R,kind,i) => R.shift+'.'+(R.shop?R.shop.rerolls:0)+'.'+kind+'.'+i;
@@ -981,11 +1112,14 @@ HE.buy = function(R,kind,i){
   if(R.taken[HE.takenKey(R,kind,i)]) return 'taken';
   if(kind=='rels'&&R.vs&&R.relics.some(r=>r.k==it.k)) return 'owned';
   if(kind=='rels'&&R.relics.length>=HE.slots(R)) return 'full';
-  if(kind=='forts'&&R.forts.length>=R.fslots) return 'full';
+  if(kind=='forts'&&R.forts.length>=HE.fslots(R)) return 'full';
+  if(kind=='chips'&&R.chips.length>=HE.cslots(R)) return 'full';
   R.money-=it.p; it.sold=1; R.stats.bought++;
   if(kind=='syms') R.bag.push(HE.newSym(R,it.k));
   if(kind=='rels') R.relics.push({k:it.k});
   if(kind=='forts') R.forts.push(it.k);
+  if(kind=='chips') R.chips.push(it.k);
+  if(kind=='acts') R.active={k:it.k,ch:0};
   return true;
 };
 HE.sellRelic = (R,i) => {const v=HE.relSell(R,i);if(!R.relics[i])return false;R.relics.splice(i,1);R.money+=v;return v};
@@ -1011,10 +1145,26 @@ HE.useFort = function(R,i,arg){
     case 'alchemy': {const L=shuffle(R,R.bag.filter(b=>HE.SYM[b.k].r==0&&!HE.SYM[b.k].noPool)).slice(0,3);const U=R.unl.sym.filter(q=>HE.SYM[q].r==1);L.forEach(b=>{b.k=pick(R,U);b.g=0;b.cnt=0});break}
     case 'battery': if(!R.active) return false; R.active.ch=HE.ACT[R.active.k].ch; break;
     case 'steady': R.nudges+=3; break;
+    case 'hex': R.outbox.push({t:'sab',k}); break;
+    case 'blankcheck': R.extraSlots=(R.extraSlots||0)+1; break;
+    case 'exorcism': {const bad=['skull','spider','web','rat'];const n=R.bag.length;R.bag=R.bag.filter(b=>!bad.includes(b.k));let c=0;R.bag.forEach(b=>{if(b.e=='cursed'){b.e=null;c++}});R.lastMsg=`🕊️ Cleansed ${n-R.bag.length} symbols and ${c} curses.`;break}
+    case 'mystery': R.lastMsg=mystery(R); break;
     default: if(F.enh) s.e=F.enh;
   }
   R.forts.splice(i,1); return true;
 };
+
+function mystery(R){const U=HE.unit(R),roll=Math.floor(HE.rand(R)*9);
+  switch(roll){
+    case 0:{const n=nice(U*.3);R.money+=n;return `🥡 A winning ticket inside! +$${HE.fmt(n)}`}
+    case 1:{const k=HE.randRelic(R,2);if(k&&R.relics.length<HE.slots(R)){R.relics.push({k});return `🥡 A tiny ${HE.REL[k].e} ${HE.REL[k].n} falls out!`}R.money+=nice(U*.3);return '🥡 A roll of bills inside!'}
+    case 2:HE.PAT.forEach(p=>R.patLv[p.k]=(R.patLv[p.k]||0)+1);return '🥡 "Fortune favours you." Every Pattern levels up!';
+    case 3:R.rerolls+=2;R.nudges+=3;return '🥡 +2 Rerolls and +3 Nudges.';
+    case 4:if(HE.CHIP){const k=pick(R,Object.keys(HE.CHIP));R.chips.push(k);return `🥡 A ${HE.CHIP[k].e} ${HE.CHIP[k].n} chip was baked inside.`}return '🥡 Delicious. Nothing else.';
+    case 5:R.bag.push(HE.newSym(R,'spider'),HE.newSym(R,'spider'));return '🥡 Two spiders crawl out. Into your Bag.';
+    case 6:{const n=Math.floor(R.money*.1);R.money-=n;return `🥡 "Your wallet feels lighter." −$${HE.fmt(n)}`}
+    case 7:if(R.relics.length){const i=Math.floor(HE.rand(R)*R.relics.length);const [l]=R.relics.splice(i,1);return `🥡 "Let it go." Your ${HE.REL[l.k].e} ${HE.REL[l.k].n} crumbles to dust.`}return '🥡 The paper is blank. Ominous.';
+    default:{const L=shuffle(R,R.bag.filter(b=>!b.e)).slice(0,3);L.forEach(b=>b.e='cursed');return `🥡 "Misfortune." ${L.length} symbols in your Bag are now Cursed.`}}}
 
 /* ---------- back alley events ---------- */
 HE.EVENTS = {
@@ -1029,7 +1179,7 @@ HE.EVENTS = {
       R.bag.push(HE.newSym(R,'spider'),HE.newSym(R,'spider'));return 'Two spiders crawl out of the coin slot. Into your Bag.'}},{t:'Leave it alone',run:()=>'Probably for the best.'}]}},
   pawn:{n:'Pawn Broker',e:'🏚️',d:'"I pay double what those shop clowns do. Cash, no questions."',
     opts:R=>R.relics.map((rel,i)=>({t:`Sell ${HE.REL[rel.k].e} ${HE.REL[rel.k].n} for ${'$'+HE.fmt(HE.relSell(R,i)*2)}`,run:()=>{const v=HE.relSell(R,i)*2;R.relics.splice(i,1);R.money+=v;return 'He tucks it under the counter.'}})).concat([{t:'Nothing today',run:()=>'"Your loss."'}])},
-  teller:{n:'Fortune Teller',e:'🔮',d:'"Cross my palm with nothing at all. I like your face. Pick a fortune."',cond:R=>R.forts.length<R.fslots,
+  teller:{n:'Fortune Teller',e:'🔮',d:'"Cross my palm with nothing at all. I like your face. Pick a fortune."',cond:R=>R.forts.length<HE.fslots(R),
     opts:R=>{const L=shuffle(R,Object.keys(HE.FORT)).slice(0,3);return L.map(k=>({t:`${HE.FORT[k].e} ${HE.FORT[k].n}: ${HE.FORT[k].d}`,run:()=>{R.forts.push(k);return 'The cookie is still warm.'}}))}},
   purse:{n:'Dropped Purse',e:'👛',d:'A fat purse lies in the gutter. A skull charm dangles from the zipper.',
     opts:R=>{const v=nice(HE.unit(R)*.35);return[{t:`Take it (+${'$'+HE.fmt(v)}, adds a Skull)`,run:()=>{R.money+=v;R.bag.push(HE.newSym(R,'skull'));return 'You feel watched.'}},{t:'Leave it',run:()=>'Someone else\'s problem.'}]}},
@@ -1053,6 +1203,7 @@ HE.applySab = function(R,k){
   if(k=='debt2'){R.bag.push(HE.newSym(R,'debt'),HE.newSym(R,'debt'));return 'bought your IOU: 2 📉 Debt added to your Bag!'}
   if(k=='audit'){R.vsAudit=1;return 'called a 🧐 Tax Audit on your next spin!'}
   if(k=='jam'){R.vsJam=1;return 'jammed one of your reels with 🥫 Tin Cans next spin!'}
+  if(k=='hex'){R.vsHex=1;return 'put a 🪬 Hex on your next spin!'}
   if(k=='pickpocket'){if(R.nudges>0)R.nudges--;else R.nudgeDebt++;return 'pickpocketed one of your Nudges!'}
   return null;
 };
@@ -1072,6 +1223,7 @@ HE.achCheck = function(R,meta,res){
   if(R.stats.destroyed>=25) ok('boom'); if(R.stats.jackpots) ok('jackpot'); if(R.stats.best>=1e4) ok('bigspin'); if(R.stats.best>=1e6) ok('bigspin2');
   if(R.stats.eaten>=15) ok('eat'); if(R.stats.bosses>=1) ok('casino1'); if(R.phase=='won') ok('win');
   if(R.bag.filter(s=>HE.SYM[s.k].tags.includes('Cursed')).length>=8) ok('curse');
+  if(R.pacts&&R.pacts.length>=2) ok('devil'); if((R.stats.events||0)>=8) ok('storm'); if(R.stats.chipWin) ok('allin');
   if(res&&res.retrigs>=30) ok('retrig'); if(R.stats.bestM>=100) ok('mult100'); if(R.expanded) ok('expand'); if(R.phase=='over') ok('broke');
   return got;
 };
@@ -1080,8 +1232,178 @@ HE.achCheck = function(R,meta,res){
 HE.serialize = R => {const o=Object.assign({},R);o.board=R.board?R.board.map(col=>col.map(s=>s?(s.temp?{t:s.k}:s.u):null)):null;o.rest=R.rest.map(s=>s.u);return JSON.stringify(o)};
 HE.deserialize = str => {const R=JSON.parse(str);const map=new Map(R.bag.map(s=>[s.u,s]));
   R.board=R.board?R.board.map(col=>col.map(v=>v==null?null:typeof v=='object'?{u:-(R.uid++),k:v.t,g:0,cnt:0,e:null,temp:1}:(map.get(v)||null))):null;
-  R.rest=(R.rest||[]).map(u=>map.get(u)).filter(Boolean);return R};
+  R.rest=(R.rest||[]).map(u=>map.get(u)).filter(Boolean);return HE.fixRun(R)};
 })();
+
+/* HOUSE EDGE — expansion content: new symbols, relics, actives, fortunes,
+   and three new categories: Pacts (devil deals), Chips (wagers), Machine Events. */
+(function(){
+const HE = globalThis.HE;
+function S(k,n,e,tags,v,r,d,fx,o){HE.SYM[k]=Object.assign({k,n,e,tags,v,r,d,fx},o||{})}
+function Rl(k,n,e,r,d,o){HE.REL[k]=Object.assign({k,n,e,r,d},o||{})}
+const pickOf=(x,list)=>list.length?list[Math.floor(x.rand()*list.length)]:null;
+
+/* ---------------- new enhancements ---------------- */
+Object.assign(HE.ENH,{
+  volatile:{n:'Volatile', c:'#ff8a2a', d:'×2 Mult when it scores. 15% chance it then explodes: it\'s gone for good, and its neighbours are blasted off the board for this spin.'},
+  starred: {n:'Starred',  c:'#fff27a', d:'Patterns that include it give double Mult.'}});
+
+/* ---------------- new symbols ---------------- */
+// Food
+S('pepper','Hot Pepper','🌶️',['Food','Chaos'],3,1,'Hot! After scoring, 25% chance it burns up and pays 5× its value.',
+  x=>{if(x.chance(.25)){const v=Math.max(0,x.val(x.sym));x.addC(4*v);x.destroy(x.c,x.r)}});
+S('honey','Honey','🍯',['Food'],1,1,'+2 coins for each adjacent <b>Food</b>, +3 for each adjacent <b>Beast</b>.',x=>x.addC(2*x.adjT('Food').length+3*x.adjT('Beast').length));
+S('apple','Apple','🍎',['Food'],2,0,'+3 coins if no other <b>Food</b> is adjacent.',x=>{if(!x.adjT('Food').length)x.addC(3)});
+S('mushroom','Mushroom','🍄',['Food','Cursed'],1,1,'Spreads: 25% chance to turn an adjacent Common into a Mushroom.',
+  x=>{if(x.chance(.25)){const t=pickOf(x,x.adj().filter(a=>HE.SYM[a.s.k].r==0&&a.s.k!='mushroom'&&!HE.SYM[a.s.k].noRemove&&a.s.e!='steel'));if(t)x.transform(t.c,t.r,'mushroom')}});
+// Beast
+S('fox','Fox','🦊',['Beast','Lucky'],2,1,'Steals: gains coins equal to the most valuable adjacent symbol\'s value.',x=>{const L=x.adj().map(a=>x.val(a.s));if(L.length)x.addC(Math.max(0,...L))});
+S('owl','Owl','🦉',['Beast','Cosmic'],1,1,'<b>Retriggers</b> adjacent <b>Beasts</b>.',x=>x.adjT('Beast').forEach(a=>{if(a.s.k!='owl')x.retrig(a.c,a.r)}));
+S('wolf','Wolf','🐺',['Beast'],3,2,'Pack hunter: +1 Mult for each <b>Beast</b> on the board.',x=>x.mult(x.count('Beast')));
+S('unicorn','Unicorn','🦄',['Beast','Lucky'],4,3,'<b>Wild</b>: counts as every tag. ×1.5 Mult.',x=>x.xmult(1.5),{wild:1});
+S('rat','Rat','🐀',['Beast','Junk'],-1,0,'Vermin. <b>Eats</b> an adjacent <b>Food</b>.',x=>{const t=pickOf(x,x.adjT('Food'));if(t)x.consume(t.c,t.r)},{noPool:1});
+// Gem
+S('cluster','Gem Cluster','💠',['Gem'],3,0,'+1 Mult if next to another <b>Gem</b>.',x=>{if(x.adjT('Gem').length)x.mult(1)});
+S('pearl','Pearl','🦪',['Gem','Beast'],1,1,'<b>Grows</b> +2 every time it scores.',x=>x.grow(x.sym,2));
+// Tool
+S('saw','Saw','🪚',['Tool'],1,1,'<b>Destroys</b> an adjacent <b>Junk</b> or <b>Cursed</b> symbol (not Debt) and <b>grows</b> +4.',
+  x=>{const t=pickOf(x,x.adj().filter(a=>(x.has(a.s,'Junk')||x.has(a.s,'Cursed'))&&a.s.k!='debt'&&!x.isWild(a.s)));if(t&&x.destroy(t.c,t.r))x.grow(x.sym,4)});
+S('gear','Gear','⚙️',['Tool'],1,0,'+2 coins for each adjacent <b>Tool</b>.',x=>x.addC(2*x.adjT('Tool').length));
+// Lucky
+S('bullseye','Bullseye','🎯',['Lucky'],0,1,'25% chance: scores 10× the total value of its neighbours.',
+  x=>{if(x.chance(.25))x.addC(10*x.adj().reduce((a,b)=>a+Math.max(0,x.val(b.s)),0))});
+S('eightball','Magic 8-Ball','🎱',['Lucky','Chaos'],0,2,'1 in 15 chance: ×15 Mult. Otherwise nothing.',x=>{if(x.chance(1/15))x.xmult(15,'8-BALL')});
+// Chaos
+S('wheel','Prize Wheel','🎡',['Chaos'],0,2,'Spins for one of: ×3 Mult, +5 Mult, +20 coins, or −15 coins.',
+  x=>{const r=Math.floor(x.rand()*4);if(r==0)x.xmult(3,'WHEEL');else if(r==1)x.mult(5,'WHEEL');else x.addC(r==2?20:-15)});
+S('gift','Gift Box','🎁',['Chaos'],0,1,'Opens when it scores: becomes a random Uncommon or Rare symbol for good.',
+  x=>{const L=x.R.unl.sym.filter(k=>HE.SYM[k].r>=1&&HE.SYM[k].r<=2&&k!='gift');const k=pickOf(x,L);if(k)x.transform(x.c,x.r,k)});
+S('volcano','Volcano','🌋',['Chaos'],0,3,'Erupts: <b>blasts</b> every adjacent symbol off the board for this spin, gains 4× their value and +1 Mult for each. Junk and Cursed are blown away for good.',
+  x=>{let n=0;for(const a of x.adj()){const v=Math.max(0,x.val(a.s));if(x.destroy(a.c,a.r,'blast')){x.addC(4*v);n++}}if(n)x.mult(n,'ERUPTION')},{boom:1});
+S('lightning','Lightning','⚡',['Chaos','Cosmic'],2,2,'<b>Retriggers</b> 3 random symbols. 20% chance it then <b>destroys</b> itself.',
+  x=>{for(let i=0;i<3;i++){const t=pickOf(x,x.all().filter(a=>a.s!==x.sym&&a.s.k!='lightning'));if(t)x.retrig(t.c,t.r)}if(x.rand()<.2)x.destroy(x.c,x.r)});
+// Cosmic
+S('rocket','Rocket','🚀',['Cosmic'],1,1,'<b>Grows</b> +1 each time it scores. <b>Countdown</b> 5: launches, <b>destroying</b> itself for +Mult equal to its value.',
+  x=>x.grow(x.sym,1),{cd:5,cdFx:(x,c,r)=>{const s=x.at(c,r);if(!s)return;const v=Math.max(1,x.val(s));if(x.destroy(c,r))x.mult(v,'LIFTOFF')}});
+S('ufo','UFO','🛸',['Cosmic','Chaos'],2,2,'Abducts the lowest-value other symbol on the board (gone from your Bag for good). +2 Mult.',
+  x=>{const L=x.all().filter(a=>a.s!==x.sym&&a.s.e!='steel'&&!HE.SYM[a.s.k].noRemove).sort((a,b)=>x.val(a.s)-x.val(b.s));if(L[0])x.destroy(L[0].c,L[0].r);x.mult(2)});
+// Coin
+S('stock','Stock','💹',['Coin','Chaos'],2,1,'Every time it scores: 60% chance +3 value, 40% chance −3. Can go negative.',
+  x=>x.grow(x.sym,x.rand()<.6?3:-3));
+S('atm','ATM','🏧',['Coin'],0,2,'Pays 2% of your savings (up to a seventh of the rent).',x=>x.addC(Math.floor(Math.min(x.R.money*.02,HE.rent(x.R)/7))));
+// Cursed
+S('voodoo','Voodoo Doll','🪆',['Cursed'],-2,1,'Curses an adjacent symbol (Cursed: −3 coins, counts as Cursed). With Bad Omen, that\'s a gift.',
+  x=>{const t=pickOf(x,x.adj().filter(a=>!a.s.e&&!a.s.temp));if(t)x.enhance(t.c,t.r,'cursed')});
+S('coffin','Coffin','⚰️',['Cursed'],0,2,'+3 coins for each symbol <b>destroyed</b> this spin. +1 Mult for every 10 destroyed this run.',
+  x=>{x.addC(3*x.spinDestroyed());x.mult(Math.floor(x.R.stats.destroyed/10))});
+
+/* ---------------- new relics ---------------- */
+// Common
+Rl('weathervane','Weather Vane','🌬️',0,'Machine Events happen twice as often.',{evRate:2});
+Rl('umbrella','Umbrella','☂️',0,'Bad Machine Events can\'t happen to you.',{noBadEv:1});
+Rl('compass','Compass','🧭',0,'Columns give +3 extra Mult.',{patBonus:{col:3}});
+Rl('ruler','Straight Edge','📏',0,'Lines of 3 and Lines of 4 give +2 extra Mult.',{patBonus:{line3:2,line4:2}});
+Rl('broom','Broom','🧹',0,'<b>Junk</b> and <b>Cursed</b> symbols on the board give +1 Mult each.',{score:x=>x.mult(x.all().filter(a=>x.has(a.s,'Junk')||x.has(a.s,'Cursed')).length)});
+Rl('tipjar','Tip Jar','🫙',0,'Skipping a symbol pick also pays you 5% of the rent.',{tipjar:.05});
+// Uncommon
+Rl('stormfront','Storm Front','⛈️',1,'Any spin with a Machine Event (good or bad) also gets ×1.5 Mult.',{stormfront:1});
+Rl('highroller','High Roller','🤠',1,'Winning Chips pay 50% more.',{chipBoost:1.5});
+Rl('magpie','Magpie','🐦‍⬛',1,'+1 Mult for each enhanced symbol on the board.',{score:x=>x.mult(x.all().filter(a=>a.s.e).length)});
+Rl('metronome','Metronome','🎵',1,'Odd spins get ×1.6 Mult. Even spins get ×0.8.',{score:x=>x.xmult((x.R.spin%2==0)?1.6:.8)},);
+Rl('dicecup','Dice Cup','🥤',1,'Dice roll 1 to 20 instead of 1 to 6.',{dicecup:1});
+Rl('cookiejar','Cookie Jar','🥠',1,'+1 Fortune slot. Start every Shift with a free Fortune if you have room.',{fslots:1,freeFort:1});
+Rl('chipstack','Chip Stack','🥞',1,'+1 Chip slot. Start every Shift with a free Chip if you have room.',{cslots:1,freeChip:1});
+// Rare
+Rl('safetynet','Safety Net','🥅',2,'The first time you\'d bust, the Net catches you and the rent is waived. Then it breaks.',{safetynet:1});
+Rl('doubledown','Double Down','✌️',2,'Every payout: 50% chance ×3, 50% chance ×0.4.',{doubledown:1});
+Rl('lightningrod','Lightning Rod','🌩️',2,'Machine Events happen 3× as often, and good ones hit twice as hard.',{evRate:3,evPower:2});
+Rl('chaostheory','Chaos Theory','🦋',2,'Every chance-based effect is twice as likely to happen.',{chaos:1});
+Rl('phoenix','Phoenix Feather','🪶',2,'When a symbol is <b>destroyed</b> for good, 20% chance a random Rare symbol is added to your Bag.',{die:(x,s,c,r,perm)=>{if(perm&&x.chance(.2))x.spawn(x.randSym(2))}});
+Rl('goldencalf','Golden Calf','🐂',2,'×1.3 Mult for each Gilded symbol on the board.',{score:x=>{const n=x.all().filter(a=>a.s.e=='gild').length;if(n)x.xmult(Math.pow(1.3,n))}});
+// Legendary
+Rl('infinity','Infinity Mirror','♾️',3,'Every Pattern scores twice.',{patTwice:1});
+Rl('bigbang','Big Bang','🎇',3,'The first spin of every Shift gets ×10 Mult.',{score:x=>{if(x.R.firstSpin)x.xmult(10,'BIG BANG')}});
+Rl('heist','The Heist','🦹',3,'×4 Mult. You lose 25% of your savings at the end of every Shift.',{score:x=>x.xmult(4),heist:.25});
+
+/* ---------------- new active items ---------------- */
+Object.assign(HE.ACT,{
+  lasso:    {n:'Lasso',       e:'🪢', ch:4, when:'decide', tgt:'cell', d:'Swap a symbol on the board for the most valuable symbol in your Bag that isn\'t showing.'},
+  coinflip: {n:'Coin Flip',   e:'🪙', ch:3, when:'decide', tgt:null,   d:'Flip for this spin: ×3 payout, or ×0.5.'},
+  overclock:{n:'Overclock',   e:'🏎️', ch:5, when:'decide', tgt:null,   d:'Every symbol retriggers once this spin. Then 2 random symbols on the board are destroyed.'},
+  megaphone:{n:'Megaphone',   e:'📣', ch:3, when:'idle',   tgt:null,   d:'Your next spin is guaranteed a Machine Event. Good or bad.'},
+  tornado:  {n:'Tornado',     e:'🌪️', ch:4, when:'decide', tgt:null,   d:'Destroys every Junk and Cursed symbol on the board (not Debt). +1 Mult for each this spin.'}});
+
+/* ---------------- new fortunes ---------------- */
+Object.assign(HE.FORT,{
+  nitro:     {n:'Nitro',        e:'🛢️', d:'Make a symbol Volatile: ×2 Mult, but 15% chance it explodes.', pick:'bag', enh:'volatile'},
+  spotlight: {n:'Spotlight',    e:'🔦', d:'Make a symbol Starred: Patterns that include it give double Mult.', pick:'bag', enh:'starred', r:1},
+  exorcism:  {n:'Exorcism',     e:'🕊️', d:'Remove every Skull, Spider, Web and Rat from your Bag, and the Cursed enhancement from everything.'},
+  mystery:   {n:'Mystery Cookie',e:'🥡', d:'Something happens. Could be wonderful. Could be awful.'},
+  blankcheck:{n:'Blank Check',  e:'🏷️', d:'+1 relic slot for the rest of the run.', r:1},
+  hex:       {n:'Hex',          e:'🪬', d:'VERSUS: the leader\'s next spin gets a bad Machine Event.', vs:1}});
+
+/* ---------------- PACTS: devil deals, 2 slots, can't be sold ---------------- */
+HE.PACT = {
+  greed:   {n:'Pact of Greed',  e:'🤑', d:'Every payout ×2.', cost:'Each spin, 25% chance the Devil takes the whole payout.'},
+  wrath:   {n:'Pact of Wrath',  e:'😡', d:'+1 Mult for every 2 symbols destroyed this run.', cost:'Destroys a random symbol on the board every spin.'},
+  gluttony:{n:'Pact of Gluttony',e:'🍖', d:'<b>Food</b> scores ×3 coins.', cost:'At the end of every Shift, 2 random Food in your Bag rot away.'},
+  pride:   {n:'Pact of Pride',  e:'🦚', d:'×2 Mult on every spin.', cost:'A spin that hits no Pattern costs you 25% of your savings.'},
+  sloth:   {n:'Pact of Sloth',  e:'🦥', d:'+3 Nudges and +2 Holds every Shift.', cost:'One fewer spin every Shift.'},
+  serpent: {n:'Serpent\'s Bargain',e:'🐍', d:'Symbol picks are two rarities better far more often.', cost:'Every Shift, a random symbol in your Bag becomes Cursed.'},
+  blood:   {n:'Blood Money',    e:'🩸', d:'Every symbol scores +2 coins.', cost:'Rent is 50% higher.'},
+  borrowed:{n:'Borrowed Time',  e:'⌛', d:'+2 spins every Shift.', cost:'Rent is 50% higher.'},
+  midnight:{n:'Midnight Deal',  e:'🕛', d:'Every retrigger also gives ×1.1 Mult.', cost:'A Skull joins your Bag at the start of every Shift.'},
+  devil:   {n:'Devil\'s Luck',  e:'😈', d:'Every chance-based effect always succeeds.', cost:'Every payout is a coin toss: ×2 or ×0.5.'}};
+
+/* ---------------- CHIPS: wagers placed before a payout ---------------- */
+HE.CHIP = {
+  dbl:      {n:'Double or Nothing',e:'🔴', d:'This payout ×2, or ×0. Fifty-fifty.'},
+  allin:    {n:'All In',          e:'⚫', d:'Bet 25% of your savings: hit a Jackpot Line or Full House this spin and win 5× the bet. Miss and lose it.'},
+  longshot: {n:'Long Shot',       e:'🟣', d:'Full House this spin: payout ×20. Anything else: ×0.5.'},
+  parlay:   {n:'Parlay',          e:'🟢', d:'×1.4 payout for every Pattern this spin. No Patterns: ×0.'},
+  snake:    {n:'Snake Eyes',      e:'🎲', d:'Roll two dice. Double ones: ×36 Mult. A seven: ×0. Anything else: ×(total ÷ 7).'},
+  insurance:{n:'Insurance',       e:'🔵', d:'If this spin pays under 10% of the rent, it pays 10% of the rent instead.'},
+  hottag:   {n:'Hot Tag',         e:'🟠', d:'Calls a random tag: +2 Mult for each symbol with it on the board. None showing: ×0.5.'},
+  overdrive:{n:'Overdrive',       e:'⚪', d:'Every symbol retriggers once this spin. Then 3 random symbols on the board are destroyed.'},
+  roulette: {n:'Russian Roulette',e:'🟡', d:'5 in 6: payout ×3. 1 in 6: payout ×0 and you lose a random relic.'},
+  lottery:  {n:'Lottery Chip',    e:'🌟', d:'1 in 12: payout ×50. Otherwise ×0.7.'}};
+
+/* ---------------- MACHINE EVENTS: the machine has a mind of its own ---------------- */
+HE.MEV = {
+  hot:     {n:'Hot Machine',  e:'🔥', good:1, d:'×2 Mult this spin.'},
+  coinrain:{n:'Coin Rain',    e:'🌧️', good:1, d:'Bonus coins worth a third of a spin\'s share of rent.'},
+  wild:    {n:'Wild Surge',   e:'🌈', good:1, d:'2 random symbols on the board turn Wild this spin.'},
+  power:   {n:'Power Surge',  e:'⚡', good:1, d:'Every symbol retriggers once.'},
+  fever:   {n:'Jackpot Fever',e:'🎰', good:1, d:'Every Pattern gives +3 extra Mult this spin.'},
+  golden:  {n:'Golden Hour',  e:'✨', good:1, d:'A random symbol on the board gets Gilded for good.'},
+  tilt:    {n:'Tilt',         e:'🥫', d:'One reel jams with Tin Cans.'},
+  short:   {n:'Short Circuit',e:'🔌', d:'One random relic is switched off this spin.'},
+  termites:{n:'Termites',     e:'🐜', d:'2 random symbols on the board are eaten before they score.'},
+  rats:    {n:'Infestation',  e:'🐀', d:'2 Rats sneak into your Bag.'},
+  cold:    {n:'Cold Machine', e:'🧊', d:'×0.5 Mult this spin.'},
+  audit:   {n:'Surprise Audit',e:'🧾', d:'The House takes 5% of your savings.'}};
+
+/* ---------------- new back-alley events ---------------- */
+Object.assign(HE.EVENTS,{
+  dealer:{n:'The Dealer',e:'🃏',d:'A card dealer with no table and no customers. "Chip\'s on the house. Pick your poison."',cond:R=>R.chips.length<HE.cslots(R),
+    opts:R=>{const L=HE.stream(R,'dl'+R.shift,()=>{const k=Object.keys(HE.CHIP);for(let i=k.length-1;i>0;i--){const j=Math.floor(HE.rand(R)*(i+1));[k[i],k[j]]=[k[j],k[i]]}return k.slice(0,3)});
+      return L.map(k=>({t:`${HE.CHIP[k].e} ${HE.CHIP[k].n}: ${HE.CHIP[k].d}`,run:()=>{R.chips.push(k);return 'He slides it across with one finger.'}}))}},
+  arcade:{n:'Cursed Arcade',e:'👾',d:'A flickering cabinet labelled DOUBLE OR DAMNED. It only takes cash.',cond:R=>R.pacts.length<HE.pslots(R),
+    opts:R=>{const p=HE.nice(HE.unit(R)*.4);return[{t:`Play (${'$'+HE.fmt(p)}): 50% a Legendary relic, 50% a random Pact is forced on you`,ok:R.money>=p,run:()=>{R.money-=p;
+      if(HE.rand(R)<.5){const k=HE.randRelic(R,3)||HE.randRelic(R,2);if(k&&R.relics.length<HE.slots(R)){R.relics.push({k});return `JACKPOT! ${HE.REL[k].e} ${HE.REL[k].n} drops into the tray!`}R.money+=p*3;return 'The screen flashes WINNER. Coins pour out.'}
+      const L=Object.keys(HE.PACT).filter(k=>!R.pacts.includes(k));const k=L[Math.floor(HE.rand(R)*L.length)];R.pacts.push(k);R.stats.pacts=(R.stats.pacts||0)+1;return `DAMNED. The screen burns a contract into your hand: ${HE.PACT[k].e} ${HE.PACT[k].n}.`}},
+      {t:'Walk away',run:()=>'The cabinet laughs at you. Cabinets shouldn\'t laugh.'}]}}});
+
+/* ---------------- unlocks + achievements ---------------- */
+Object.assign(HE.LOCKED_SYM,{volcano:18,unicorn:16,eightball:12,atm:10});
+Object.assign(HE.LOCKED_REL,{infinity:25,bigbang:20,lightningrod:0,doubledown:12,phoenix:10,heist:0});
+HE.ACH.push(
+  {k:'devil',  n:'Deal with the Devil', d:'Hold 2 Pacts at once.',                   un:['rel','heist']},
+  {k:'storm',  n:'Storm Chaser',        d:'Get 8 Machine Events in one run.',        un:['rel','lightningrod']},
+  {k:'allin',  n:'All In',              d:'Win an All In or Long Shot chip.',        un:['sym','eightball']});
+})();
+// Dice Cup: dice roll 1-20
+(function(){const HE=globalThis.HE;HE.SYM.die.fx=x=>x.addC(x.roll(x.R.relics.some(r=>r.k=='dicecup')?20:6));HE.SYM.die.d='Scores 1 to 6 coins (1 to 20 with a Dice Cup).'})();
 
 /* HOUSE EDGE — canvas renderer: room, cabinet, reels, tiles, heat, particles, coin tray */
 (function(){
@@ -1676,6 +1998,10 @@ function tipFor(kind,k,inst){
   if(kind=='act'){const d=HE.ACT[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:var(--cyan)">Active · charge ${d.ch} spins</div><div class=tipd style="margin-top:6px">${d.d}</div><div class=tt style="margin-top:6px">${d.when=='decide'?'Use after the reels land, before paying out.':'Use between spins.'}</div>`}
   if(kind=='fort'){const d=HE.FORT[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:var(--gold)">Fortune · one use</div><div class=tipd style="margin-top:6px">${d.d}</div>`}
   if(kind=='pat'){const p=HE.PAT.find(p=>p.k==k);const lv=R?R.patLv[k]||0:0;return `<div class=tn>${p.n}</div><div class=tt>Level ${lv+1}</div><div class=tipd>${patHelp[k]}</div>`}
+  if(kind=='pact'&&k=='empty')return `<div class=tn>Pact slot</div><div class=tipd style="margin-top:6px">Empty. Strike a deal at the Crossroads door. Pacts are powerful, permanent, and always cost you something.</div>`;
+  if(kind=='pact'){const d=HE.PACT[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:#ff6b86">Pact · can't be sold</div><div class=tipd style="margin-top:6px">${d.d}</div><div class=tipd style="margin-top:6px;color:#ff8fa6"><b>The price:</b> ${d.cost}</div>`}
+  if(kind=='chip'){const d=HE.CHIP[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:var(--gold)">Chip · one wager</div><div class=tipd style="margin-top:6px">${d.d}</div><div class=tt style="margin-top:6px">Click it between spins to put it on the table for your next spin.</div>`}
+  if(kind=='mev'){const d=HE.MEV[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tr style="color:${d.good?'#7dffb2':'#ff6b86'}">Machine Event · ${d.good?'lucky':'unlucky'}</div><div class=tipd style="margin-top:6px">${d.d}</div>`}
   if(kind=='boss'){const d=HE.BOSS[k];return `<div class=tn>${d.e} ${d.n}</div><div class=tipd style="margin-top:6px">${d.d}</div>`}
   return '';
 }
@@ -1720,7 +2046,7 @@ document.addEventListener('pointerup',cancelPress);
 document.addEventListener('contextmenu',e=>{if(touchPress||inspectedTarget)e.preventDefault()});
 document.addEventListener('click',e=>{
   if(inspectedTarget&&inspectedTarget.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();inspectedTarget=null;return}
-  const el=e.target.closest('.prow[data-tip],.bsym[data-tip]:not([data-u]),#casino [data-tip],#rival [data-tip]');
+  const el=e.target.closest('.prow[data-tip],.bsym[data-tip]:not([data-u]),#casino [data-tip],#rival [data-tip],#relicbar .pact[data-tip],#chipon [data-tip],#mev[data-tip]');
   if(el&&G.L.compact)inspectElement(el,e.clientX,e.clientY);
 },true);
 document.addEventListener('scroll',()=>{cancelPress();tip.hidden=true},true);
@@ -1737,6 +2063,10 @@ function resetCells(){for(const k in G.cells)delete G.cells[k]}
 /* ---------- HUD ---------- */
 UI.onLayout=L=>{
   const sb=$('#scorebar'),bt=$('#spinbtn');sb.style.top=L.plateY+'px';bt.style.top=(L.plateY+84)+'px';
+  const eventBadge=$('#mev');
+  eventBadge.style.left=L.cx+'px';
+  eventBadge.style.top=(L.compact?L.cab.y+4:Math.max(150,L.gy-58))+'px';
+  eventBadge.style.maxWidth=Math.max(32,L.cab.w-8)+'px';
   $('#bigpay').style.top=L.cy+'px';$('#bigpay').style.left=L.cx+'px';
   $$('.side').forEach(s=>{s.style.top=L.compact?'':(L.top+20)+'px'});
 };
@@ -1746,7 +2076,7 @@ function renderHUD(){
   $('#table-toggle').textContent=R.vs?'Rival / table':'Paytable';
   const rent=HE.rent(R);
   $('#casinolbl').textContent=R.endless?`Endless · Casino ${ROMAN[Math.floor(R.shift/3)]||Math.floor(R.shift/3)+1}`:`Casino ${ROMAN[Math.floor(R.shift/3)]} of III`;
-  const between=['bossreward','doors','shop','event','eventdone','vault','chapel'].includes(R.phase);
+  const between=['bossreward','doors','shop','event','eventdone','vault','chapel','crossroads'].includes(R.phase);
   const boss=between?(HE.isBossShift(R.shift)?R.bosses[Math.floor(R.shift/3)]:null):R.boss;
   $('#casino').innerHTML=(between?'<span style="opacity:.7">Next: </span>':'')+(boss?`<span style="color:#ff8fa6" data-tip="boss:${boss}">${HE.BOSS[boss].e} ${HE.BOSS[boss].n}</span>`:`Shift ${R.shift%3+1} of 3`);
   $('#pips').innerHTML=between?'':Array.from({length:R.spinsPer},(_,i)=>`<i class="${i<R.spin?'on':''}"></i>`).join('');
@@ -1760,6 +2090,8 @@ function renderHUD(){
   for(let i=0;i<slots;i++){const rel=R.relics[i];
     if(rel){const d=HE.REL[rel.k],sh=d.show?d.show(rel,R):'';h+=`<div class="relic ${i===R.disabled?'off':''}" style="--rc:${rc(d.r)}" data-i="${i}" data-tip="rel:${rel.k}:${i}">${d.e}${sh?`<span class=rs>${sh}</span>`:''}</div>`}
     else h+=`<div class=rslot></div>`}
+  h+='<div class=rdiv></div>';
+  for(let i=0;i<HE.pslots(R);i++){const k=R.pacts[i];h+=k?`<div class="relic pact" data-tip="pact:${k}">${HE.PACT[k].e}</div>`:`<div class="rslot pact" data-tip="pact:empty"></div>`}
   $('#relicbar').innerHTML=h;
   // paytable
   $('#paytable').innerHTML=HE.PAT.map(p=>{const v=HE.patVal(R,p.k),lv=R.patLv[p.k]||0;return `<div class=prow id="pt-${p.k}" data-tip="pat:${p.k}"><span>${p.n}${lv?`<span class=lv>Lv${lv+1}</span>`:''}</span><span class="pv ${p.x?'x':''}">${p.x?'×'+v:'+'+v}</span></div>`}).join('');
@@ -1767,10 +2099,14 @@ function renderHUD(){
   const a=R.active;if(a){const d=HE.ACT[a.k],p=Math.round(a.ch/d.ch*100);
     $('#actbox').innerHTML=`<div class="actbox ${a.ch>=d.ch?'ready':''} ${UI.targeting?'targeting':''}" id=act data-tip="act:${a.k}"><div class=ring style="--p:${p}"><span>${d.e}</span></div><div style="text-align:left"><div class=an>${d.n}</div><div class=ad>${a.ch>=d.ch?(UI.targeting?'Pick a target…':'Ready · use item'):`Charging ${a.ch}/${d.ch}`}</div></div></div>`}
   else $('#actbox').innerHTML='<div class=ad style="text-align:center;color:var(--dim)">None</div>';
-  let fh='';for(let i=0;i<R.fslots;i++){const k=R.forts[i];fh+=k?`<div class=fort data-f="${i}" data-tip="fort:${k}">${HE.FORT[k].e}</div>`:`<div class="fort empty"></div>`}
+  let fh='';for(let i=0;i<HE.fslots(R);i++){const k=R.forts[i];fh+=k?`<div class=fort data-f="${i}" data-tip="fort:${k}">${HE.FORT[k].e}</div>`:`<div class="fort empty"></div>`}
   $('#forts').innerHTML=fh;
+  let ch='';for(let i=0;i<HE.cslots(R);i++){const k=R.chips[i];ch+=k?`<div class=chip data-c="${i}" data-tip="chip:${k}">${HE.CHIP[k].e}</div>`:`<div class="chip empty"></div>`}
+  $('#chips').innerHTML=ch;
+  $('#chipon').innerHTML=R.chipOn?`ON THE TABLE<br><span data-tip="chip:${R.chipOn}">${HE.CHIP[R.chipOn].e} ${HE.CHIP[R.chipOn].n}</span>`:'';
   $('#nudges').textContent=R.nudges;$('#holds').textContent=R.holds;$('#bagn').textContent=R.bag.length;
   $('#speedbtn').textContent='Speed '+UI.speed+'×';
+  if(!R.mev)$('#mev').hidden=true;
   // spin button
   const b=$('#spinbtn');b.classList.remove('pulse');
   if(G.reel){b.textContent='Stop reels';b.disabled=false}
@@ -1801,10 +2137,16 @@ UI.spin=function(){
   if(C-1>=3) for(let r=0;r<R.rows;r++){const syms=[];for(let c=0;c<C-1;c++)syms.push(R.board[c][r]);if(syms.every(Boolean)&&HE.commonTag(syms)){tension=C-1;break}}
   if(tension<0&&HE.findPatterns(R).some(p=>p.k=='line5'||p.k=='full'||p.k=='check'))tension=C-1;
   if(held.length==C) tension=-1;
+  showMev();
   G.startReels(R.board,R.bag.map(s=>s.k),UI.speed,tension);
   held.forEach(c=>G.reelHold(c));
   renderHUD();
 };
+function showMev(announce=true){const el=$('#mev');const m=R&&R.mev;if(!m){el.hidden=true;return}const d=HE.MEV[m.k];
+  el.innerHTML=`${d.e} ${d.n.toUpperCase()}${m.p>1?' ×2!':''}${m.k=='audit'&&m.n?' −'+$m(m.n):''}`;el.dataset.tip='mev:'+m.k;el.style.setProperty('--mc',d.good?'#7dffb2':'#ff6b86');
+  el.hidden=false;el.classList.remove('show');if(!announce)return;
+  void el.offsetWidth;el.classList.add('show');
+  A.play(d.good?'open':'error');G.flashScreen(d.good?'#7dffb2':'#ff2a40',.18);G.bump(.2);if(m.k=='audit')bumpMoney()}
 UI.onReelStop=i=>{A.play('stop',i);const p=G.cellXY(i,R.rows-1);G.spark(p.x,p.y+G.L.cs/2,6,'#ffe6a6',140,.4,2);
   if(G.reel&&G.reel.tension==i+1){G.dim=1;A.play('heart');clearInterval(heartT);heartT=setInterval(()=>A.play('heart'),620);G.zoomT=1.05}};
 UI.onReelsDone=()=>{
@@ -1841,7 +2183,9 @@ function play(e){
     case 'xmult':{const p=srcP(e);if(e.rel!=null)fireRelic(e.rel);G.pop(p.x,p.y-(e.rel!=null?0:cs*.3),`×${fmtM(e.n)}${e.lab?' '+e.lab:''}`,'#d6b4ff',46,1.3,{glow:30});
       A.xmult(e.n);PB.M=e.M;setPlates(curC(),e.M,'m');heatFrom(e.M);G.hitstop=.08;G.bump(.35);G.punch(.035);G.flashScreen('#b17dff',.22);G.ring(p.x,p.y,'#c89bff',10,cs*1.4,.6,6);return .38}
     case 'grow':{if(e.c!=null){const d=dcell(e.c,e.r);if(d)d.g=(d.g||0)+e.n;const p=cellP(e.c,e.r);G.pop(p.x+cs*.25,p.y+cs*.15,'+'+fmt(e.n),'#7dffb2',16,.7)}A.play('grow');return .09}
-    case 'destroy':{const s=G.cellState(e.c,e.r),p=cellP(e.c,e.r),d=dcell(e.c,e.r);s.gone=1;G.shards(p.x,p.y,16,['#e8c66a','#3a2140','#fff3c4',d?'#ff7a59':'#fff'],cs);if(d)G.flyEmoji(HE.SYM[d.k].e,p.x,p.y,p.x,p.y+cs*2,.5);
+    case 'destroy':{const s=G.cellState(e.c,e.r),p=cellP(e.c,e.r),d=dcell(e.c,e.r);s.gone=1;G.shards(p.x,p.y,e.tmp?8:16,['#e8c66a','#3a2140','#fff3c4',d?'#ff7a59':'#fff'],cs);
+      if(d&&e.tmp){const bb=$('#bagbtn').getBoundingClientRect();G.flyEmoji(HE.SYM[d.k].e,p.x,p.y,bb.left+bb.width/2,bb.top,.55);G.pop(p.x,p.y-cs*.3,'↩ BAG','#7ff0ff',16,.7)}
+      else if(d)G.flyEmoji(HE.SYM[d.k].e,p.x,p.y,p.x,p.y+cs*2,.5);
       if(G.disp[e.c])G.disp[e.c][e.r]=null;A.play('destroy');G.bump(.12);return .17}
     case 'boom':{const p=cellP(e.c,e.r);G.ring(p.x,p.y,'#ffb04a',10,cs*2.2,.55,10);G.spark(p.x,p.y,30,'#ffb04a',420,.7,4);G.flashScreen('#ff9a3a',.3);G.bump(.6);G.hitstop=.06;A.play('boom');return .25}
     case 'eat':{const p=cellP(e.c,e.r),f=cellP(e.fc,e.fr),d=dcell(e.c,e.r);G.cellState(e.c,e.r).gone=1;if(d)G.flyEmoji(HE.SYM[d.k].e,p.x,p.y,f.x,f.y,.32);G.cellState(e.fc,e.fr).pulse=1;
@@ -1859,6 +2203,8 @@ function play(e){
     case 'boss':{const p=cellP(e.c,e.r);G.pop(p.x,p.y,`${e.lab} ${e.n<0?'-':''}${fmt(Math.abs(e.n))}`,'#ff4d6d',26,1.3);if(e.C!=null)setPlates(e.C,curM(),'c');A.play('error');G.bump(.3);return .45}
     case 'toss':{G.pop(L.cx,L.cy,e.win?'COIN TOSS ×2!':'COIN TOSS ×0.75',e.win?'#7dffb2':'#ff6b86',36,1.2);A.play(e.win?'open':'error');return .5}
     case 'detonate':{const p=cellP(e.c,e.r);G.ring(p.x,p.y,'#ffb04a',10,cs*2,.5,10);G.spark(p.x,p.y,24,'#ffb04a',380,.6,4);A.play('boom');return .2}
+    case 'mev':{const d=HE.MEV[e.k];G.pop(L.cx,L.gy+L.gh*.25,`${d.e} ${d.n.toUpperCase()}`,d.good?'#7dffb2':'#ff6b86',34,1.1,{glow:24});return .35}
+    case 'pmod':{G.pop(L.cx,L.cy-cs*.2,e.lab,e.win?'#7dffb2':'#ff6b86',40,1.3,{glow:28});A.play(e.win?'open':'error');if(e.win){G.bump(.3);G.flashScreen('#7dffb2',.15)}else{G.bump(.4);G.flashScreen('#ff2a40',.2)}return .6}
     case 'payout':return payoutFx(e);
   }
   return .05;
@@ -1961,6 +2307,9 @@ function openRent(){
       if(r.bust){A.play('bust');G.bump(.8);G.flashScreen('#ff2a40',.5);setTimeout(()=>endRun(false),900);return}
       A.play('buy');G.drainCoins(.6);
       if(r.interest)toast(`📈 Interest: +${$m(r.interest)}`,'#7dffb2');
+      if(r.net)toast('🥅 The Safety Net caught you! Rent waived. The Net is gone.','#7dffb2');
+      if(r.heist)toast(`🦹 The Heist takes its cut: −${$m(r.heist)}`,'#ff6b86');
+      if(r.rotted&&r.rotted.length)toast(`🍖 Gluttony: ${r.rotted.map(k=>HE.SYM[k].e).join(' ')} rotted away`,'#ff6b86');
       if(r.won){setTimeout(()=>endRun(true),400);return}
       if(r.bailed)toast('🏦 Savings raided. The House always gets paid.','#ff7ac8');
       saveRun();if(r.wasBoss){A.play('open');toast('🏆 Boss beaten!','#ffd75e');setTimeout(openBossReward,300)}else openDoors()}
@@ -1977,6 +2326,7 @@ function openBossReward(){
     b.querySelectorAll('[data-rw]').forEach(el=>el.onclick=()=>{const r=HE.takeReward(R,+el.dataset.rw);
       if(r=='full'){b.querySelector('#rwmsg').innerHTML=`<p style="color:var(--red)">Your relic bar is full. Sell one first:</p><div class=row>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}">${HE.REL[rel.k].e} Sell ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`;
         b.querySelectorAll('[data-sell]').forEach(s=>s.onclick=()=>{HE.sellRelic(R,+s.dataset.sell);A.play('buy');openBossReward()});return}
+      syncDisp();resetCells();
       if(R.expanded&&el.querySelector('.em').textContent.match(/↔|↕/)){A.fanfare();G.confetti(120);G.flashScreen('#fff',.6);G.layout();toast('🎰 MACHINE EXPANDED!','#fff')}else A.play('buy');
       saveRun();closeModal();openDoors()});
   });
@@ -1984,18 +2334,29 @@ function openBossReward(){
 
 /* ---------- doors ---------- */
 const DOORS={shop:{e:'🛒',n:'The Shop',d:'Relics, symbols, fortunes, and symbol removal.'},alley:{e:'🌙',n:'Back Alley',d:'Something strange is waiting. Could be good. Could be very bad.'},
-  vault:{e:'🔒',n:'The Vault',d:'A free relic. But the next shift\'s rent is 50% higher.'},chapel:{e:'⛪',n:'The Chapel',d:'Cleanse your Bag: remove up to 2 symbols for free.'}};
+  vault:{e:'🔒',n:'The Vault',d:'A free relic. But the next shift\'s rent is 50% higher.'},crossroads:{e:'🕯️',n:'The Crossroads',d:'A stranger with a contract. Sign a Pact: huge power, permanent price.'},chapel:{e:'⛪',n:'The Chapel',d:'Cleanse your Bag: remove up to 2 symbols for free.'}};
 function openDoors(){
   const D=HE.doors(R);const boss=HE.isBossShift(R.shift)?(R.bosses[Math.floor(R.shift/3)]||null):null;
   A.play('door');
   openModal(`<h2>Choose a Door</h2><p class=sub>Next: ${R.endless?'Endless':'Casino '+ROMAN[Math.floor(R.shift/3)]}, Shift ${R.shift%3+1} · Rent ${$m(HE.rentAt(R,R.shift))}</p>
    ${boss?`<p style="color:#ff8fa6;font-weight:700;margin-top:-8px">⚠ HIGH ROLLER SHIFT NEXT: ${HE.BOSS[boss]?HE.BOSS[boss].e+' '+HE.BOSS[boss].n+' — '+HE.BOSS[boss].d:'A mystery boss'}</p>`:''}
-   <div class=cards>${D.map(k=>`<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':'#b17dff'}" data-door="${k}"><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=desc>${DOORS[k].d}</div></div>`).join('')}</div>`,b=>{
+   <div class=cards>${D.map(k=>`<div class="card door" style="--rc:${k=='shop'?'#e8c66a':k=='vault'?'#4cb8ff':k=='chapel'?'#4fe39a':k=='crossroads'?'#ff3a5a':'#b17dff'}" data-door="${k}"><div class=em>${DOORS[k].e}</div><div class=nm>${DOORS[k].n}</div><div class=desc>${DOORS[k].d}</div></div>`).join('')}</div>`,b=>{
     b.querySelectorAll('[data-door]').forEach(el=>el.onclick=()=>{A.play('open');HE.enterDoor(R,el.dataset.door);saveRun();openRoom()});
   });
 }
-function openRoom(){({shop:openShop,event:openEvent,vault:openVault,chapel:openChapel})[R.phase]?.()}
-function leave(){if(HE.VS&&HE.VS.active&&!HE.VS.shiftReady(R)){HE.VS.waitBoss(leave);return}HE.leaveRoom(R);closeModal();syncDisp();G.layout();renderHUD();saveRun();if(R.boss)bossIntro()}
+function openRoom(){({shop:openShop,event:openEvent,vault:openVault,chapel:openChapel,crossroads:openCrossroads})[R.phase]?.()}
+const pactCard=(k,extra='')=>{const d=HE.PACT[k];return `<div class="card pactcard" ${extra}><div class=rar style="color:#ff6b86">Pact</div><div class=em>${d.e}</div><div class=nm>${d.n}</div><div class=desc>${d.d}</div><div class=cost>The price: ${d.cost}</div></div>`};
+UI.pactCard=pactCard;
+function openCrossroads(){
+  const L=R.pactOffer||[];A.play('boss');G.flashScreen('#ff2a40',.25);
+  openModal(`<div style="font-size:70px">🕯️</div><h2 style="color:#ff8fa6">The Crossroads</h2><p class=evtext>A stranger in a red suit taps a contract. "Sign one. It's free. Today."</p>
+   <div class=cards>${L.map(k=>pactCard(k,`data-pk="${k}"`)).join('')}</div>
+   <p class=sub>Pacts take their own slots (${R.pacts.length}/${HE.pslots(R)} used), can't be sold, and last the whole run. The Chapel can break one.</p>
+   <div class=row><button class=btn id=xl data-def>Walk away</button></div>`,b=>{
+    b.querySelectorAll('[data-pk]').forEach(el=>el.onclick=()=>{if(HE.takePact(R,el.dataset.pk)){A.fanfare();G.flashScreen('#ff2a40',.5);G.bump(.6);toast(`😈 You signed ${HE.PACT[el.dataset.pk].e} ${HE.PACT[el.dataset.pk].n}.`,'#ff6b86');leave()}else A.play('error')});
+    b.querySelector('#xl').onclick=leave});
+}
+function leave(){if(HE.VS&&HE.VS.active&&!HE.VS.shiftReady(R)){HE.VS.waitBoss(leave);return}HE.leaveRoom(R);(R.shiftNews||[]).forEach((t,i)=>setTimeout(()=>toast(t,'#ffd75e'),300+i*500));closeModal();syncDisp();G.layout();renderHUD();saveRun();if(R.boss)bossIntro()}
 function bossIntro(){A.play('boss');G.flashScreen('#ff2a40',.3);
   openModal(`<div style="font-size:84px">${HE.BOSS[R.boss].e}</div><h2 style="color:#ff8fa6">${HE.BOSS[R.boss].n}</h2><p class=evtext>${HE.BOSS[R.boss].d}</p>${R.bossBy&&R.bosses[Math.floor(R.shift/3)]==R.boss?`<p style="color:#ff8fa6;font-weight:700">Hand-picked for you by ${R.bossBy}.</p>`:''}<p class=sub>Survive this High Roller shift to claim a boss reward.</p><button class="btn go big" id=bb data-def>Bring it on</button>`,b=>{b.querySelector('#bb').onclick=closeModal})}
 
@@ -2005,12 +2366,12 @@ function openShop(){
   const pr=(p,kind,i,k)=>tk(kind,i)?`<div class="price no">TAKEN by ${HE.VS&&HE.VS.rname||'rival'}</div>`:kind=='rels'&&own(k)&&!S[kind][i].sold?`<div class="price no">OWNED</div>`:`<div class="price ${R.money<p?'no':''}">${$m(p)}</div>`;
   const cl=(it,kind,i)=>it.sold||tk(kind,i)?'sold':'';
   openModal(`<h2>The Shop</h2><p class=sub>Savings <b class=gold>${$m(R.money)}</b> · Next rent ${$m(HE.rent(R))}, earned during the Shift</p>
-   <div class="cards shop">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}</div>
+   <div class="cards shop">${S.rels.map((it,i)=>relCard(it.k,`data-buy="rels:${i}"`,cl(it,'rels',i))+pr(it.p,'rels',i,it.k)+'</div>').join('')}${S.forts.map((it,i)=>`<div class="card ${cl(it,'forts',i)}" style="--rc:${HE.FORT[it.k].vs?'#ff4d6d':'#e8c66a'}" data-buy="forts:${i}"><div class=rar style="color:${HE.FORT[it.k].vs?'#ff6b86':'var(--gold)'}">${HE.FORT[it.k].vs?'Sabotage':'Fortune cookie'}</div><div class=em>${HE.FORT[it.k].e}</div><div class=nm>${HE.FORT[it.k].n}</div><div class=desc>${HE.FORT[it.k].d}</div>${pr(it.p,'forts',i)}</div>`).join('')}${(S.acts||[]).map((it,i)=>`<div class="card ${cl(it,'acts',i)}" style="--rc:#7ff0ff" data-buy="acts:${i}"><div class=rar style="color:var(--cyan)">Active · replaces ${R.active?HE.ACT[R.active.k].e:'—'}</div><div class=em>${HE.ACT[it.k].e}</div><div class=nm>${HE.ACT[it.k].n}</div><div class=desc>${HE.ACT[it.k].d} <i>Charges in ${HE.ACT[it.k].ch} spins.</i></div>${pr(it.p,'acts',i)}</div>`).join('')}${(S.chips||[]).map((it,i)=>`<div class="card chipcard ${cl(it,'chips',i)}" style="--rc:#ffd75e" data-buy="chips:${i}"><div class=rar style="color:var(--gold)">Chip</div><div class=em>${HE.CHIP[it.k].e}</div><div class=nm>${HE.CHIP[it.k].n}</div><div class=desc>${HE.CHIP[it.k].d}</div>${pr(it.p,'chips',i)}</div>`).join('')}</div>
    <div class="cards shop">${S.syms.map((it,i)=>symCard(it.k,`data-buy="syms:${i}"`,cl(it,'syms',i))+pr(it.p,'syms',i)+'</div>').join('')}</div>
    <div class=row><button class=btn id=rmv ${R.money<HE.removePrice(R)?'disabled':''}>✂️ Remove a symbol · ${$m(HE.removePrice(R))}</button><button class=btn id=rrl ${R.money<HE.rerollPrice(R)?'disabled':''}>🔄 Reroll shop · ${$m(HE.rerollPrice(R))}</button><button class="btn go" id=lv data-def>Leave the Shop ▸</button></div>
    ${R.relics.length?`<div class=row style="margin-top:12px"><span class=lbl style="display:inline">Sell</span>${R.relics.map((rel,i)=>`<button class="btn sm" data-sell="${i}" data-tip="rel:${rel.k}:${i}">${HE.REL[rel.k].e} ${$m(HE.relSell(R,i))}</button>`).join('')}</div>`:''}`,b=>{
     b.querySelectorAll('[data-buy]').forEach(el=>el.onclick=()=>{const [kind,i]=el.dataset.buy.split(':');const key=HE.takenKey(R,kind,+i);const r=HE.buy(R,kind,+i);
-      if(r===true){A.play('buy');G.dropCoins(4,G.L.cx,G.L.plateY);if(HE.VS&&HE.VS.active)HE.VS.onBuy(key);openShop()}else if(r=='taken'){A.play('error');toast('Your rival already grabbed that one.','#ff6b86')}else if(r=='owned'){A.play('error');toast('You already own that relic.','#ff6b86')}else if(r=='full'){A.play('error');toast(kind=='rels'?'Relic bar is full. Sell one below.':'Fortune slots are full.','#ff6b86')}else{A.play('error');el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:220})}});
+      if(r===true){A.play('buy');G.dropCoins(4,G.L.cx,G.L.plateY);if(HE.VS&&HE.VS.active)HE.VS.onBuy(key);openShop()}else if(r=='taken'){A.play('error');toast('Your rival already grabbed that one.','#ff6b86')}else if(r=='owned'){A.play('error');toast('You already own that relic.','#ff6b86')}else if(r=='full'){A.play('error');toast(kind=='rels'?'Relic bar is full. Sell one below.':kind=='chips'?'Chip slots are full. Play one first.':'Fortune slots are full.','#ff6b86')}else{A.play('error');el.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:220})}});
     b.querySelector('#rrl').onclick=()=>{if(HE.buy(R,'reroll')){A.play('dice');openShop()}else A.play('error')};
     b.querySelector('#rmv').onclick=()=>{if(R.money<HE.removePrice(R)){A.play('error');return}bagPicker('Remove which symbol?',u=>{if(HE.removeSym(R,u)){A.play('destroy');G.bump(.2)}openShop()},openShop,s=>!HE.SYM[s.k].noRemove)};
     b.querySelectorAll('[data-sell]').forEach(el=>el.onclick=()=>{HE.sellRelic(R,+el.dataset.sell);A.play('buy');openShop()});
@@ -2037,7 +2398,9 @@ function openVault(){
   });
 }
 function openChapel(){
-  bagPicker(`The Chapel · remove up to ${R.chapelLeft} more`,u=>{HE.removeSym(R,u,true);R.chapelLeft--;A.play('destroy');if(R.chapelLeft>0)openChapel();else leave()},leave,s=>!HE.SYM[s.k].noRemove,'Done');
+  const pacts=R.pacts.length&&R.chapelLeft==2?`<div class=sect style="color:#ff8fa6">Or break a Pact (uses up your visit)</div><div class=row>${R.pacts.map((k,i)=>`<button class="btn sm pink" data-bp="${i}" data-tip="pact:${k}">${HE.PACT[k].e} Break ${HE.PACT[k].n}</button>`).join('')}</div>`:'';
+  bagPicker(`The Chapel · remove up to ${R.chapelLeft} more`,u=>{HE.removeSym(R,u,true);R.chapelLeft--;A.play('destroy');if(R.chapelLeft>0)openChapel();else leave()},leave,s=>!HE.SYM[s.k].noRemove,'Done',pacts);
+  mbox.querySelectorAll('[data-bp]').forEach(el=>el.onclick=()=>{const k=R.pacts[+el.dataset.bp];if(HE.breakPact(R,+el.dataset.bp)){A.fanfare();G.flashScreen('#fff',.5);toast(`🕊️ ${HE.PACT[k].n} is broken.`,'#7dffb2');leave()}});
 }
 
 /* ---------- bag viewer + pickers ---------- */
@@ -2047,8 +2410,8 @@ function bagHTML(filter,clickable){
 }
 function tagSummary(){const cnt={};R.bag.forEach(s=>HE.SYM[s.k].tags.forEach(t=>cnt[t]=(cnt[t]||0)+1));return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span style="color:${HE.TAGCOL[t]};font-weight:700;margin:0 6px">${t} ${n}</span>`).join('')}
 function openBag(){if(!R)return;openModal(`<h2>Your Bag</h2><p class=sub>${R.bag.length} symbols. Every spin deals ${R.cols*R.rows} of them at random.</p><div>${tagSummary()}</div>${bagHTML()}<button class="btn go" id=cb data-def>Close</button>`,b=>b.querySelector('#cb').onclick=closeModal)}
-function bagPicker(title,onPick,onCancel,filter,cancelLabel='Cancel'){
-  openModal(`<h2 style="font-size:28px">${title}</h2><p class=sub>Click a symbol.</p>${bagHTML(filter,true)}<button class=btn id=cx data-def>${cancelLabel}</button>`,b=>{
+function bagPicker(title,onPick,onCancel,filter,cancelLabel='Cancel',extra=''){
+  openModal(`<h2 style="font-size:28px">${title}</h2><p class=sub>Click a symbol.</p>${bagHTML(filter,true)}${extra}<button class=btn id=cx data-def>${cancelLabel}</button>`,b=>{
     b.querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>onPick(+el.dataset.u));b.querySelector('#cx').onclick=onCancel||closeModal});
 }
 
@@ -2071,7 +2434,7 @@ function useFort(i){
   if(!R||UI.busy||R.phase=='scoring')return;const k=R.forts[i];const F=HE.FORT[k];
   if(F.pick=='bag'){bagPicker(`${F.e} ${F.n}: ${F.d}`,u=>{if(HE.useFort(R,i,u)){A.play('xform');toast(`${F.e} ${F.n} used.`)}else A.play('error');closeModal();saveRun()},null,s=>k!='purge'||!HE.SYM[s.k].noRemove);return}
   if(F.pick=='pat'){openModal(`<h2>${F.e} Paytable</h2><p class=sub>Level up which Pattern?</p><div class=opts>${HE.PAT.map(p=>`<button class=btn data-p="${p.k}">${p.n} (${p.x?'×':'+'}${HE.patVal(R,p.k)} → ${p.x?'×':'+'}${HE.patVal(R,p.k)+p.inc})</button>`).join('')}</div>`,b=>b.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>{HE.useFort(R,i,el.dataset.p);A.play('open');closeModal();saveRun()}));return}
-  if(HE.useFort(R,i)){A.play('buy');toast(`${F.e} ${F.n} used.`);renderHUD();saveRun()}else A.play('error');
+  R.lastMsg=null;if(HE.useFort(R,i)){A.play('buy');toast(R.lastMsg||`${F.e} ${F.n} used.`,R.lastMsg?'#ffd75e':null);syncDisp();renderHUD();saveRun()}else A.play('error');
 }
 
 /* ---------- relic popover (reorder / sell) ---------- */
@@ -2113,11 +2476,14 @@ $('#quitbtn').onclick=()=>{
   if(HE.VS.active){if(!confirm('Leave this match and forfeit to your rival?'))return;HE.VS.leave()}
   saveRun();closeSheets();HE.Meta.title();
 };
-$('#relicbar').addEventListener('click',e=>{const el=e.target.closest('.relic');if(el)relicPop(+el.dataset.i,el)});
+$('#relicbar').addEventListener('click',e=>{const el=e.target.closest('.relic');if(el&&el.dataset.i!=null)relicPop(+el.dataset.i,el)});
 $('#rightpanel').addEventListener('click',e=>{
   if(e.target.closest('#act')){useActive();if(UI.targeting)closeSheets()}
   const f=e.target.closest('.fort[data-f]');if(f)useFort(+f.dataset.f);
-});
+  const c=e.target.closest('.chip[data-c]');if(c&&R&&!UI.busy){const k=R.chips[+c.dataset.c];
+    if(R.chipOn){toast('One chip per spin. You already have one on the table.');A.play('error');return}
+    if(R.phase!='idle'){toast('Place chips between spins, before you hit Spin.');A.play('error');return}
+    if(HE.useChip(R,+c.dataset.c)){A.play('dice');G.bump(.15);toast(`${HE.CHIP[k].e} ${HE.CHIP[k].n} is on the table. Spin!`,'#ffd75e');renderHUD();saveRun()}}});
 $('#cv').addEventListener('click',e=>{
   if(!R)return;A.init();
   if(UI.targeting){const cell=G.cellAt(e.clientX,e.clientY);if(!cell){UI.targeting=null;renderHUD();return}
@@ -2147,11 +2513,12 @@ addEventListener('keydown',e=>{
 
 /* ---------- run lifecycle ---------- */
 UI.startRun=function(run){
-  R=HE.run=run;$('#title').hidden=true;$('#hud').hidden=false;G.showMachine=true;moneyShown=R.money;$('#money').textContent=$m(R.money);
+  R=HE.run=HE.fixRun(run);$('#mev').hidden=true;$('#title').hidden=true;$('#hud').hidden=false;G.showMachine=true;moneyShown=R.money;$('#money').textContent=$m(R.money);
   R.relics.forEach(r=>seen('rel',r.k));R.bag.forEach(s=>seen('sym',s.k));
   resetCells();syncDisp();G.layout();renderHUD();
+  if(R.mev)showMev(false);
   if(R.phase=='pick')openPick();else if(R.phase=='rent')openRent();else if(R.phase=='doors')openDoors();else if(R.phase=='bossreward')openBossReward();
-  else if(['shop','event','vault','chapel','eventdone'].includes(R.phase)){if(R.phase=='eventdone')leave();else openRoom()}
+  else if(['shop','event','vault','chapel','eventdone','crossroads'].includes(R.phase)){if(R.phase=='eventdone')leave();else openRoom()}
   else if(R.phase=='scoring'){R.phase='decide'}
   else if(R.phase=='idle'&&R.spin==0&&R.boss)bossIntro();
 };
@@ -2178,7 +2545,7 @@ function endRun(won){
   });
   R.ended=true;
 }
-function exitRun(){closeSheets();relpop.hidden=true;UI.targeting=null;R=HE.run=null;G.disp=null;$('#hud').hidden=true;G.showMachine=false;$('#bigpay').hidden=true}
+function exitRun(){$('#mev').hidden=true;closeSheets();relpop.hidden=true;UI.targeting=null;R=HE.run=null;G.disp=null;$('#hud').hidden=true;G.showMachine=false;$('#bigpay').hidden=true}
 UI.exitRun=exitRun;
 
 /* ---------- main loop ---------- */
@@ -2255,6 +2622,7 @@ MT.how=function(){
    <p><b class=gold>Coins × Mult.</b> Symbols add coins. <b>Patterns</b> (lines, columns, diagonals, V, corners, checkerboard, full house) made of symbols that share a <b>tag</b> add Mult. Relics fire last, left to right, so their order matters. Your payout is Coins × Mult.</p>
    <p><b class=gold>Decide.</b> After the reels land you can <b>Nudge</b> a reel up or down, or fire your <b>Active</b> item, then hit Pay Out. Between spins you can <b>Hold</b> a reel so it stays for the next spin.</p>
    <p><b class=gold>Build.</b> After every spin, add one of three symbols to your Bag, or skip it to keep your Bag lean and earn a reroll. Between shifts, pick a door: the Shop, the Back Alley, the Vault or the Chapel.</p>
+   <p><b class=gold>Push your luck.</b> <b>Chips</b> are wagers: click one between spins to put it on the table, and it pays off (or blows up) on that spin. <b>Pacts</b> from the Crossroads door are huge, permanent, and always cost you something. About one spin in eight the machine throws a <b>Machine Event</b>: a Hot Machine, a Power Surge... or Termites.</p>
    <p><b class=gold>Pay rent.</b> Every 7 spins the Collector takes rent out of <b>tonight's take</b>: what you earned during that Shift. Savings are for shopping. Fall short and you can dip into savings at 3× the shortfall, once per Casino. Rent roughly doubles every shift. Every third shift is a High Roller boss with a nasty rule. Beat three Casinos to win.</p>
    <p><b class=gold>Bust, and rise again.</b> When you can't pay, the run ends, but you keep the Lucky Tokens you earned. Spend them in the Back Room on new symbols, relics and machines, or gamble them at the roulette wheel and the dice table.</p>
    <p class=sub>On a phone, tap the arrows to nudge a reel and Hold to keep it. Tap a symbol to inspect it. Open Gear &amp; bag for items. Press and hold an item to read its effect.</p>
@@ -2310,7 +2678,12 @@ function tAlm(el){
   const syms=Object.values(HE.SYM).filter(d=>!d.noPool),rels=Object.values(HE.REL);
   const cnt=syms.filter(d=>M.seen['sym:'+d.k]).length+rels.filter(d=>M.seen['rel:'+d.k]).length;
   el.innerHTML=`<p class=sub>Discovered ${cnt} / ${syms.length+rels.length}</p><div class=sect>Symbols</div><div class=baggrid>${syms.map(d=>M.seen['sym:'+d.k]?`<div class=bsym style="--rc:${HE.RARITY[d.r].c}" data-tip="sym:${d.k}">${d.e}</div>`:`<div class=bsym style="--rc:#333;filter:brightness(.3)">❔</div>`).join('')}</div>
-   <div class=sect>Relics</div><div class=baggrid>${rels.map(d=>M.seen['rel:'+d.k]?`<div class=bsym style="--rc:${HE.RARITY[d.r].c}" data-tip="rel:${d.k}">${d.e}</div>`:`<div class=bsym style="--rc:#333;filter:brightness(.3)">❔</div>`).join('')}</div>`;
+   <div class=sect>Relics</div><div class=baggrid>${rels.map(d=>M.seen['rel:'+d.k]?`<div class=bsym style="--rc:${HE.RARITY[d.r].c}" data-tip="rel:${d.k}">${d.e}</div>`:`<div class=bsym style="--rc:#333;filter:brightness(.3)">❔</div>`).join('')}</div>
+   <div class=sect style="color:#ff8fa6">Pacts</div><div class=baggrid>${Object.keys(HE.PACT).map(k=>`<div class=bsym style="--rc:#ff3a5a" data-tip="pact:${k}">${HE.PACT[k].e}</div>`).join('')}</div>
+   <div class=sect>Chips</div><div class=baggrid>${Object.keys(HE.CHIP).map(k=>`<div class=bsym style="--rc:#ffd75e" data-tip="chip:${k}">${HE.CHIP[k].e}</div>`).join('')}</div>
+   <div class=sect>Machine Events</div><div class=baggrid>${Object.keys(HE.MEV).map(k=>`<div class=bsym style="--rc:${HE.MEV[k].good?'#4fe39a':'#ff4d6d'}" data-tip="mev:${k}">${HE.MEV[k].e}</div>`).join('')}</div>
+   <div class=sect>Active items</div><div class=baggrid>${Object.keys(HE.ACT).map(k=>`<div class=bsym style="--rc:#7ff0ff" data-tip="act:${k}">${HE.ACT[k].e}</div>`).join('')}</div>
+   <div class=sect>Fortunes</div><div class=baggrid>${Object.keys(HE.FORT).map(k=>`<div class=bsym style="--rc:#e8c66a" data-tip="fort:${k}">${HE.FORT[k].e}</div>`).join('')}</div>`;
 }
 
 /* ---------- roulette ---------- */
@@ -2406,16 +2779,16 @@ function roll(el){
 }
 })();
 
-/* HOUSE EDGE — VERSUS. Two players, same seed, separate machines.
-   Same offers for both (seeded streams in the engine); each Shift is a duel decided
-   by tonight's take; last one standing wins, or the bigger total if both survive.
-   Transport: tabs on one computer talk over BroadcastChannel; different computers
-   use PeerJS (WebRTC) with a 4-letter room code. */
+/* HOUSE EDGE — VERSUS. 2 to 4 players, same seed, separate machines.
+   Same offers for everyone (seeded streams in the engine). Each Shift's top earner scores a point.
+   Last one standing wins; if several beat THE HOUSE, the biggest total wins.
+   Transport: the host is a hub. Tabs on one computer talk over BroadcastChannel; other computers
+   connect with PeerJS (WebRTC) using a 4-character room code. The host relays every message. */
 (function(){
 const HE=globalThis.HE, UI=HE.UI, G=HE.G, A=HE.Audio, $=s=>document.querySelector(s);
 const fmt=HE.fmt, $m=n=>'$'+fmt(n), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PFX='houseedge-', CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', NAMEK='house-edge-name';
-const VS=HE.VS={active:false};
+const PFX='houseedge-', CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', NAMEK='house-edge-name', MAXP=4;
+const VS=HE.VS={active:false,rname:'a rival'};
 let name=(()=>{try{return localStorage.getItem(NAMEK)||''}catch(e){return''}})();
 const T=$('#title');
 
@@ -2428,60 +2801,81 @@ function loadPeer(){if(window.Peer)return Promise.resolve();if(peerLoad)return p
 function mkLink(sendFn,closeFn,local){const L={local,open:true,onmsg:null,onclose:null,
   send(m){if(L.open)try{sendFn(m)}catch(e){}},close(){if(!L.open)return;L.open=false;try{closeFn()}catch(e){}if(L.onclose)L.onclose()},
   _in(m){if(L.open&&L.onmsg)L.onmsg(m)},_gone(){if(!L.open)return;L.open=false;if(L.onclose)L.onclose()}};return L}
-const net={bc:null,peer:null,link:null,me:null,host:false,code:''};
-function hardReset(){const n=net;if(n.link){const l=n.link;n.link=null;l.onclose=null;l.close()}if(n.peer)try{n.peer.destroy()}catch(e){}if(n.bc)try{n.bc.close()}catch(e){}n.peer=n.bc=null;n.code='';n.host=false}
-function attach(L){net.link=L;L.onmsg=recv;L.onclose=gone}
+const net={bc:null,peer:null,links:new Map(),link:null,me:null,host:false,code:'',roster:[]};
+function hardReset(){const n=net;
+  for(const L of n.links.values()){L.onclose=null;L.close()}n.links.clear();
+  if(n.link){const l=n.link;n.link=null;l.onclose=null;l.close()}
+  if(n.peer)try{n.peer.destroy()}catch(e){}if(n.bc)try{n.bc.close()}catch(e){}
+  n.peer=n.bc=null;n.code='';n.host=false;n.roster=[]}
+const connected=()=>net.host?net.links.size>0:!!net.link;
+const myName=()=>(name||'').trim().slice(0,14)||'Player';
+// every message carries its sender; the host stamps and relays client messages to everyone else
+function send(m){m.from=net.me;if(net.host){for(const L of net.links.values())L.send(m)}else if(net.link)net.link.send(m)}
+function hostAdd(id,L){net.links.set(id,L);L.onmsg=m=>hostIn(id,m);L.onclose=()=>hostDrop(id)}
+function hostIn(id,m){if(!m||typeof m!='object')return;m.from=id;
+  if(m.t=='hello'){const nm=String(m.name||'Player').slice(0,14);if(!net.roster.some(p=>p.id==id))net.roster.push({id,name:nm});rosterOut();A.play('open');renderLobby();return}
+  for(const [oid,L] of net.links)if(oid!==id)L.send(m);
+  recv(m)}
+function hostDrop(id){if(!net.links.has(id))return;net.links.delete(id);const p=net.roster.find(p=>p.id==id);net.roster=net.roster.filter(p=>p.id!=id);
+  for(const L of net.links.values())L.send({t:'bye',from:id});recv({t:'bye',from:id});if(!VS.active){rosterOut();if(p){lob.stat=`${p.name} left.`;renderLobby()}}}
+function rosterOut(){const list=[{id:'host',name:myName()},...net.roster];for(const L of net.links.values())L.send({t:'roster',from:'host',list,mk:lob.mk});lob.list=list}
 function hostRoom(){
-  hardReset();net.host=true;net.me='host';const code=Array.from({length:4},()=>CODEC[Math.floor(Math.random()*CODEC.length)]).join('');net.code=code;
+  hardReset();net.host=true;net.me='host';const code=Array.from({length:4},()=>CODEC[Math.floor(Math.random()*CODEC.length)]).join('');net.code=code;lob.list=[{id:'host',name:myName()}];
   if(window.BroadcastChannel){const bc=new BroadcastChannel(PFX+code);net.bc=bc;
     bc.onmessage=e=>{const m=e.data;if(!m)return;
-      if(m.k=='hello'&&m.to=='host'){if(net.link){bc.postMessage({k:'full',to:m.from});return}const peer=m.from;
-        const L=mkLink(d=>bc.postMessage({k:'d',to:peer,from:'host',d}),()=>bc.postMessage({k:'x',to:peer,from:'host'}),1);L.peer=peer;attach(L);bc.postMessage({k:'welcome',to:peer,from:'host'});return}
-      if(m.to!=='host'||!net.link||!net.link.local||m.from!==net.link.peer)return;if(m.k=='d')net.link._in(m.d);else if(m.k=='x')net.link._gone()}}
-  lob.stat='Room open. Waiting for a rival...';renderLobby();
+      if(m.k=='hello'&&m.to=='host'){if(VS.active||net.links.size>=MAXP-1){bc.postMessage({k:'full',to:m.from});return}const peer=m.from;
+        const L=mkLink(d=>bc.postMessage({k:'d',to:peer,from:'host',d}),()=>bc.postMessage({k:'x',to:peer,from:'host'}),1);hostAdd(peer,L);bc.postMessage({k:'welcome',to:peer,from:'host'});return}
+      if(m.to!=='host')return;const L=net.links.get(m.from);if(!L||!L.local)return;if(m.k=='d')L._in(m.d);else if(m.k=='x')L._gone()}}
+  lob.stat='Room open. Waiting for players...';renderLobby();
   loadPeer().then(()=>{if(net.code!==code)return;const p=new Peer(PFX+code);net.peer=p;
-    p.on('open',()=>{if(net.code==code&&!net.link){lob.stat='Room open online and on this computer. Waiting for a rival...';renderLobby()}});
-    p.on('connection',c=>{c.on('open',()=>{if(net.link){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),300);return}
-      const L=mkLink(m=>c.send(m),()=>c.close(),0);c.on('data',m=>L._in(m));c.on('close',()=>L._gone());c.on('error',()=>L._gone());attach(L)})});
+    p.on('open',()=>{if(net.code==code){lob.stat=`Room open online and on this computer. ${net.links.size?'':'Waiting for players...'}`;renderLobby()}});
+    p.on('connection',c=>{let L=null;
+      c.on('open',()=>{if(VS.active||net.links.size>=MAXP-1){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),300);return}
+        L=mkLink(m=>c.send(m),()=>c.close(),0);hostAdd(c.peer,L)});
+      c.on('data',m=>{if(L)L._in(m)});c.on('close',()=>{if(L)L._gone()});c.on('error',()=>{if(L)L._gone()})});
     p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(e){}},1500)});
-    p.on('error',e=>{if(!net.link&&net.code==code){lob.stat=`Online matchmaking unavailable (${e.type}). Tabs on this computer can still join.`;renderLobby()}})},
-  ()=>{if(net.code==code&&!net.link){lob.stat='Couldn\'t load online play (no internet?). Tabs on this computer can still join.';renderLobby()}});
+    p.on('error',e=>{if(net.code==code&&!net.links.size){lob.stat=`Online matchmaking unavailable (${e.type}). Tabs on this computer can still join.`;renderLobby()}})},
+  ()=>{if(net.code==code&&!net.links.size){lob.stat='Couldn\'t load online play (no internet?). Tabs on this computer can still join.';renderLobby()}});
 }
 function joinRoom(code){
   hardReset();net.host=false;net.code=code;const me='c'+Math.random().toString(36).slice(2,9);net.me=me;let done=false;
   lob.stat=`Looking for room ${code}...`;renderLobby();
+  const attach=L=>{net.link=L;L.onmsg=m=>recv(m);L.onclose=hostGone;L.send({t:'hello',name:myName()})};
   const viaPeer=()=>{loadPeer().then(()=>{if(net.code!==code||done)return;const p=new Peer();net.peer=p;lob.stat=`Connecting to room ${code}...`;renderLobby();
       const to=setTimeout(()=>{if(!done){hardReset();lob.stat='Couldn\'t connect. Check the code, and that the host still has the room open.';lob.err=1;renderLobby()}},20000);
-      p.on('open',()=>{const c=p.connect(PFX+code,{reliable:true});c.on('open',()=>{clearTimeout(to);done=true;const L=mkLink(m=>c.send(m),()=>c.close(),0);
-        c.on('data',m=>L._in(m));c.on('close',()=>L._gone());attach(L);L.send({t:'hello',name:myName()})})});
+      p.on('open',id=>{net.me=id;const c=p.connect(PFX+code,{reliable:true});let L=null;
+        c.on('open',()=>{clearTimeout(to);done=true;L=mkLink(m=>c.send(m),()=>c.close(),0);attach(L)});
+        c.on('data',m=>{if(L)L._in(m)});c.on('close',()=>{if(L)L._gone()})});
       p.on('error',e=>{if(done)return;clearTimeout(to);hardReset();lob.err=1;lob.stat=e.type=='peer-unavailable'?'No room with that code.':`Couldn't connect (${e.type}).`;renderLobby()})},
     ()=>{hardReset();lob.err=1;lob.stat='Couldn\'t load online play. Check your internet connection.';renderLobby()})};
   if(!window.BroadcastChannel)return viaPeer();
   const bc=new BroadcastChannel(PFX+code);
   const t=setTimeout(()=>{if(!done){bc.close();viaPeer()}},700);
   bc.onmessage=e=>{const m=e.data;if(!m||m.to!==me)return;
-    if(m.k=='welcome'&&!done){done=true;clearTimeout(t);net.bc=bc;const L=mkLink(d=>bc.postMessage({k:'d',to:'host',from:me,d}),()=>bc.postMessage({k:'x',to:'host',from:me}),1);attach(L);L.send({t:'hello',name:myName()});return}
-    if(m.k=='full'&&!done){done=true;clearTimeout(t);bc.close();lob.err=1;lob.stat='That match is already full.';renderLobby();return}
+    if(m.k=='welcome'&&!done){done=true;clearTimeout(t);net.bc=bc;attach(mkLink(d=>bc.postMessage({k:'d',to:'host',from:me,d}),()=>bc.postMessage({k:'x',to:'host',from:me}),1));return}
+    if(m.k=='full'&&!done){done=true;clearTimeout(t);bc.close();lob.err=1;lob.stat='That room is full, or its match already started.';renderLobby();return}
     if(!net.link||!net.link.local)return;if(m.k=='d')net.link._in(m.d);else if(m.k=='x')net.link._gone()};
   bc.postMessage({k:'hello',to:'host',from:me});
 }
-const send=m=>{if(net.link)net.link.send(m)};
-const myName=()=>(name||'').trim().slice(0,14)||'Player';
-addEventListener('beforeunload',()=>{if(net.link)net.link.close()});
+function hostGone(){net.link=null;
+  if(!VS.active){lob.list=null;lob.stat='The host closed the room.';lob.err=1;hardReset();renderLobby();return}
+  for(const id in st.P)markGone(id,true);UI.toast('🔌 Lost the connection to the host.','#ff6b86');
+}
+addEventListener('beforeunload',()=>{if(connected())send({t:'bye'})});
 
 /* =================== lobby =================== */
-const lob={stat:'',err:0,rname:null,mk:'classic',codeIn:''};
-VS.lobby=function(){if(VS.active)return;lob.err=0;if(!net.link){lob.stat='';lob.rname=null}renderLobby()};
+const lob={stat:'',err:0,list:null,mk:'classic',codeIn:''};
+VS.lobby=function(){if(VS.active)return;lob.err=0;if(!connected()){lob.stat='';lob.list=null}renderLobby()};
 function renderLobby(){
   if(VS.active)return;T.hidden=false;$('#hud').hidden=true;
-  const connected=!!(net.link&&lob.rname), M=HE.meta;
-  const machines=Object.keys(HE.MACH);
+  const machines=Object.keys(HE.MACH), list=lob.list||[], inRoom=net.code&&(net.host||connected());
+  const roster=list.length?`<div class=vsnames style="flex-wrap:wrap">${list.map((p,i)=>`${i?'<span>vs</span>':''}<b>${esc(p.name)}${p.id==net.me?' (you)':''}</b>`).join(' ')}</div>`:'';
   T.innerHTML=`<div class="mbox deco" style="max-width:820px"><h2>⚔️ Versus</h2>
-   <p class=sub>Same seed, two machines. You both see the same symbols, shops and bosses. Out-earn your rival each Shift. Last one standing wins.</p>
-   ${connected?`<div class=vsbox><div class=vsnames><b>${esc(myName())}</b> <span>vs</span> <b>${esc(lob.rname)}</b></div><div class=mpcode>${net.code}</div>
-     ${net.host?`<div class=sect>Machine for both players</div><div class=row>${machines.map(k=>`<button class="btn sm ${lob.mk==k?'go':''}" data-mk="${k}" title="${HE.MACH[k].d}">${HE.MACH[k].e} ${HE.MACH[k].n}</button>`).join('')}</div>
-       <div class=row style="margin-top:14px"><button class="btn go big" id=vstart>Start the Match</button></div>`:`<p class=sub>Waiting for ${esc(lob.rname)} to start the match...</p>`}</div>`
-   :net.code&&net.host?`<div class=vsbox><p class=sub>Your room code. Your rival clicks Join and types it:</p><div class=mpcode>${net.code}</div></div>`
+   <p class=sub>2 to 4 players, one seed. Everyone sees the same symbols, shops and bosses. Top earner wins each Shift; last one standing wins the match.</p>
+   ${inRoom?`<div class=vsbox>${roster}<p class=sub style="margin:6px 0 0">Room code (${list.length}/${MAXP} players). Friends click Join and type it:</p><div class=mpcode>${net.code}</div>
+     ${net.host?`<div class=sect>Machine for everyone</div><div class=row>${machines.map(k=>`<button class="btn sm ${lob.mk==k?'go':''}" data-mk="${k}" title="${HE.MACH[k].d}">${HE.MACH[k].e} ${HE.MACH[k].n}</button>`).join('')}</div>
+       <div class=row style="margin-top:14px"><button class="btn go big" id=vstart ${list.length<2?'disabled':''}>${list.length<2?'Waiting for players...':`Start the Match (${list.length} players)`}</button></div>`
+     :`<p class=sub>Machine: ${HE.MACH[lob.mk].e} ${HE.MACH[lob.mk].n}. Waiting for the host to start the match...</p>`}</div>`
    :`<div class=vsbox><div class=row><input class=vsin id=vname maxlength=14 placeholder="Your name" value="${esc(name)}"></div>
      <div class=row style="margin-top:10px"><button class="btn go" id=vhost>Host a Match</button><span class=sub style="margin:0 6px">or</span><input class="vsin code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Room code" id=vcode maxlength=4 placeholder="CODE" value="${esc(lob.codeIn)}"><button class=btn id=vjoin>Join</button></div></div>`}
    <p class="mpstat ${lob.err?'err':''}">${esc(lob.stat)}</p>
@@ -2495,12 +2889,12 @@ function renderLobby(){
   const ci=q('#vcode');if(ci)ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'');lob.codeIn=ci.value};
   if(ci)ci.onkeydown=e=>{if(e.key=='Enter')q('#vjoin').click()};
   const h=q('#vhost');if(h)h.onclick=()=>{A.init();A.play('click');lob.err=0;hostRoom()};
-  const j=q('#vjoin');if(j)j.onclick=()=>{A.init();A.play('click');lob.err=0;if((lob.codeIn||'').length!=4){lob.err=1;lob.stat='Type the 4-letter room code.';renderLobby();return}joinRoom(lob.codeIn)};
-  T.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{lob.mk=b.dataset.mk;A.play('click');renderLobby();send({t:'mk',mk:lob.mk})});
-  const st=q('#vstart');if(st)st.onclick=()=>{A.init();A.play('open');const seed=(Math.random()*2**31)|0;send({t:'start',seed,mk:lob.mk});begin(seed,lob.mk)};
+  const j=q('#vjoin');if(j)j.onclick=()=>{A.init();A.play('click');lob.err=0;if((lob.codeIn||'').length!=4){lob.err=1;lob.stat='Type the 4-character room code.';renderLobby();return}joinRoom(lob.codeIn)};
+  T.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{lob.mk=b.dataset.mk;A.play('click');rosterOut();renderLobby()});
+  const sb=q('#vstart');if(sb)sb.onclick=()=>{if(lob.list.length<2)return;A.init();A.play('open');const seed=(Math.random()*2**31)|0;send({t:'start',seed,mk:lob.mk,list:lob.list});begin(seed,lob.mk,lob.list)};
   q('#vdaily').onclick=()=>{A.init();A.play('open');UI.newRun('classic',0,true)};
   q('#vcmp').onclick=()=>{const r=HE.readDuel(q('#vduel').value);q('#vduelres').innerHTML=r?duelHTML(r):'<p style="color:var(--red)">That code doesn\'t look right.</p>'};
-  q('#vback').onclick=()=>{A.play('click');if(net.link)send({t:'bye'});hardReset();lob.rname=null;lob.stat='';HE.Meta.title()};
+  q('#vback').onclick=()=>{A.play('click');if(connected())send({t:'bye'});hardReset();lob.list=null;lob.stat='';HE.Meta.title()};
 }
 function duelHTML(r){const mine=(()=>{try{return JSON.parse(localStorage.getItem('house-edge-duel')||'null')}catch(e){return null}})();
   const line=(who,x)=>`<div><span class=lbl>${who}</span><b>${x.won?'🏆 Won':'Shift '+(x.shift+1)}</b><span class=sub style="display:block;margin:0">${$m(x.earned)} earned</span></div>`;
@@ -2511,63 +2905,74 @@ VS.duelEnd=function(R,won){const r={day:R.seed,shift:won?9:R.shift,won,earned:Ma
   return `<div class=vsbox style="margin:10px auto"><div class=sect>Daily Duel result code</div><div class=mpcode style="font-size:26px;letter-spacing:2px">${HE.duelCode(R)}</div><p class=sub style="margin:4px 0 0">Send it to a friend. They paste it under Versus → Daily Duel.</p></div>`};
 
 /* =================== match state =================== */
-const st={};
-function resetMatch(){Object.assign(st,{arr:{},res:{},myArr:{},myRes:{},rs:null,score:{me:0,them:0},bossPend:{},waitCb:null,over:false,gone:false,totalThem:0,shiftWin:{},lastSent:0})}
-function begin(seed,mk){
+// st.P: rivals by id -> {name, rs (live status), arr{shift:earn}, res{shift:{bust,total}}, fin (total if they beat THE HOUSE), gone}
+const st={P:{}};VS._st=st;
+function resetMatch(list){Object.assign(st,{P:{},myArr:{},myRes:{},myFin:null,wins:{},bossPend:{},waitCb:null,over:false,goneN:0,lastSent:0});
+  list.filter(p=>p.id!==net.me).forEach(p=>{st.P[p.id]={name:p.name,rs:null,arr:{},res:{},fin:null,gone:0}});
+  list.forEach(p=>st.wins[p.id]=0)}
+const rivals=()=>Object.keys(st.P);
+const nameOf=id=>id==net.me?myName():st.P[id]?st.P[id].name:'Someone';
+const bustOf=r=>{for(const k in r.res)if(r.res[k].bust)return +k;return null};
+const isOut=r=>r.gone||bustOf(r)!=null||r.fin!=null||(r.rs&&r.rs.phase=='over');
+function begin(seed,mk,list){
   if(HE.run){UI.closeModal();VS.end();UI.exitRun()}clearWait();
-  resetMatch();VS.active=true;VS.rname=lob.rname||'Rival';
+  resetMatch(list);VS.active=true;const names=rivals().map(id=>st.P[id].name);VS.rname=names.length==1?esc(names[0]):'a rival';
   const run=HE.newRun({unl:HE.allUnlocked(),vs:1},mk,0,seed);run.vs=1;
   UI.startRun(run);$('#rival').hidden=false;sendStatus(true);
-  setTimeout(()=>UI.toast(`⚔️ Match on vs <b>${esc(VS.rname)}</b>! Out-earn them every Shift. Last one standing wins.`,'#ff7ac8'),300);
+  setTimeout(()=>UI.toast(`⚔️ Match on vs <b>${names.map(esc).join(', ')}</b>! Top earner takes each Shift. Last one standing wins.`,'#ff7ac8'),300);
 }
 VS.end=function(){VS.active=false;$('#rival').hidden=true;clearWait()};
-VS.leave=function(){send({t:'bye'});VS.end();hardReset();lob.rname=null;lob.stat=''};
+VS.leave=function(){send({t:'bye'});VS.end();hardReset();lob.list=null;lob.stat=''};
+// sabotage always lands on the leader: the rival still standing with the most total earnings
+function leader(){let best=null,bv=-1;for(const id of rivals()){const r=st.P[id];if(isOut(r))continue;const v=r.rs?r.rs.total:0;if(v>bv){bv=v;best=id}}return best}
 
 /* =================== messages =================== */
-function recv(m){if(!m||typeof m!='object')return;const R=HE.run;
+function recv(m){if(!m||typeof m!='object')return;if(m.to&&m.to!==net.me)return;const R=HE.run,from=m.from,P=st.P[from];
   switch(m.t){
-    case 'hello':if(net.host){lob.rname=String(m.name||'Rival').slice(0,14);send({t:'welcome',name:myName(),mk:lob.mk});lob.stat='';A.play('open');renderLobby()}break;
-    case 'welcome':lob.rname=String(m.name||'Rival').slice(0,14);lob.mk=m.mk||'classic';lob.stat='';A.play('open');renderLobby();break;
-    case 'mk':lob.mk=m.mk;renderLobby();break;
-    case 'full':hardReset();lob.err=1;lob.stat='That match is already full.';renderLobby();break;
-    case 'bye':gone();break;
-    case 'start':if(!net.host)begin(m.seed|0,m.mk||'classic');break;
-    case 'st':st.rs=m.s;renderPanel();break;
-    case 'hit':if(!VS.active)break;{const big=m.jp||m.big;if(big){UI.toast(`⚡ <b>${esc(VS.rname)}</b> ${m.jp?'hit a JACKPOT for':'hit'} ${$m(m.pay)}${m.M>=50?' (×'+fmt(m.M)+')':''}!`,'#ff7ac8');G.bump(.18);G.flashScreen('#ff3ea5',.12);A.play('xform')}
-      const p=$('#rival');if(p){p.classList.remove('hot');void p.offsetWidth;p.classList.add('hot')}}break;
-    case 'sab':if(!VS.active||!R)break;{const msg=HE.applySab(R,m.k);if(msg){UI.toast(`🗡️ <b>${esc(VS.rname)}</b> ${msg}`,'#ff6b86');G.bump(.35);G.flashScreen('#ff2a40',.25);A.play('error');UI.renderHUD()}}break;
-    case 'took':if(!VS.active||!R)break;R.taken[m.key]=1;if(R.phase=='shop'&&UI.openShop&&!$('#modal').hidden)UI.openShop();break;
-    case 'arr':st.arr[m.shift]=m.earn;if(st.waitCb&&HE.run&&rentReady(HE.run)){const cb=st.waitCb;clearWait();cb()}break;
-    case 'res':st.res[m.shift]={bust:!!m.bust,total:m.total||0};st.totalThem=m.total||st.totalThem;checkOutcome(m.shift);break;
-    case 'boss':if(!VS.active||!R)break;HE.setBoss(R,m.bi,m.k);R.bossBy=esc(VS.rname);delete st.bossPend[m.bi];
-      UI.toast(`😈 <b>${esc(VS.rname)}</b> picked your boss: ${HE.BOSS[m.k].e} ${HE.BOSS[m.k].n}`,'#ff8fa6');UI.renderHUD();if(st.waitCb&&!st.bossPend[Math.floor(R.shift/3)]){const cb=st.waitCb;clearWait();cb()}break;
-    case 'done':st.res.final={total:m.total};checkOutcome('final');break;
+    case 'roster':lob.list=m.list;lob.mk=m.mk||lob.mk;lob.stat='';A.play('open');renderLobby();break;
+    case 'full':hardReset();lob.err=1;lob.stat='That room is full, or its match already started.';renderLobby();break;
+    case 'bye':if(VS.active)markGone(from);else if(lob.list){lob.list=lob.list.filter(p=>p.id!=from);renderLobby()}break;
+    case 'start':if(!net.host)begin(m.seed|0,m.mk||'classic',m.list||[]);break;
+    case 'st':if(P){P.rs=m.s;renderPanel()}break;
+    case 'hit':if(!VS.active||!P)break;{const big=m.jp||m.big;if(big){UI.toast(`⚡ <b>${esc(P.name)}</b> ${m.jp?'hit a JACKPOT for':'hit'} ${$m(m.pay)}${m.M>=50?' (×'+fmt(m.M)+')':''}!`,'#ff7ac8');G.bump(.18);G.flashScreen('#ff3ea5',.12);A.play('xform')}
+      const el=document.querySelector(`#rival [data-rv="${from}"]`);if(el){el.classList.remove('hot');void el.offsetWidth;el.classList.add('hot')}}break;
+    case 'sab':if(!VS.active||!R||!P)break;{const msg=HE.applySab(R,m.k);if(msg){UI.toast(`🗡️ <b>${esc(P.name)}</b> ${msg}`,'#ff6b86');G.bump(.35);G.flashScreen('#ff2a40',.25);A.play('error');UI.renderHUD()}}break;
+    case 'took':if(!VS.active||!R||!P)break;R.taken[m.key]=P.name;if(R.phase=='shop'&&UI.openShop&&!$('#modal').hidden)UI.openShop();break;
+    case 'arr':if(!P)break;P.arr[m.shift]=m.earn;releaseIf(()=>HE.run&&rentReady(HE.run));renderPanel();break;
+    case 'res':if(!P)break;P.res[m.shift]={bust:!!m.bust,total:m.total||0};if(m.bust)UI.toast(`💀 <b>${esc(P.name)}</b> busted!`,'#ff8fa6');checkOutcome();break;
+    case 'boss':if(!VS.active||!R||!P)break;delete st.bossPend[m.bi];
+      if(m.k){HE.setBoss(R,m.bi,m.k);R.bossBy=esc(P.name);UI.toast(`😈 <b>${esc(P.name)}</b> picked your boss: ${HE.BOSS[m.k].e} ${HE.BOSS[m.k].n}`,'#ff8fa6');UI.renderHUD()}
+      releaseIf(()=>!st.bossPend[Math.floor(HE.run.shift/3)]);break;
+    case 'done':if(!P)break;P.fin=m.total||0;UI.toast(`🏁 <b>${esc(P.name)}</b> beat THE HOUSE with ${$m(P.fin)}!`,'#ffd75e');checkOutcome();break;
   }
 }
-function gone(){const was=!!net.link;net.link=null;
-  if(!VS.active){if(was){lob.rname=null;lob.stat='Your rival left.';lob.err=1;hardReset();renderLobby()}return}
-  st.gone=true;UI.toast(`🔌 <b>${esc(VS.rname)}</b> disconnected.`,'#ff6b86');
-  if(st.waitCb){const cb=st.waitCb;clearWait();cb()}
-  if(!st.over)showResult('win','forfeit');
-}
+function markGone(id,quiet){const P=st.P[id];if(!P||P.gone)return;P.gone=++st.goneN;
+  if(!quiet)UI.toast(`🔌 <b>${esc(P.name)}</b> left the match.`,'#ff6b86');
+  for(const bi in st.bossPend)if(st.bossPend[bi]==id)delete st.bossPend[bi];
+  releaseIf(()=>true);renderPanel();checkOutcome()}
+function releaseIf(ok){if(st.waitCb&&ok()){const cb=st.waitCb;clearWait();cb()}}
 
 /* =================== live status + rival panel =================== */
-function phaseLabel(p){return {idle:'Spinning',decide:'Spinning',scoring:'Spinning',pick:'Picking a symbol',rent:'At the Collector',doors:'Choosing a door',shop:'Shopping',event:'In the Back Alley',eventdone:'In the Back Alley',vault:'In the Vault',chapel:'At the Chapel',bossreward:'Claiming a reward',over:'BUSTED',won:'Finished'}[p]||p}
-function sendStatus(force){const R=HE.run;if(!VS.active||!R||!net.link)return;const now=performance.now();if(!force&&now-st.lastSent<350)return;st.lastSent=now;
+function phaseLabel(p){return {idle:'Spinning',decide:'Spinning',scoring:'Spinning',pick:'Picking a symbol',rent:'At the Collector',doors:'Choosing a door',shop:'Shopping',event:'In the Back Alley',eventdone:'In the Back Alley',vault:'In the Vault',chapel:'At the Chapel',crossroads:'At the Crossroads',bossreward:'Claiming a reward',over:'BUSTED',won:'Finished'}[p]||p}
+function sendStatus(force){const R=HE.run;if(!VS.active||!R||!connected())return;const now=performance.now();if(!force&&now-st.lastSent<350)return;st.lastSent=now;
   send({t:'st',s:{shift:R.shift,spin:R.spin,spinsPer:R.spinsPer,phase:R.phase,money:Math.round(R.money),earn:Math.round(R.earn),credit:Math.round(R.credit),rent:HE.rent(R),
-    cols:R.cols,rows:R.rows,board:R.board?R.board.map(col=>col.map(s=>s?s.k:null)):null,relics:R.relics.map(r=>r.k),boss:R.boss,total:Math.round(R.stats.earned),best:Math.round(R.stats.best),bag:R.bag.length}})}
+    cols:R.cols,rows:R.rows,board:R.board?R.board.map(col=>col.map(s=>s?s.k:null)):null,relics:R.relics.map(r=>r.k),pacts:(R.pacts||[]).slice(),boss:R.boss,total:Math.round(R.stats.earned),best:Math.round(R.stats.best),bag:R.bag.length}})}
 setInterval(()=>{if(VS.active)sendStatus(true)},1200);
-function renderPanel(){
-  const el=$('#rival');if(!el)return;if(!VS.active){el.hidden=true;return}el.hidden=false;const s=st.rs,R=HE.run;
-  const sc=`<span class=rvsc>Shifts ${st.score.me}–${st.score.them}</span>`;
-  if(!s){el.innerHTML=`<div class=rvn>⚔️ ${esc(VS.rname)} ${sc}</div><div class=rvst>Connecting...</div>`;return}
-  const board=s.board?`<div class=rvb style="grid-template-columns:repeat(${s.cols},1fr)">${Array.from({length:s.rows},(_,r)=>s.board.map(col=>`<i>${col[r]?HE.SYM[col[r]].e:''}</i>`).join('')).join('')}</div>`:`<div class=rvb style="grid-template-columns:repeat(${s.cols},1fr)">${'<i></i>'.repeat(s.cols*s.rows)}</div>`;
+function rivalHTML(id,compact){const P=st.P[id],s=P.rs,sc=`<span class=rvsc>${winsOf(id)} won</span>`;
+  const head=`<div class=rvn>${P.gone?'🔌':bustOf(P)!=null||(s&&s.phase=='over')?'💀':P.fin!=null?'🏁':'⚔️'} ${esc(P.name)} ${sc}</div>`;
+  if(P.gone)return `<div data-rv="${id}">${head}<div class=rvst>Left the match</div></div>`;
+  if(!s)return `<div data-rv="${id}">${head}<div class=rvst>Connecting...</div></div>`;
+  const cells=s.board?Array.from({length:s.rows},(_,r)=>s.board.map(col=>`<i>${col[r]?HE.SYM[col[r]].e:''}</i>`).join('')).join(''):'<i></i>'.repeat(s.cols*s.rows);
+  const board=`<div class=rvb style="grid-template-columns:repeat(${s.cols},1fr)${compact?';font-size:11px':''}">${cells}</div>`;
   const need=s.rent-s.earn-s.credit;
-  el.innerHTML=`<div class=rvn>⚔️ ${esc(VS.rname)} ${sc}</div>${board}
+  return `<div data-rv="${id}">${head}${board}
     <div class=rvs><span>Tonight</span><b style="color:${need<=0?'var(--green)':'#fff'}">${$m(s.earn+s.credit)}</b><span>/ ${$m(s.rent)}</span></div>
     <div class=rvs><span>Savings</span><b>${$m(s.money)}</b><span>Total ${$m(s.total)}</span></div>
     <div class=rvst>${s.phase=='over'?'💀 BUSTED':`Casino ${Math.floor(s.shift/3)+1} · Shift ${s.shift%3+1}${['idle','decide','scoring','pick'].includes(s.phase)?` · spin ${Math.min(s.spin+(s.phase=='pick'?0:1),s.spinsPer)}/${s.spinsPer}`:''}`}<br><span style="color:var(--cyan)">${phaseLabel(s.phase)}</span>${s.boss?` · <span style="color:#ff8fa6">${HE.BOSS[s.boss].e}</span>`:''}</div>
-    <div class=rvrel>${s.relics.map(k=>`<span data-tip="rel:${k}">${HE.REL[k].e}</span>`).join('')}</div>`;
+    <div class=rvrel>${s.relics.map(k=>`<span data-tip="rel:${k}">${HE.REL[k].e}</span>`).join('')}${(s.pacts||[]).map(k=>`<span data-tip="pact:${k}" style="filter:drop-shadow(0 0 4px #ff2a4a)">${HE.PACT[k].e}</span>`).join('')}</div></div>`}
+function renderPanel(){
+  const el=$('#rival');if(!el)return;if(!VS.active){el.hidden=true;return}el.hidden=false;const ids=rivals();
+  el.innerHTML=`<div class=rivals>${ids.map(id=>rivalHTML(id,ids.length>1)).join('')}</div>`;
 }
 VS.renderPanel=()=>{renderPanel();sendStatus()};
 
@@ -2575,83 +2980,91 @@ VS.renderPanel=()=>{renderPanel();sendStatus()};
 VS.onPayout=function(res){const R=HE.run;const per=Math.max(1,HE.rent(R)/R.spinsPer);
   send({t:'hit',pay:res.pay,M:Math.round(res.M),jp:res.pats.some(p=>p.k=='line5'||p.k=='full')?1:0,big:res.pay>=per*4?1:0});sendStatus(true)};
 VS.onBuy=(key)=>send({t:'took',key});
-VS.flush=function(){const R=HE.run;if(!R)return;while(R.outbox.length){const m=R.outbox.shift();send(m);if(m.t=='sab')UI.toast(`🗡️ Sabotage sent: ${HE.FORT[m.k]?HE.FORT[m.k].e+' '+HE.FORT[m.k].n:'📉 Debt'}`,'#ffd75e')}};
+VS.flush=function(){const R=HE.run;if(!R)return;while(R.outbox.length){const m=R.outbox.shift();
+  if(m.t=='sab'){const to=leader();if(!to){UI.toast('Nobody left to sabotage.');continue}m.to=to;
+    UI.toast(`🗡️ ${HE.FORT[m.k]?HE.FORT[m.k].e+' '+HE.FORT[m.k].n:'📉 Debt'} sent to the leader, <b>${esc(nameOf(to))}</b>`,'#ffd75e')}
+  send(m)}};
 const _useFort=HE.useFort;HE.useFort=function(R,i,arg){const r=_useFort(R,i,arg);if(r&&VS.active)VS.flush();return r};
 const _evc=HE.eventChoose;HE.eventChoose=function(R,i){const r=_evc(R,i);if(VS.active)VS.flush();return r};
 
-// --- end-of-shift sync: wait until both players reach the Collector ---
-function rentReady(R){if(!VS.active||st.gone)return true;if(st.arr[R.shift]!=null)return true;const s=st.rs;if(s&&s.phase=='over')return true;return false}
+// --- end-of-shift sync: wait until every rival still standing reaches the Collector ---
+function rentReady(R){if(!VS.active)return true;return rivals().every(id=>{const P=st.P[id];return isOut(P)||P.arr[R.shift]!=null})}
 VS.rentReady=function(R){if(st.myArr[R.shift]==null){st.myArr[R.shift]=R.earn;send({t:'arr',shift:R.shift,earn:Math.round(R.earn)})}return rentReady(R)};
 function clearWait(){st.waitCb=null;const w=$('#vswait');if(w)w.remove()}
-VS.waitForRival=function(cb){st.waitCb=cb;showWait(()=>`Waiting for <b>${esc(VS.rname)}</b> to finish the Shift...`)};
+VS.waitForRival=function(cb){st.waitCb=cb;showWait(()=>{const L=rivals().filter(id=>{const P=st.P[id];return !isOut(P)&&P.arr[HE.run.shift]==null}).map(nameOf);return `Waiting for <b>${L.map(esc).join(', ')||'everyone'}</b> to finish the Shift...`})};
 function showWait(textFn){let w=$('#vswait');if(!w){w=document.createElement('div');w.id='vswait';w.className='deco';document.body.appendChild(w)}
-  const draw=()=>{if(!$('#vswait'))return;const s=st.rs;w.innerHTML=`<div class=spinner></div><div>${textFn()}</div>${s?`<div class=sub style="margin:6px 0 0">${phaseLabel(s.phase)} · tonight ${$m(s.earn+s.credit)} / ${$m(s.rent)}</div>`:''}`;setTimeout(draw,500)};draw()}
-VS.rentBanner=function(R){const mine=st.myArr[R.shift]||0,theirs=st.arr[R.shift];if(theirs==null)return '';
-  const win=mine>theirs,tie=mine==theirs;
-  return `<div class=vsround style="border-color:${tie?'#e8c66a':win?'#4fe39a':'#ff4d6d'}"><b>${tie?'Dead even this Shift':win?'You out-earned '+esc(VS.rname)+'!':esc(VS.rname)+' out-earned you'}</b><span>${$m(mine)} vs ${$m(theirs)}</span></div>`};
+  const draw=()=>{if(!$('#vswait'))return;w.innerHTML=`<div class=spinner></div><div>${textFn()}</div>`;setTimeout(draw,500)};draw()}
+// who earned the most on a shift (me included); null if nobody reported
+// shifts won, recomputed from everyone's reported earnings so all players agree
+function winsOf(id){let n=0;for(let sh=0;sh<HE.T.shifts;sh++)if(topOf(sh)==id)n++;return n}
+function topOf(sh){let best=null,bv=-1,tie=false;const add=(id,v)=>{if(v==null)return;v=Math.round(v);if(v>bv){bv=v;best=id;tie=false}else if(v==bv)tie=true};add(net.me,st.myArr[sh]);for(const id of rivals())add(id,st.P[id].arr[sh]);return tie?null:best}
+VS.rentBanner=function(R){const sh=R.shift,mine=st.myArr[sh]||0;const rows=[[net.me,mine],...rivals().filter(id=>st.P[id].arr[sh]!=null).map(id=>[id,st.P[id].arr[sh]])].sort((a,b)=>b[1]-a[1]);
+  if(rows.length<2)return '';if(Math.round(rows[0][1])==Math.round(rows[1][1]))return `<div class=vsround style="border-color:#e8c66a"><b>Dead heat at the top this Shift</b><span>${rows.map(([id,v])=>`${esc(nameOf(id))} ${$m(v)}`).join(' · ')}</span></div>`;const top=rows[0][0]==net.me;
+  return `<div class=vsround style="border-color:${top?'#4fe39a':'#ff4d6d'}"><b>${top?'You out-earned everyone this Shift!':esc(nameOf(rows[0][0]))+' took this Shift'}</b><span>${rows.map(([id,v])=>`${esc(nameOf(id))} ${$m(v)}`).join(' · ')}</span></div>`};
 
 VS.afterRent=function(R,r,cont){
   const sh=r.won?HE.T.shifts-1:R.shift-(r.bust?0:1);   // the shift just played
-  const mine=st.myArr[sh]||0,theirs=st.arr[sh];
-  if(theirs!=null&&!st.shiftWin[sh]){st.shiftWin[sh]=mine>theirs?'me':mine<theirs?'them':'tie';if(mine>theirs)st.score.me++;else if(mine<theirs)st.score.them++;}
-  if(R.bet&&R.bet.shift==sh&&theirs!=null){const got=HE.resolveBet(R,mine>theirs);UI.toast(got?`📒 The Bookie pays out ${$m(got)}!`:'📒 You lost your bet with the Bookie.',got?'#7dffb2':'#ff6b86')}
+  const top=topOf(sh);
+  if(R.bet&&R.bet.shift==sh){const mine=st.myArr[sh]||0;const beat=rivals().every(id=>{const v=st.P[id].arr[sh];return v==null||mine>v});
+    const got=HE.resolveBet(R,beat);UI.toast(got?`📒 The Bookie pays out ${$m(got)}!`:'📒 You lost your bet with the Bookie.',got?'#7dffb2':'#ff6b86')}
   st.myRes[sh]={bust:!!r.bust,total:Math.round(R.stats.earned)};
   send({t:'res',shift:sh,bust:!!r.bust,total:Math.round(R.stats.earned)});
-  if(r.won)send({t:'done',total:Math.round(R.stats.earned)});
+  if(r.won){st.myFin=Math.round(R.stats.earned);send({t:'done',total:st.myFin})}
   renderPanel();sendStatus(true);
-  if(checkOutcome(sh)) return;
-  if(r.bust){st.over=false;showResult('wait');return}
-  if(r.won){showResult('waitfinal');return}
-  // rival picks your boss / you pick theirs
+  // the top earner of the shift before a boss picks everyone else's boss
   const bi=Math.floor(R.shift/3);
-  if(HE.isBossShift(R.shift)&&!st.gone){
-    const w=st.shiftWin[sh];
-    if(w=='me'){pickRivalBoss(R,bi,()=>cont());return}
-    if(w=='them'){st.bossPend[bi]=1;UI.toast(`😈 ${esc(VS.rname)} won the Shift and is picking your next boss...`,'#ff8fa6')}
+  if(!r.won&&HE.isBossShift(R.shift)&&rivals().some(id=>!isOut(st.P[id]))){
+    if(top==net.me){if(r.bust)send({t:'boss',bi,k:null});else if(!checkOutcome()){pickRivalBoss(R,bi,()=>cont());return}}
+    else if(top&&!st.P[top].gone){st.bossPend[bi]=top;if(!r.bust)UI.toast(`😈 ${esc(nameOf(top))} won the Shift and is picking your next boss...`,'#ff8fa6')}
   }
+  if(checkOutcome())return;
+  if(r.bust){showResult('wait');return}
+  if(r.won){showResult('waitfinal');return}
   cont();
 };
 function pickRivalBoss(R,bi,done){
-  const ch=HE.bossChoices(R,bi);A.play('boss');
-  UI.openModal(`<div style="font-size:60px">😈</div><h2>Pick ${esc(VS.rname)}'s Boss</h2><p class=sub>You won the Shift. Choose the High Roller rule your rival faces next.</p>
+  const ch=HE.bossChoices(R,bi);A.play('boss');const who=rivals().filter(id=>!isOut(st.P[id])).map(nameOf);
+  UI.openModal(`<div style="font-size:60px">😈</div><h2>Pick Their Boss</h2><p class=sub>You out-earned everyone. Choose the High Roller rule that <b>${who.map(esc).join(', ')}</b> face${who.length==1?'s':''} next.</p>
    <div class=cards>${ch.map(k=>`<div class=card style="--rc:#ff4d6d" data-bk="${k}"><div class=em>${HE.BOSS[k].e}</div><div class=nm>${HE.BOSS[k].n}</div><div class=desc>${HE.BOSS[k].d}</div></div>`).join('')}</div>`,b=>{
-    b.querySelectorAll('[data-bk]').forEach(el=>el.onclick=()=>{send({t:'boss',bi,k:el.dataset.bk});A.play('open');UI.toast(`${HE.BOSS[el.dataset.bk].e} Sent. ${esc(VS.rname)} faces ${HE.BOSS[el.dataset.bk].n}.`,'#ffd75e');UI.closeModal();done()})});
+    b.querySelectorAll('[data-bk]').forEach(el=>el.onclick=()=>{send({t:'boss',bi,k:el.dataset.bk});A.play('open');UI.toast(`${HE.BOSS[el.dataset.bk].e} Sent. Your rivals face ${HE.BOSS[el.dataset.bk].n}.`,'#ffd75e');UI.closeModal();done()})});
 }
-// before a boss shift starts, wait for the rival's pick (max 30s)
-VS.shiftReady=function(R){if(!VS.active||st.gone)return true;const next=R.shift,bi=Math.floor(next/3);return !(HE.isBossShift(next)&&st.bossPend[bi])};
-VS.waitBoss=function(cb){st.waitCb=cb;showWait(()=>`<b>${esc(VS.rname)}</b> is choosing your boss...`);const R=HE.run,bi=Math.floor(R.shift/3);
-  setTimeout(()=>{if(st.bossPend[bi]){delete st.bossPend[bi];if(st.waitCb){const c=st.waitCb;clearWait();c()}}},30000)};
+// before a boss shift starts, wait for the picker (max 30s)
+VS.shiftReady=function(R){if(!VS.active)return true;const bi=Math.floor(R.shift/3);return !(HE.isBossShift(R.shift)&&st.bossPend[bi])};
+VS.waitBoss=function(cb){st.waitCb=cb;const R=HE.run,bi=Math.floor(R.shift/3);showWait(()=>`<b>${esc(nameOf(st.bossPend[bi]))}</b> is choosing your boss...`);
+  setTimeout(()=>{if(st.bossPend[bi]){delete st.bossPend[bi];releaseIf(()=>true)}},30000)};
 
 /* =================== deciding the match =================== */
-function checkOutcome(sh){
-  if(st.over||!VS.active)return true;const me=st.myRes, them=st.res;
-  if(sh=='final'){if(me.final==null&&!(HE.run&&HE.run.phase=='won'))return false;}
-  // someone busted?
-  const myBust=Object.keys(me).find(k=>me[k]&&me[k].bust), theirBust=Object.keys(them).find(k=>k!='final'&&them[k]&&them[k].bust);
-  if(theirBust!=null){const s=+theirBust;
-    if(me[s]&&!me[s].bust){showResult('win','bust');return true}
-    if(me[s]&&me[s].bust){const a=st.myArr[s]||0,b=st.arr[s]||0;showResult(a>=b?'win':'lose','bothbust');return true}
-    return false}
-  if(myBust!=null){const s=+myBust;if(them[s]&&!them[s].bust){showResult('lose','bust');return true}return false}
-  // both survived everything: biggest total wins
-  const R=HE.run;if(R&&R.phase=='won'&&them.final){const a=Math.round(R.stats.earned),b=them.final.total;showResult(a>=b?'win':'lose','total',a,b);return true}
-  return false;
+// rank key: finished players by total, then busted players by how far they got and how big that night was, then leavers
+function standing(){const R=HE.run;const rows=[];
+  const mb=Object.keys(st.myRes).find(k=>st.myRes[k].bust);
+  rows.push({id:net.me,name:myName(),fin:st.myFin,bust:mb!=null?+mb:null,night:mb!=null?st.myArr[mb]||0:0,gone:0,total:R?Math.round(R.stats.earned):0});
+  for(const id of rivals()){const P=st.P[id],b=bustOf(P);rows.push({id,name:P.name,fin:P.fin,bust:b,night:b!=null?P.arr[b]||0:0,gone:P.gone,total:P.rs?P.rs.total:0})}
+  const key=r=>r.fin!=null?[3,r.fin,0]:r.bust!=null?[1,r.bust,r.night]:r.gone?[0,-r.gone,0]:[2,r.total,0];
+  rows.forEach(r=>r.alive=r.fin==null&&r.bust==null&&!r.gone);
+  rows.sort((a,b)=>{const x=key(a),y=key(b);for(let i=0;i<3;i++)if(x[i]!=y[i])return y[i]-x[i];return 0});
+  return rows}
+function checkOutcome(){
+  if(st.over||!VS.active)return st.over;const rows=standing(),alive=rows.filter(r=>r.alive),fin=rows.filter(r=>r.fin!=null);
+  // last one standing, or nobody left playing
+  const over=alive.length==0||(alive.length==1&&!fin.length);
+  if(!over)return false;
+  showResult('final',rows);return true;
 }
-function showResult(kind,why,a,b){
+function showResult(kind,rows){
   const R=HE.run;
   if(kind=='wait'||kind=='waitfinal'){
-    UI.openModal(`<div style="font-size:64px">${kind=='wait'?'💸':'🏁'}</div><h2>${kind=='wait'?'You Busted':'You Made It!'}</h2><p class=evtext>${kind=='wait'?`It's not over: if <b>${esc(VS.rname)}</b> also busts this Shift, whoever earned more tonight wins.`:`Waiting for <b>${esc(VS.rname)}</b> to finish. If you both survive, the biggest total wins.`}</p><div class=spinner></div><p class=sub>Watch their machine on the left.</p>`);return}
+    const others=rivals().filter(id=>!isOut(st.P[id])).map(nameOf);
+    UI.openModal(`<div style="font-size:64px">${kind=='wait'?'💸':'🏁'}</div><h2>${kind=='wait'?'You Busted':'You Made It!'}</h2><p class=evtext>${kind=='wait'?`You're out, but your place isn't settled. Anyone who busts on this same Shift is ranked by how much they earned tonight.`:`Waiting for <b>${others.map(esc).join(', ')}</b> to finish. Everyone who beats THE HOUSE is ranked by total earnings.`}</p><div class=spinner></div><p class=sub>Watch the other machines on the left.</p>
+     <div class=row><button class=btn id=vq>Leave the match</button></div>`,b=>{b.querySelector('#vq').onclick=()=>{send({t:'bye'});UI.closeModal();VS.end();UI.exitRun();if(net.host){/* keep the room */}lob.stat='';renderLobby()}});return}
   st.over=true;R&&(R.ended=true);
-  const win=kind=='win';
-  const reason={forfeit:`${esc(VS.rname)} left the match.`,bust:win?`${esc(VS.rname)} couldn't make rent.`:`You couldn't make rent and ${esc(VS.rname)} could.`,bothbust:'You both busted on the same Shift. The bigger night wins.',total:`You both beat THE HOUSE. Total earnings: ${$m(a)} vs ${$m(b)}.`}[why]||'';
+  const me=rows.findIndex(r=>r.id==net.me),win=me==0,ord=['1st','2nd','3rd','4th'];
   if(win){G.confetti(240);A.fanfare();G.flashScreen('#fff',.5)}else A.play('bust');
-  const s=st.rs;
-  UI.openModal(`<div style="font-size:76px">${win?'🏆':'🥈'}</div><h2 style="${win?'':'color:#ff8fa6'}">${win?'VICTORY':'DEFEAT'}</h2><p class=sub>${reason}</p>
-   <div class=statgrid style="grid-template-columns:1fr 1fr"><div><span class=lbl>${esc(myName())}</span><b>${$m(R?R.stats.earned:0)}</b><span class=sub style="display:block;margin:0">best spin ${$m(R?R.stats.best:0)}</span></div><div><span class=lbl>${esc(VS.rname)}</span><b>${$m(s?s.total:st.totalThem)}</b><span class=sub style="display:block;margin:0">best spin ${$m(s?s.best:0)}</span></div></div>
-   <p style="font-size:18px">Shifts won: <b class=gold>${st.score.me}</b> to <b>${st.score.them}</b></p>
-   <div class=row>${net.link&&net.host?'<button class="btn go big" id=rem>Rematch</button>':''}<button class=btn id=vt>Back to Versus</button></div>`,bx=>{
-    const rm=bx.querySelector('#rem');if(rm)rm.onclick=()=>{UI.closeModal();VS.end();UI.exitRun();const seed=(Math.random()*2**31)|0;send({t:'start',seed,mk:lob.mk});begin(seed,lob.mk)};
-    bx.querySelector('#vt').onclick=()=>{UI.closeModal();VS.end();UI.exitRun();if(!net.link){lob.rname=null}lob.stat=net.link?(net.host?'Pick a machine and start a rematch.':`Waiting for ${esc(lob.rname)} to start a rematch...`):'';renderLobby()};
+  const why=r=>r.fin!=null?`Beat THE HOUSE · ${$m(r.fin)}`:r.bust!=null?`Busted on Shift ${r.bust+1} · that night ${$m(r.night)}`:r.gone?'Left the match':`Last one standing · ${$m(r.total)}`;
+  UI.openModal(`<div style="font-size:76px">${win?'🏆':me==1?'🥈':me==2?'🥉':'💸'}</div><h2 style="${win?'':'color:#ff8fa6'}">${win?'VICTORY':ord[me].toUpperCase()+' PLACE'}</h2>
+   ${rows.map((r,i)=>`<div class="place ${r.id==net.me?'me':''}"><b class=pos>${ord[i]}</b><div><b>${esc(r.name)}${r.id==net.me?' (you)':''}</b><div class=sub style="margin:0">${why(r)}</div></div><span class=sub style="margin:0">${winsOf(r.id)} Shift${winsOf(r.id)==1?'':'s'} won</span></div>`).join('')}
+   <div class=row style="margin-top:12px">${net.host&&net.links.size?'<button class="btn go big" id=rem>Rematch</button>':''}<button class=btn id=vt>Back to Versus</button></div>`,bx=>{
+    const rm=bx.querySelector('#rem');if(rm)rm.onclick=()=>{UI.closeModal();VS.end();UI.exitRun();rosterOut();const seed=(Math.random()*2**31)|0;send({t:'start',seed,mk:lob.mk,list:lob.list});begin(seed,lob.mk,lob.list)};
+    bx.querySelector('#vt').onclick=()=>{UI.closeModal();VS.end();UI.exitRun();if(!connected())lob.list=null;else if(net.host)rosterOut();lob.stat=connected()?(net.host?'Pick a machine and start a rematch.':'Waiting for the host to start a rematch...'):'';renderLobby()};
   });
 }
 VS.onRunEnd=function(R,won){/* handled through afterRent */};
