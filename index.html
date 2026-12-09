@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>House Edge 0.4.0 · Rig the House</title>
+<title>House Edge 0.4.1 · Balance Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -471,7 +471,7 @@ S('ticket','Scratch Ticket','🎟️',['Lucky'],1,0,'<b>Countdown</b> 4: pays ou
 S('rainbow','Rainbow','🌈',['Lucky'],2,3,'<b>Wild</b>: counts as every tag. +2 Mult.',x=>x.mult(2),{wild:1});
 
 // COSMIC — the Retrigger archetype
-S('star','Star','⭐',['Cosmic'],1,0,'+1 coin for each <b>Cosmic</b> symbol on the board.',x=>x.addC(x.count('Cosmic')));
+S('star','Star','⭐',['Cosmic'],1,0,'+1 coin for each <b>Cosmic</b> symbol on the board (Classic solo: up to +3 per trigger).',x=>{const n=x.count('Cosmic');x.addC(HE.balanceLabOn(x.R)?Math.min(3,n):n)});
 S('moon','Moon','🌙',['Cosmic'],1,1,'<b>Retriggers</b> the other symbols in its row.',x=>x.row().forEach(a=>{if(a.s.k!='moon'&&a.s.k!='sun')x.retrig(a.c,a.r)}));
 S('sun','Sun','☀️',['Cosmic'],2,2,'<b>Retriggers</b> the other symbols in its column. Next to a Moon: ×3 Mult (Eclipse).',
   x=>{x.col().forEach(a=>{if(a.s.k!='moon'&&a.s.k!='sun')x.retrig(a.c,a.r)});if(x.adj().some(a=>a.s.k=='moon')&&!x.flag('eclipse')){x.setFlag('eclipse');x.xmult(3,'ECLIPSE')}});
@@ -683,7 +683,7 @@ HE.KITS = {
   open:{n:'Open Draft',tag:null,d:'The original mixed bag. Find your direction from early offers.'},
   harvest:{n:'Orchard Ledger',tag:'Food',d:'Grow Strawberries and keep the garden intact, or feed the Mouse and pivot into a carry.',bag:['cherry','cherry','strawberry','strawberry','lemon','seed','cheese','mouse','coin','cash','geode']},
   eclipse:{n:'Eclipse Circuit',tag:'Cosmic',d:'Build a strong row around Moon, or find a Sun and play for the Eclipse.',bag:['moon','star','star','owl','cherry','lemon','coin','coin','cash','die','geode']},
-  demolition:{n:'Wrecking Crew',tag:'Tool',d:'Feed Bomb a Piggy or Geode. Build for repeatable blasts or grow Hammer with permanent losses.',bag:['bomb','hammer','geode','piggy','can','cherry','cherry','lemon','coin','coin','cash']}
+  demolition:{n:'Wrecking Crew',tag:'Tool',d:'Start with Bomb, Wrench, Gear and Hammer. Line up Tool retriggers or grow Hammer through permanent destruction.',bag:['bomb','hammer','gear','wrench','geode','piggy','cherry','lemon','coin','coin','cash']}
 };
 HE.newSym = (R,k) => ({u:R.uid++, k, g:0, cnt:0, e:null});
 HE.newRun = function(meta, mk, stake, seed){
@@ -730,6 +730,7 @@ HE.rentAt = (R,shift) => nice((!R.vs&&!R.daily&&shift>=0&&shift<soloRent.length?
       velvet:Object.freeze({n:'Velvet Rope',e:'🍸',d:'15% more rent. One extra Nudge and Hold each shift.',rent:1.15,nudge:1,hold:1})
     });
     HE.soloRules=R=>!!R&&!R.vs&&!R.daily;
+    HE.balanceLabOn=R=>HE.soloRules(R)&&R.mk==='classic';
     HE.routeFor=(R,shift)=>HE.soloRules(R)?HE.ROUTE[R.routes?.[shift]]||null:null;
     HE.routePending=R=>HE.soloRules(R)&&R.phase==='doors'&&R.shift%3===1&&R.shift+1<HE.T.shifts&&!HE.routeFor(R,R.shift);
     HE.chooseRoute=(R,k)=>{
@@ -739,7 +740,13 @@ HE.rentAt = (R,shift) => nice((!R.vs&&!R.daily&&shift>=0&&shift<soloRent.length?
       return true;
     };
     const baseRentAt=HE.rentAt;
-    HE.rentAt=(R,shift,route=HE.routeFor(R,shift))=>{const value=baseRentAt(R,shift);return route&&route.rent!==1?nice(value*route.rent):value};
+    HE.rentAt=(R,shift,route=HE.routeFor(R,shift))=>{
+      const base=baseRentAt(R,shift);
+      const routed=route&&route.rent!==1?nice(base*route.rent):base;
+      // Shift index 4 is the fifth bill. The base game, other machines, and Endless stay intact.
+      return HE.balanceLabOn(R)&&!R.endless&&shift>=4&&shift<soloRent.length
+        ? Math.round(routed*Math.pow(0.85,shift-3)) : routed;
+    };
     HE.bossAt=(R,shift)=>HE.isBossShift(shift)?R.bosses[Math.floor(shift/3)]||null:null;
     HE.bossRule=(R,k)=>k==='auditor'&&HE.soloRules(R)?
       'One announced reel has a cap on positive symbol Coins each spin. Pattern Mult still counts.':HE.BOSS[k]?.d;
@@ -2175,7 +2182,7 @@ A.tick=dt=>{A.beat*=Math.exp(-dt*7);while(BQ.length&&A.ready&&BQ[0].t<=A.ctx.cur
 (function(){
 const HE=globalThis.HE, G=HE.G, A=HE.Audio, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const UI=HE.UI={busy:false,speed:1,musicFloor:0,targeting:null};
-const META_KEY='house-edge-buildcraft-meta', RUN_KEY='house-edge-buildcraft-run';
+const META_KEY='house-edge-balance-lab-meta', RUN_KEY='house-edge-balance-lab-run';
 const fmt=HE.fmt, $m=n=>'$'+fmt(n), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 let R=null;
@@ -2891,7 +2898,7 @@ MT.title=function(){
   UI.exitRun&&UI.exitRun();
   const saved=HE.loadRun();
   screen(`<div class="home-menu">
-    <div class=logo>House Edge <span class=game-version>0.4.0</span></div><div class=tagline>Rig the machine · Beat the house</div>
+    <div class=logo>House Edge <span class=game-version>0.4.1</span></div><div class=tagline>Rig the machine · Beat the house</div>
     <div class=tmenu>
       ${saved?`<button class="btn go big" id=cont>Continue Run · ${HE.MACH[saved.mk].e} Casino ${['I','II','III'][Math.floor(saved.shift/3)]||'∞'} · $${fmt(saved.money)}</button>`:''}
       <button class="btn ${saved?'':'go'} big" id=nr>New Run</button>
@@ -2960,7 +2967,7 @@ MT.settings=function(){
     const up=()=>{S.sfx=+t.querySelector('#sfx').value;S.mus=+t.querySelector('#mus').value;S.autopay=t.querySelector('#ap').checked;A.setVol(S.sfx,S.mus);HE.saveMeta()};
     ['#sfx','#mus','#ap'].forEach(s=>t.querySelector(s).oninput=up);
     t.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{UI.speed=S.speed=+b.dataset.sp;HE.saveMeta();MT.settings()});
-    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-buildcraft-meta');localStorage.removeItem('house-edge-buildcraft-run');location.reload()}};
+    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-balance-lab-meta');localStorage.removeItem('house-edge-balance-lab-run');location.reload()}};
     t.querySelector('#bk').onclick=()=>{click();MT.title()};
   });
 };

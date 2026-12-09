@@ -1,8 +1,15 @@
-# House Edge 0.4.0 · Rig the House
+# House Edge 0.4.1 · Balance Lab
 
 A standalone buildcraft prototype based on the iPhone-capable 0.3.0 bomb-patch build. Download **index.html** from this branch and open it in a desktop browser, or serve this directory with `python3 -m http.server 8000`. It is not deployed to the live Pages site. The prototype uses a separate local save for solo runs and unlocks.
 
-### Try the new loop
+### What changed in this lab
+
+- Wrecking Crew trades Can and one Cherry for Wrench and Gear, so adjacency matters from the opening spin.
+- The Classic solo campaign keeps the first four bills and softens bills five through nine. Star still pays for a Cosmic board, but its bonus is capped per scoring trigger in Classic solo.
+- The cabinet, sounds, Moon/Sun retriggers, Daily rules, and Versus rules are unchanged. The lab has separate local solo saves and unlocks from the original and the 0.4.0 prototype.
+- See [changelog](CHANGELOG.md) and [balance bench](docs/balance-lab.md) for rationale, commands, caveats, and what's next.
+
+### Play the buildcraft loop
 
 1. Start a Classic solo run and choose Orchard Ledger, Eclipse Circuit, or Wrecking Crew. Open Draft keeps the original mixed bag. The optional numeric seed makes experiments repeatable with the same setup, unlock pool, and decisions.
 2. After Spin, inspect the board before Pay Out. Brass outlines show matches on the current board; the blue outline calls out a near match. A forecast is not a payout guarantee: eating, blasting, and other scoring effects can change it. After payout, open the receipt from the draft or machine.
@@ -22,6 +29,7 @@ A standalone buildcraft prototype based on the iPhone-capable 0.3.0 bomb-patch b
 ```sh
 node --test tests/engine.test.cjs
 node tests/rig.cjs
+node tests/balance.cjs index.html 20
 ```
 
 The test suite uses the same rules bundled into index.html. The branch is a playable design prototype, not an assertion that every archetype is balanced across all nine shifts. Test physical iPhone layout and full-run balance before merging.

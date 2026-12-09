@@ -148,3 +148,38 @@ test('a High Limit seal occupies a marked reel and is removable with a nudge',()
   r.nudges=1;assert.equal(HE.nudge(r,col,1),true);
   assert.equal(HE.stakeRule(r),-1);
 });
+
+test('Balance Lab scales Classic solo late rent, including a planned route',()=>{
+  const r=run();
+  assert.deepEqual(Array.from({length:9},(_,i)=>HE.rentAt(r,i)),[130,330,680,1400,2465,4407,7984,14616,26622]);
+  assert.equal(HE.rentAt(r,4,HE.ROUTE.tunnel),Math.round(HE.nice(2900*.88)*.85));
+  assert.equal(HE.rentAt(r,4,HE.ROUTE.velvet),Math.round(HE.nice(2900*1.15)*.85));
+  assert.equal(HE.rentAt({...r,mk:'neon'},4),2900);
+  assert.equal(HE.rentAt({...r,endless:1},4),2900);
+  for (const mode of ['daily','vs']) {
+    const other=run('open',{[mode]:true});
+    const reroute=HE.rentAt(other,4);
+    assert.equal(reroute,HE.nice(HE.T.rentBase*Math.pow(HE.T.rentGrow,4)));
+  }
+});
+
+test('Star caps its bonus per trigger only in Classic solo',()=>{
+  for(const [r,count,expected] of [
+    [run(),0,0],[run(),2,2],[run(),9,3],
+    [run('open',{daily:true}),9,9],[run('open',{vs:true}),9,9],
+    [{...run(),mk:'neon'},9,9]
+  ]) {
+    let paid=0;
+    HE.SYM.star.fx({R:r,count:(tag)=>{assert.equal(tag,'Cosmic');return count},addC:n=>paid+=n});
+    assert.equal(paid,expected);
+  }
+});
+
+test('Wrecking Crew starts with a Wrench–Gear engine without increasing bag size',()=>{
+  const r=run('demolition');
+  assert.equal(r.bag.length,11);
+  for(const key of ['bomb','hammer','wrench','gear','geode','piggy']) {
+    assert.ok(r.bag.some(s=>s.k===key),key);
+  }
+  assert.ok(!r.bag.some(s=>s.k==='can'));
+});
