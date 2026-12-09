@@ -52,7 +52,7 @@ function draft(HE,R,st,pol){
 function clone(HE,R){return HE.deserialize(HE.serialize(R))}
 function evalPay(HE,R){const C=clone(HE,R);const res=HE.score(C);return res?res.pay:0}
 function decide(HE,R,st,pol){
-  if(pol!='skip'&&R.nudges>0){
+  if(pol==='build'&&R.nudges>0){
     // fair nudge: incoming piece unknown to player, so average over reshuffled reserves
     const base=evalPay(HE,R);let best=null;
     for(let c=0;c<R.cols;c++)for(const d of [1,-1]){

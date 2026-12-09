@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 · Balanced Preview
+
+- Ordinary Star offers are scarcer in Classic solo; the focused Cosmic slot, two starting Eclipse Stars and the existing payout cap remain.
+- Scoring and the Inspector share pattern geometry and preserve the scoring sequence.
+- Added offer frequency and pattern parity checks.
+
 ## 0.4.1 · Balance Lab
 
 - Wrecking Crew opens with Wrench and Gear instead of Can and one Cherry, building around Tool positioning without buffing explosives.

@@ -1,8 +1,15 @@
-# House Edge 0.4.1 · Balance Lab
+# House Edge 0.4.2 · Balanced Preview
 
 A standalone buildcraft prototype based on the iPhone-capable 0.3.0 bomb-patch build. Download **index.html** from this branch and open it in a desktop browser, or serve this directory with `python3 -m http.server 8000`. It is not deployed to the live Pages site. The prototype uses a separate local save for solo runs and unlocks.
 
-### What changed in this lab
+### What changed in 0.4.2
+
+- Ordinary Star offers in Classic solo now use Uncommon odds. Focused drafting and each Star's scoring rules are unchanged.
+- The scoring engine and board inspector now share pattern geometry.
+- The separate 0.4.2 solo save and unlocks leave existing runs intact.
+- [The final balance record](docs/final-balance.md) contains paired seeds, the audit, and its limits.
+
+### What changed in 0.4.1
 
 - Wrecking Crew trades Can and one Cherry for Wrench and Gear, so adjacency matters from the opening spin.
 - The Classic solo campaign keeps the first four bills and softens bills five through nine. Star still pays for a Cosmic board, but its bonus is capped per scoring trigger in Classic solo.

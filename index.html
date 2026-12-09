@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>House Edge 0.4.1 · Balance Lab</title>
+<title>House Edge 0.4.2 · Balanced Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -471,7 +471,7 @@ S('ticket','Scratch Ticket','🎟️',['Lucky'],1,0,'<b>Countdown</b> 4: pays ou
 S('rainbow','Rainbow','🌈',['Lucky'],2,3,'<b>Wild</b>: counts as every tag. +2 Mult.',x=>x.mult(2),{wild:1});
 
 // COSMIC — the Retrigger archetype
-S('star','Star','⭐',['Cosmic'],1,0,'+1 coin for each <b>Cosmic</b> symbol on the board (Classic solo: up to +3 per trigger).',x=>{const n=x.count('Cosmic');x.addC(HE.balanceLabOn(x.R)?Math.min(3,n):n)});
+S('star','Star','⭐',['Cosmic'],1,0,'+1 coin for each <b>Cosmic</b> symbol on the board (Classic solo: up to +3 per trigger; regular draft and shop offers use Uncommon odds).',x=>{const n=x.count('Cosmic');x.addC(HE.balanceLabOn(x.R)?Math.min(3,n):n)});
 S('moon','Moon','🌙',['Cosmic'],1,1,'<b>Retriggers</b> the other symbols in its row.',x=>x.row().forEach(a=>{if(a.s.k!='moon'&&a.s.k!='sun')x.retrig(a.c,a.r)}));
 S('sun','Sun','☀️',['Cosmic'],2,2,'<b>Retriggers</b> the other symbols in its column. Next to a Moon: ×3 Mult (Eclipse).',
   x=>{x.col().forEach(a=>{if(a.s.k!='moon'&&a.s.k!='sun')x.retrig(a.c,a.r)});if(x.adj().some(a=>a.s.k=='moon')&&!x.flag('eclipse')){x.setFlag('eclipse');x.xmult(3,'ECLIPSE')}});
@@ -731,6 +731,9 @@ HE.rentAt = (R,shift) => nice((!R.vs&&!R.daily&&shift>=0&&shift<soloRent.length?
     });
     HE.soloRules=R=>!!R&&!R.vs&&!R.daily;
     HE.balanceLabOn=R=>HE.soloRules(R)&&R.mk==='classic';
+    // Star is still Common for effects, but it appears in Classic solo offers at the Uncommon rate.
+    HE.offerTier=(R,k)=>HE.balanceLabOn(R)&&k==='star'?1:HE.SYM[k].r;
+
     HE.routeFor=(R,shift)=>HE.soloRules(R)?HE.ROUTE[R.routes?.[shift]]||null:null;
     HE.routePending=R=>HE.soloRules(R)&&R.phase==='doors'&&R.shift%3===1&&R.shift+1<HE.T.shifts&&!HE.routeFor(R,R.shift);
     HE.chooseRoute=(R,k)=>{
@@ -868,7 +871,7 @@ HE.rigShopOffer = (R,syms,U,pm) => {
   const k=HE.stream(R,'focused-shop:'+R.shift+':'+q.focus,()=>pick(R,pool));
   if(!k)return;
   const ix=syms.findIndex(it=>it.k===k);
-  const it={k,p:nice(U*HE.T.symPrice[HE.SYM[k].r]*pm*.8),focus:true};
+  const it={k,p:nice(U*HE.T.symPrice[HE.offerTier(R,k)]*pm*.8),focus:true};
   if(ix>=0)syms[ix]=it;else syms.push(it);
 };
 
@@ -992,22 +995,80 @@ function common(syms){
   for(const s of syms){const t=tagsOf(s);if(!t)return null;if(t=='*')continue;set=set?set.filter(x=>t.includes(x)):t.slice();if(!set.length)return null}
   return set?set[0]:'Wild';
 }
+// Shared immutable geometry. Scoring keeps its greedy/non-overlapping row rule;
+// inspection asks the same rows for five-cell windows without changing payouts.
+const patternGeometryCache = new Map();
+function patternGeometry(C,W){
+  const key=C+':'+W;
+  if(patternGeometryCache.has(key))return patternGeometryCache.get(key);
+  const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const rows=range(W,r=>range(C,c=>[c,r]));
+  const fixed=[], shape=(k,cells)=>fixed.push({k,cells});
+  for(let c=0;c<C;c++)shape('col',range(W,r=>[c,r]));
+  for(let c=0;c+W<=C;c++){
+    shape('diag',range(W,i=>[c+i,i]));shape('diag',range(W,i=>[c+i,W-1-i]));
+  }
+  if(W>=3)for(let c=0;c+5<=C;c++){
+    shape('vee',[[c,0],[c+1,1],[c+2,2],[c+3,1],[c+4,0]]);
+    shape('vee',[[c,2],[c+1,1],[c+2,0],[c+3,1],[c+4,2]]);
+  }
+  shape('corner',[[0,0],[C-1,0],[0,W-1],[C-1,W-1]]);
+  const all=range(C,c=>range(W,r=>[c,r])).flat();
+  shape('check',all.filter(([c,r])=>(c+r)%2===0));
+  shape('full',all);
+  const near=[];
+  for(const row of rows)for(let c=0;c+5<=C;c++)near.push({k:'line5',cells:row.slice(c,c+5)});
+  for(const t of fixed)if(t.k!=='check'&&t.k!=='full')near.push(t);
+  for(const list of [rows,...rows,fixed,near])Object.freeze(list);
+  for(const t of [...fixed,...near]){for(const cell of t.cells)Object.freeze(cell);Object.freeze(t.cells);Object.freeze(t)}
+  for(const row of rows)for(const cell of row)Object.freeze(cell);
+  const geometry={rows,fixed,near};
+  patternGeometryCache.set(key,geometry);return geometry;
+}
+const patternAt=(board,c,r)=>{const s=board?.[c]?.[r];return s&&!s.dead?s:null};
 HE.findPatterns = function(R){
-  const B=R.board, C=R.cols, Rw=R.rows, out=[];
-  const at=(c,r)=>{const s=B[c]&&B[c][r];return s&&!s.dead?s:null};
-  const add=(k,cells)=>{const t=common(cells.map(([c,r])=>at(c,r)));if(t)out.push({k,cells,tag:t});return !!t};
-  for(let r=0;r<Rw;r++){let a=0;while(a<C){let b=a;if(!at(a,r)){a++;continue}
-      while(b+1<C&&common(Array.from({length:b+2-a},(_,i)=>at(a+i,r)))) b++;
-      const n=b-a+1;if(n>=3){add(n>=5?'line5':n==4?'line4':'line3',Array.from({length:n},(_,i)=>[a+i,r]));a=b+1}else a++}}
-  for(let c=0;c<C;c++) add('col',Array.from({length:Rw},(_,r)=>[c,r]));
-  for(let c=0;c+Rw<=C;c++){add('diag',Array.from({length:Rw},(_,i)=>[c+i,i]));add('diag',Array.from({length:Rw},(_,i)=>[c+i,Rw-1-i]))}
-  if(C>=5&&Rw>=3) for(let c=0;c+5<=C;c++){add('vee',[[c,0],[c+1,1],[c+2,2],[c+3,1],[c+4,0]]);add('vee',[[c,2],[c+1,1],[c+2,0],[c+3,1],[c+4,2]])}
-  add('corner',[[0,0],[C-1,0],[0,Rw-1],[C-1,Rw-1]]);
-  const ck=[];for(let c=0;c<C;c++)for(let r=0;r<Rw;r++)if((c+r)%2==0)ck.push([c,r]);add('check',ck);
-  const all=[];for(let c=0;c<C;c++)for(let r=0;r<Rw;r++)all.push([c,r]);add('full',all);
+  const B=R.board, C=R.cols, out=[];
+  if(!B)return out;
+  const {rows,fixed}=patternGeometry(C,R.rows);
+  const match=cells=>common(cells.map(([c,r])=>patternAt(B,c,r)));
+  const add=(k,cells)=>{const tag=match(cells);if(tag)out.push({k,cells,tag})};
+  for(const row of rows){
+    let a=0;
+    while(a<C){
+      if(!patternAt(B,...row[a])){a++;continue}
+      let b=a;
+      while(b+1<C&&match(row.slice(a,b+2)))b++;
+      const n=b-a+1;
+      if(n>=3){add(n>=5?'line5':n===4?'line4':'line3',row.slice(a,b+1));a=b+1}
+      else a++;
+    }
+  }
+  for(const {k,cells} of fixed)add(k,cells);
+  return out;
+};
+HE.nearPatterns = function(R,matches=HE.findPatterns(R)){
+  const B=R.board, out=[];
+  if(!B)return out;
+  const exact=new Set(matches.map(p=>p.cells.map(([c,r])=>c+':'+r).join(';')));
+  for(const {k,cells} of patternGeometry(R.cols,R.rows).near){
+    const visible=cells.map(([c,r])=>patternAt(B,c,r));
+    if(exact.has(cells.map(([c,r])=>c+':'+r).join(';'))||common(visible))continue;
+    let gap=null;
+    for(let i=0;i<cells.length;i++){
+      const remaining=visible.filter((_,j)=>i!==j);
+      if(remaining.some(s=>!s))continue;
+      const tag=common(remaining);
+      if(!tag)continue;
+      if(!gap||(gap.tag==='Wild'&&tag!=='Wild'))gap={k,cells,tag,gap:cells[i]};
+      if(tag!=='Wild')break;
+    }
+    if(gap)out.push(gap);
+  }
   return out;
 };
 HE.commonTag = common;
+HE.lastReelTease=R=>!!R.board&&R.cols>=4&&patternGeometry(R.cols,R.rows).rows.some(row=>
+  common(row.slice(0,-1).map(([c,r])=>patternAt(R.board,c,r))));
 HE.goEndless = R => {if(R.phase!='won')return false;R.endless=1;R.phase='doors';return true};
 HE.patVal = (R,k) => {const p=HE.PAT.find(p=>p.k==k),l=R.patLv[k]||0;return p.x?p.x+l*p.inc:p.m+l*p.inc};
 
@@ -1210,8 +1271,8 @@ HE.rollRarity = (R,table) => {const ci=Math.min(2,Math.floor(R.shift/3));let w=t
   if(HE.pact(R,'serpent')&&table===HE.T.pickOdds&&HE.rand(R)<.5) r=Math.min(3,r+2);return r};
 HE.pickChoices = function(R){
   return R.choices=HE.stream(R,'p'+R.shift+'.'+R.spin+'.'+(R.pickRoll||0),()=>{const focus=HE.rigFocusedPick(R);const out=focus?[focus]:[]; let guard=0;
-  while(out.length<3&&guard++<50){let r=HE.rollRarity(R,HE.T.pickOdds);let L=R.unl.sym.filter(k=>HE.SYM[k].r==r&&!out.includes(k));
-    while(!L.length&&r>0){r--;L=R.unl.sym.filter(k=>HE.SYM[k].r==r&&!out.includes(k))}
+  while(out.length<3&&guard++<50){let r=HE.rollRarity(R,HE.T.pickOdds);let L=R.unl.sym.filter(k=>HE.offerTier(R,k)===r&&!out.includes(k));
+    while(!L.length&&r>0){r--;L=R.unl.sym.filter(k=>HE.offerTier(R,k)===r&&!out.includes(k))}
     const k=pickTagFair(R,L);if(k)out.push(k)}
   return out});
 };
@@ -1301,7 +1362,7 @@ HE.makeShop = function(R,gen){
   gen=gen||0;
   return HE.stream(R,'s'+R.shift+'.'+gen,()=>{
   const U=HE.unit(R), pm=HE.priceMul(R), syms=[], rels=[], forts=[], chips=[];
-  for(let i=0;i<3;i++){let r=HE.rollRarity(R,HE.T.pickOdds);let k=null;for(;r>=0&&!k;r--)k=pickTagFair(R,R.unl.sym.filter(q=>HE.SYM[q].r==r+0&&!syms.some(s=>s.k==q)));if(k)syms.push({k,p:nice(U*HE.T.symPrice[HE.SYM[k].r]*pm)})}
+  for(let i=0;i<3;i++){let r=HE.rollRarity(R,HE.T.pickOdds);let k=null;for(;r>=0&&!k;r--)k=pickTagFair(R,R.unl.sym.filter(q=>HE.offerTier(R,q)===r&&!syms.some(s=>s.k==q)));if(k)syms.push({k,p:nice(U*HE.T.symPrice[HE.offerTier(R,k)]*pm)})}
   for(let i=0;i<2;i++){let r=HE.rollRarity(R,HE.T.relOdds);let k=null;for(;r>=0&&!k;r--)k=HE.randRelic(R,r+0);if(k&&!rels.some(x=>x.k==k))rels.push({k,p:nice(U*HE.T.relPrice[HE.REL[k].r]*pm)})}
   const fk=Object.keys(HE.FORT).filter(k=>!HE.FORT[k].vs);forts.push({k:pick(R,fk),p:nice(U*HE.T.fortPrice*pm)});
   if(R.vs){const sk=Object.keys(HE.FORT).filter(k=>HE.FORT[k].vs);forts.push({k:pick(R,sk),p:nice(U*HE.T.fortPrice*.8*pm)})}
@@ -2182,7 +2243,7 @@ A.tick=dt=>{A.beat*=Math.exp(-dt*7);while(BQ.length&&A.ready&&BQ[0].t<=A.ctx.cur
 (function(){
 const HE=globalThis.HE, G=HE.G, A=HE.Audio, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const UI=HE.UI={busy:false,speed:1,musicFloor:0,targeting:null};
-const META_KEY='house-edge-balance-lab-meta', RUN_KEY='house-edge-balance-lab-run';
+const META_KEY='house-edge-balanced-042-meta', RUN_KEY='house-edge-balanced-042-run';
 const fmt=HE.fmt, $m=n=>'$'+fmt(n), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 let R=null;
@@ -2361,7 +2422,7 @@ UI.spin=function(){
   A.resetScore(); A.play('spin'); setPlates(0,1);
   // near miss: all but the last reel already share a tag in some row
   let tension=-1; const C=R.cols;
-  if(C-1>=3) for(let r=0;r<R.rows;r++){const syms=[];for(let c=0;c<C-1;c++)syms.push(R.board[c][r]);if(syms.every(Boolean)&&HE.commonTag(syms)){tension=C-1;break}}
+  if(HE.lastReelTease(R))tension=C-1;
   if(tension<0&&HE.findPatterns(R).some(p=>p.k=='line5'||p.k=='full'||p.k=='check'))tension=C-1;
   if(held.length==C) tension=-1;
   showMev();
@@ -2898,7 +2959,7 @@ MT.title=function(){
   UI.exitRun&&UI.exitRun();
   const saved=HE.loadRun();
   screen(`<div class="home-menu">
-    <div class=logo>House Edge <span class=game-version>0.4.1</span></div><div class=tagline>Rig the machine · Beat the house</div>
+    <div class=logo>House Edge <span class=game-version>0.4.2</span></div><div class=tagline>Rig the machine · Beat the house</div>
     <div class=tmenu>
       ${saved?`<button class="btn go big" id=cont>Continue Run · ${HE.MACH[saved.mk].e} Casino ${['I','II','III'][Math.floor(saved.shift/3)]||'∞'} · $${fmt(saved.money)}</button>`:''}
       <button class="btn ${saved?'':'go'} big" id=nr>New Run</button>
@@ -2967,7 +3028,7 @@ MT.settings=function(){
     const up=()=>{S.sfx=+t.querySelector('#sfx').value;S.mus=+t.querySelector('#mus').value;S.autopay=t.querySelector('#ap').checked;A.setVol(S.sfx,S.mus);HE.saveMeta()};
     ['#sfx','#mus','#ap'].forEach(s=>t.querySelector(s).oninput=up);
     t.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{UI.speed=S.speed=+b.dataset.sp;HE.saveMeta();MT.settings()});
-    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-balance-lab-meta');localStorage.removeItem('house-edge-balance-lab-run');location.reload()}};
+    t.querySelector('#wipe').onclick=()=>{if(confirm('Erase every unlock, token and saved run?')){localStorage.removeItem('house-edge-balanced-042-meta');localStorage.removeItem('house-edge-balanced-042-run');location.reload()}};
     t.querySelector('#bk').onclick=()=>{click();MT.title()};
   });
 };
@@ -3442,7 +3503,6 @@ HE.UI.boot();
   const abbr = {Food:'Fd',Beast:'Bs',Gem:'Gm',Tool:'Tl',Lucky:'Lk',Cosmic:'Cs',Chaos:'Ch',Coin:'Cn',Cursed:'Cr',Junk:'Jk',Wild:'W'};
   const loc = (c,r) => Number.isInteger(c) && Number.isInteger(r) ? 'R'+(c+1)+' · '+(r+1) : '';
   const name = s => symbol(s)?.n || 'empty';
-  const key = cells => cells.map(([c,r]) => c+':'+r).join(';');
   const rect = (ctx,x,y,w,h,r) => {
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
@@ -3451,32 +3511,7 @@ HE.UI.boot();
   function analyze(R, board = R.board) {
     if (!board) return {matches:[],near:[],risk:[]};
     const view = {board,cols:R.cols,rows:R.rows};
-    const matches = H.findPatterns(view), near = [], exact = new Set(matches.map(p => key(p.cells)));
-    const C = R.cols, W = R.rows, at = (c,r) => board[c]?.[r];
-    const known = (type, cells) => {
-      if (exact.has(key(cells)) || H.commonTag(cells.map(([c,r])=>at(c,r)))) return;
-      const gaps = [];
-      for (let i=0;i<cells.length;i++) {
-        const rest = cells.filter((_,j)=> j!==i).map(([c,r])=>at(c,r));
-        if (rest.some(s=>!s)) continue;
-        const tag = H.commonTag(rest);
-        if (tag) gaps.push({tag,cell:cells[i]});
-      }
-      const best = gaps.find(x=>x.tag!=='Wild') || gaps[0];
-      if (best) near.push({k:type,cells,tag:best.tag,gap:best.cell});
-    };
-    for (let r=0;r<W;r++) for (let c=0;c+5<=C;c++)
-      known('line5',Array.from({length:5},(_,i)=>[c+i,r]));
-    for (let c=0;c<C;c++) known('col',Array.from({length:W},(_,r)=>[c,r]));
-    for (let c=0;c+W<=C;c++) {
-      known('diag',Array.from({length:W},(_,i)=>[c+i,i]));
-      known('diag',Array.from({length:W},(_,i)=>[c+i,W-1-i]));
-    }
-    if (W>=3) for (let c=0;c+5<=C;c++){
-      known('vee',[[c,0],[c+1,1],[c+2,2],[c+3,1],[c+4,0]]);
-      known('vee',[[c,2],[c+1,1],[c+2,0],[c+3,1],[c+4,2]]);
-    }
-    known('corner',[[0,0],[C-1,0],[0,W-1],[C-1,W-1]]);
+    const matches = H.findPatterns(view), near = H.nearPatterns(view,matches);
     const risk = [];
     const disruptive = new Set(['mouse','cat','shark','dragon','rat','bomb','dynamite','volcano','pickaxe','saw','coffin','ufo','portal','mushroom','gift','mirror','voodoo','pepper','lightning']);
     for (const col of board) for (const s of col) if (s && (disruptive.has(s.k) || symbol(s)?.cd || s.e==='volatile'))
