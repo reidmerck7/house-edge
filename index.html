@@ -3703,7 +3703,8 @@ MT.STAKES=[{n:'Penny Slots',d:'The standard game.'},{n:'Nickel Slots',d:'Rent +1
   {n:'Quarter Slots',d:'Rent +45%, one fewer Nudge, start with $5 less. A House Seal puts Junk on a marked reel on the first spin of each shift.'},{n:'Dollar Slots',d:'Rent +60%, one fewer Nudge, start with $5 less, shops +20%. The first spin of each shift has a House Seal.'},{n:'High Limit',d:'Rent +75%, one fewer Nudge, start with $5 less, shops +20%. Both opening spins of each shift have a House Seal.'}];
 const tok=()=>`<span class=tok>${M.tokens} 🍀</span>`;
 // re-rendering the same screen (picking a machine, stake, kit...) keeps the scroll position instead of jumping to the top
-function screen(html,bind){T.hidden=false;$('#hud').hidden=true;
+let roomKeyIndex=0;
+function screen(html,bind){T.hidden=false;$('#hud').hidden=true;roomKeyIndex=0;
   const key=(html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[])[1]||html.slice(0,80),m0=T.querySelector('.mbox');
   const keep=T.dataset.k===key?[T.scrollTop,m0?m0.scrollTop:0,scrollX,scrollY]:null;
   T.innerHTML=html;T.dataset.k=key;if(bind)bind(T);
@@ -3802,6 +3803,29 @@ MT.backroom=function(){
     ({unlock:tUnlock,mach:tMach,ach:tAch,alm:tAlm,roul:tRoul,dice:tDice})[tab](t.querySelector('#brc'));
   });
 };
+const roomKeys=['r','e','i','d'];
+addEventListener('blur',()=>{roomKeyIndex=0});
+addEventListener('keydown',e=>{
+  if(T.hidden||T.dataset.k!=='The Back Room'){roomKeyIndex=0;return}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')){
+    roomKeyIndex=0;return
+  }
+  if(e.repeat||e.key==='Shift')return;
+  const key=e.key.toLowerCase();
+  if(key!==roomKeys[roomKeyIndex]){roomKeyIndex=key===roomKeys[0]?1:0;return}
+  if(++roomKeyIndex<roomKeys.length)return;
+  roomKeyIndex=0;
+  M.tokens+=5;HE.saveMeta();
+  const total=T.querySelector('.mbox > .sub > .tok');if(total)total.textContent=M.tokens+' 🍀';
+  const pane=T.querySelector('#brc');if(!pane)return;
+  if(tab==='unlock')pane.querySelectorAll('[data-u]').forEach(b=>{b.disabled=M.tokens<+b.dataset.u.split(':')[2]});
+  if(tab==='mach')pane.querySelectorAll('[data-b]').forEach(b=>{b.disabled=M.tokens<HE.MACH[b.dataset.b].cost});
+  if(tab==='roul'){const spin=pane.querySelector('#spinr');if(spin)spin.disabled=spinning||!betTotal()||betTotal()>M.tokens}
+  if(tab==='dice'){
+    pane.querySelectorAll('[data-w]').forEach(b=>{b.disabled=M.tokens<+b.dataset.w});
+    const roll=pane.querySelector('#roll');if(roll)roll.disabled=rolling||(!inPlay&&wager>M.tokens)
+  }
+});
 const achFor=(kind,k)=>HE.ACH.find(a=>a.un&&a.un[0]==kind&&a.un[1]==k);
 function tUnlock(el){
   const item=(kind,k,cost)=>{const d=kind=='sym'?HE.SYM[k]:HE.REL[k],have=M.unl[kind].includes(k),ach=achFor(kind,k);
